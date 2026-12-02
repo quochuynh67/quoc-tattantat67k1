@@ -22,6 +22,7 @@ Run these files in Supabase SQL Editor:
 5. `supabase/public_tables_rls_migration.sql` (after `vlog_category_migration.sql`; blocks public writes on `site_settings`, `ai_agents`, `vlog_categories`)
 6. `supabase/roles_rls_migration.sql` (after every file above, `guest_*`, `trading_schema.sql`; defines `public.is_admin()`; re-run after re-running any older migration, which recreates the "Authenticated can manage" policies)
 7. `supabase/requests_admin_lockdown_migration.sql` (after `roles_rls_migration.sql`, which defines `public.is_admin()`; re-run after every `schema.sql` run)
+8. `supabase/galaxy_private_migration.sql` (after `roles_rls_migration.sql`; the `galaxy` row of `site_settings` and the `galaxy-feature-assets` bucket become admin only)
 
 `schema.sql` creates:
 

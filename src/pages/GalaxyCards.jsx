@@ -1994,34 +1994,11 @@ const GUEST_MODE_CARDS = Array.from({ length: 20 }).map((_, i) => {
   };
 });
 
-function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
-  const [passcode, setPasscode] = useState("");
-  const [passcodeError, setPasscodeError] = useState(false);
+function GalaxyLockScreen({ onBack, onGuestMode }) {
   const [slideIdx, setSlideIdx] = useState(0);
   const [fade, setFade] = useState(true);
   const [musicPlaying, setMusicPlaying] = useState(false);
-  const [bgmList, setBgmList] = useState([]);
-  const [bgmIndex, setBgmIndex] = useState(0);
   const audioRef = useRef(null);
-
-  // Fetch BGM từ Supabase (cùng nguồn với sau khi unlock)
-  useEffect(() => {
-    getSiteSetting("galaxy").then((value) => {
-      if (!value || typeof value !== "object") return;
-      const bgm = Array.isArray(value.bgm)
-        ? value.bgm.filter(Boolean).map((u) => processDriveUrl(u))
-        : [];
-      if (bgm.length > 0) setBgmList(bgm);
-    });
-  }, []);
-
-  const currentBgmUrl = bgmList.length > 0 ? bgmList[bgmIndex] : FALLBACK_MUSIC_URL;
-
-  const handleMusicEnded = useCallback(() => {
-    if (bgmList.length > 1) {
-      setBgmIndex((i) => (i + 1) % bgmList.length);
-    }
-  }, [bgmList.length]);
 
   // Auto-rotate slides every 5 s
   useEffect(() => {
@@ -2046,17 +2023,6 @@ function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
     }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (passcode === "quocs2tram") {
-      sessionStorage.setItem("galaxy_unlocked", "true");
-      onUnlock();
-    } else {
-      setPasscodeError(true);
-      setTimeout(() => setPasscodeError(false), 1200);
-    }
-  };
-
   const slide = DEMO_SLIDES[slideIdx];
 
   return (
@@ -2067,8 +2033,6 @@ function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
     }}>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-        @keyframes lockGlow { 0%,100%{box-shadow:0 0 24px #7c4dff40;} 50%{box-shadow:0 0 48px #7c4dff90;} }
-        @keyframes lockShake { 0%,100%{transform:translateX(0);} 20%,60%{transform:translateX(-8px);} 40%,80%{transform:translateX(8px);} }
         @keyframes passFadeIn { from{opacity:0;transform:translateY(18px);} to{opacity:1;transform:translateY(0);} }
         @keyframes starTwinkle { 0%,100%{opacity:0.15;} 50%{opacity:0.9;} }
         @keyframes lockStar { 0%,100%{opacity:0.15;} 50%{opacity:0.9;} }
@@ -2123,7 +2087,7 @@ function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
         ))}
       </div>
 
-      {/* ── Layout: left panel (demo) + right panel (passcode) ── */}
+      {/* ── Layout: left panel (demo) + right panel ── */}
       <div style={{
         position: "relative", zIndex: 1,
         display: "flex", height: "100%",
@@ -2196,12 +2160,12 @@ function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
           }}>
             <span style={{ fontSize: 16 }}>💍</span>
             <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, fontWeight: 500 }}>
-              Ví dụ ảnh cưới · Dữ liệu thật sẽ hiện sau khi mở khoá
+              Ví dụ ảnh cưới · Dữ liệu thật chỉ dành cho quản trị viên
             </span>
           </div>
         </div>
 
-        {/* Right — Passcode form */}
+        {/* Right — Guest entry */}
         <div style={{
           width: window.innerWidth < 768 ? "100%" : 380,
           flexShrink: 0,
@@ -2222,47 +2186,6 @@ function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
               Chỉ dành cho người được chọn ✨
             </p>
           </div>
-
-          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14, width: "100%", maxWidth: 280 }}>
-            <input
-              type="password"
-              placeholder="Nhập mã vũ trụ..."
-              value={passcode}
-              onChange={(e) => setPasscode(e.target.value)}
-              autoFocus
-              style={{
-                width: "100%", padding: "14px 20px",
-                borderRadius: 14,
-                border: passcodeError ? "1.5px solid #ff5252" : "1.5px solid rgba(255,255,255,0.15)",
-                background: "rgba(255,255,255,0.07)",
-                backdropFilter: "blur(12px)",
-                color: "#fff", fontSize: 16, outline: "none",
-                textAlign: "center", letterSpacing: 4,
-                transition: "border 0.2s",
-                animation: passcodeError ? "lockShake 0.4s ease" : "none",
-                boxSizing: "border-box",
-              }}
-            />
-            {passcodeError && (
-              <p style={{ color: "#ff5252", fontSize: 12, margin: "-6px 0 0", fontWeight: 500, textAlign: "center" }}>
-                ❌ Mã không đúng. Thử lại nhé!
-              </p>
-            )}
-            <button type="submit" style={{
-              width: "100%", padding: "14px",
-              borderRadius: 14, border: "none",
-              background: "linear-gradient(135deg, #7c4dff, #536dfe)",
-              color: "#fff", fontSize: 15, fontWeight: 700,
-              cursor: "pointer", letterSpacing: 0.5,
-              animation: "lockGlow 2.5s infinite",
-              transition: "transform 0.15s",
-            }}
-              onMouseEnter={e => e.currentTarget.style.transform = "scale(1.02)"}
-              onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
-            >
-              🚀 Mở cửa vũ trụ
-            </button>
-          </form>
 
           <div style={{ display: "flex", gap: 16, marginTop: 28 }}>
             <button
@@ -2290,7 +2213,7 @@ function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
       </div>
 
       {/* Background music */}
-      <audio ref={audioRef} src={currentBgmUrl} loop={bgmList.length <= 1} onEnded={handleMusicEnded} preload="none" />
+      <audio ref={audioRef} src={FALLBACK_MUSIC_URL} loop preload="none" />
     </div>
   );
 }
@@ -2299,33 +2222,18 @@ function PasscodeLockScreen({ onUnlock, onBack, onGuestMode }) {
 
 
 export default function GalaxyCards() {
-  const { isLoggedIn: isAdmin } = useAdminAuth();
+  const { isAdmin, loading: authLoading } = useAdminAuth();
   const navigate = useNavigate();
 
-  // ── Passcode gate ─────────────────────────────────────────────────────────
-  const [isUnlocked, setIsUnlocked] = useState(
-    () => isAdmin || sessionStorage.getItem("galaxy_unlocked") === "true"
-  );
+  // Không phải admin chỉ xem được chế độ khách (dữ liệu thật do RLS chặn)
   const [isGuestMode, setIsGuestMode] = useState(false);
-  const [passcode, setPasscode] = useState("");
-  const [passcodeError, setPasscodeError] = useState(false);
 
   const handleGuestMode = useCallback(() => {
     setIsGuestMode(true);
     setCards(GUEST_MODE_CARDS);
     setTimeline([]);
+    setBgmList([FALLBACK_MUSIC_URL]);
   }, []);
-
-  const handlePasscodeSubmit = useCallback((e) => {
-    e.preventDefault();
-    if (passcode === "quocs2tram") {
-      sessionStorage.setItem("galaxy_unlocked", "true");
-      setIsUnlocked(true);
-    } else {
-      setPasscodeError(true);
-      setTimeout(() => setPasscodeError(false), 1200);
-    }
-  }, [passcode]);
 
   // ── Galaxy state ──────────────────────────────────────────────────────────
   const [cards, setCards] = useState(MOCK_CARDS);
@@ -2346,8 +2254,9 @@ export default function GalaxyCards() {
 
   const planet = PLANETS.find((p) => p.key === selectedPlanet) || PLANETS[0];
 
-  // Fetch Galaxy settings from Supabase
+  // Fetch Galaxy settings from Supabase (admin only)
   useEffect(() => {
+    if (!isAdmin) return;
     getSiteSetting("galaxy").then((value) => {
       if (!value || typeof value !== "object") return;
 
@@ -2379,7 +2288,7 @@ export default function GalaxyCards() {
         setTimeline(value.timeline);
       }
     });
-  }, []);
+  }, [isAdmin]);
 
   // Persist planet selection locally
   useEffect(() => { savePlanet(selectedPlanet); }, [selectedPlanet]);
@@ -2469,9 +2378,10 @@ export default function GalaxyCards() {
 
   const selectedIdx = selectedCard ? cards.findIndex((c) => c.id === selectedCard.id) : -1;
 
-  // ── Passcode lock screen ─────────────────────────────────────────────────
-  if (!isUnlocked && !isGuestMode) {
-    return <PasscodeLockScreen onUnlock={() => setIsUnlocked(true)} onBack={() => navigate("/")} onGuestMode={handleGuestMode} />;
+  // ── Lock screen ──────────────────────────────────────────────────────────
+  if (authLoading) return null;
+  if (!isAdmin && !isGuestMode) {
+    return <GalaxyLockScreen onBack={() => navigate("/")} onGuestMode={handleGuestMode} />;
   }
 
   return (
