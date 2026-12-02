@@ -26,6 +26,7 @@ Run these files in Supabase SQL Editor:
 9. `supabase/public_contributors_migration.sql` (after `guest_submit_migration.sql`; masked contributor list)
 10. `supabase/content_privacy_migration.sql` (after `roles_rls_migration.sql` and after the frontend that stops using `select *` is live; hides `uploader_phone` and unpublished rows from anon. Re-run after adding a column to `content_items` or `vlog_reviews`)
 11. `supabase/wish_usage_lockdown_migration.sql` (locks `wish_usage`, adds the per-IP limiter in schema `private`)
+12. `supabase/storage_lockdown_migration.sql` (after `roles_rls_migration.sql`; re-run after `guest_bucket_migration.sql` or `guest_submit_migration.sql`)
 
 `schema.sql` creates:
 

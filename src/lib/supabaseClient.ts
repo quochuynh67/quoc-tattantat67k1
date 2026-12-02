@@ -702,7 +702,7 @@ export const uploadGuestHlsFromExtracted = async (
       const fileName = name.split("/").pop() || name;
       const filePath = `videos/${folderName}/${fileName}`;
       const blob = new Blob([data], { type: mimeForHls(fileName) });
-      const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, blob, { upsert: true });
+      const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, blob);
       if (error) throw error;
       uploaded++;
       onProgress?.(uploaded, total);
