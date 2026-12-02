@@ -31,6 +31,17 @@ DROP POLICY IF EXISTS "Admin can delete requests" ON public.requests;
 CREATE POLICY "Admin can delete requests" ON public.requests
   FOR DELETE TO authenticated USING (public.is_admin());
 
+-- RESTRICTIVE được AND với mọi policy khác: chặn cả policy tạo tay trên dashboard
+DO $$
+DECLARE cmd text;
+BEGIN
+  FOREACH cmd IN ARRAY ARRAY['SELECT', 'UPDATE', 'DELETE'] LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON public.requests', 'Only admin ' || lower(cmd));
+    EXECUTE format('CREATE POLICY %I ON public.requests AS RESTRICTIVE FOR %s USING ((SELECT public.is_admin()))',
+      'Only admin ' || lower(cmd), cmd);
+  END LOOP;
+END $$;
+
 -- Trigger đếm tình nguyện viên trước đây dựa vào quyền UPDATE công khai
 CREATE OR REPLACE FUNCTION public.increment_request_volunteers()
 RETURNS trigger
@@ -56,5 +67,17 @@ CREATE POLICY "Admin can read request photos" ON storage.objects
 DROP POLICY IF EXISTS "Admin can delete request photos" ON storage.objects;
 CREATE POLICY "Admin can delete request photos" ON storage.objects
   FOR DELETE TO authenticated USING (bucket_id = 'request-photos' AND public.is_admin());
+
+-- Chỉ áp vào bucket request-photos, các bucket khác không đổi
+DO $$
+DECLARE cmd text;
+BEGIN
+  FOREACH cmd IN ARRAY ARRAY['SELECT', 'UPDATE', 'DELETE'] LOOP
+    EXECUTE format('DROP POLICY IF EXISTS %I ON storage.objects', 'Only admin ' || lower(cmd) || ' request photos');
+    EXECUTE format('CREATE POLICY %I ON storage.objects AS RESTRICTIVE FOR %s '
+      'USING (bucket_id IS DISTINCT FROM ''request-photos'' OR (SELECT public.is_admin()))',
+      'Only admin ' || lower(cmd) || ' request photos', cmd);
+  END LOOP;
+END $$;
 
 COMMIT;
