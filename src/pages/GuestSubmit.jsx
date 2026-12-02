@@ -203,7 +203,7 @@ export default function GuestSubmit() {
         subtitle: vlogForm.subtitle.trim() || null,
         video_url: finalVideoUrl,
         poster_url: finalPosterUrl,
-        host: vlogForm.host.trim() || phone.trim(),
+        host: vlogForm.host.trim() || "Khách", // không dùng SĐT: host hiện công khai
         duration_label: vlogForm.duration_label || null,
         content_item_id: vlogForm.content_item_id || null,
         category_slug: vlogForm.category_slug || null,
