@@ -7,6 +7,8 @@ export const AdminAuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // Role lấy từ DB; gắn với userId để không dùng nhầm role của phiên trước
+  const [profile, setProfile] = useState({ userId: null, role: null });
 
   // Check if user is already logged in
   useEffect(() => {
@@ -33,6 +35,39 @@ export const AdminAuthProvider = ({ children }) => {
     return () => subscription?.unsubscribe();
   }, []);
 
+  const userId = user?.id ?? null;
+
+  // Không gọi supabase trong callback onAuthStateChange (dễ deadlock) nên tách effect
+  useEffect(() => {
+    if (!userId) {
+      setProfile({ userId: null, role: null });
+      return;
+    }
+    let cancelled = false;
+    const loadRole = async () => {
+      let role = null; // lỗi hoặc không có dòng = không có quyền
+      try {
+        const { data, error: roleError } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (roleError) throw roleError;
+        role = data?.role ?? null;
+      } catch (err) {
+        console.error("Role check error:", err);
+      }
+      if (!cancelled) setProfile({ userId, role });
+    };
+    loadRole();
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  const roleLoading = !!userId && profile.userId !== userId;
+  const role = roleLoading ? null : profile.role;
+  const isAdmin = !!userId && role === "admin";
+  const isTrader = isAdmin || (!!userId && role === "trader");
+
   const login = async (email, password) => {
     setError(null);
     setLoading(true);
@@ -44,30 +79,6 @@ export const AdminAuthProvider = ({ children }) => {
 
       if (signInError) {
         setError(signInError.message);
-        return false;
-      }
-
-      setUser(data.user);
-      return true;
-    } catch (err) {
-      setError(err.message);
-      return false;
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const register = async (email, password) => {
-    setError(null);
-    setLoading(true);
-    try {
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email,
-        password,
-      });
-
-      if (signUpError) {
-        setError(signUpError.message);
         return false;
       }
 
@@ -97,7 +108,7 @@ export const AdminAuthProvider = ({ children }) => {
   };
 
   return (
-    <AdminAuthContext.Provider value={{ user, loading, error, login, register, logout, isLoggedIn: !!user }}>
+    <AdminAuthContext.Provider value={{ user, loading: loading || roleLoading, error, login, logout, isLoggedIn: !!user, isAdmin, isTrader }}>
       {children}
     </AdminAuthContext.Provider>
   );

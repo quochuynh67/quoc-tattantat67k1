@@ -20,6 +20,7 @@ Run these files in Supabase SQL Editor:
 3. `supabase/seed_content.sql`
 4. `supabase/admin_settings_lockdown_migration.sql` (re-run after every `schema.sql` run, which recreates the public read policy)
 5. `supabase/public_tables_rls_migration.sql` (after `vlog_category_migration.sql`; blocks public writes on `site_settings`, `ai_agents`, `vlog_categories`)
+6. `supabase/roles_rls_migration.sql` (after every file above, `guest_*`, `trading_schema.sql`; defines `public.is_admin()`; re-run after re-running any older migration, which recreates the "Authenticated can manage" policies)
 
 `schema.sql` creates:
 
@@ -37,6 +38,20 @@ Run these files in Supabase SQL Editor:
 `seed.sql` adds the core section metadata and hero/newsletter config. Never put a password in SQL files or client code: this repo is public.
 
 `seed_content.sql` adds all homepage/list items and vlog timestamp locations so the app can render from Supabase immediately.
+
+## Roles (`/admin`, `/trading`)
+
+`profiles(user_id, role)` holds `admin`, `trader` or `user`; no row means no access. Clients can only read their own row.
+
+Deploy order: run `roles_rls_migration.sql`, grant roles, then deploy the frontend. Until roles are granted nobody can enter `/admin` or `/trading`.
+
+```sql
+insert into public.profiles (user_id, role)
+select id, 'admin' from auth.users where email = 'admin@example.com'
+on conflict (user_id) do update set role = excluded.role;
+```
+
+Create accounts in the dashboard (Authentication > Users > Add user), and turn off Authentication > Sign In / Providers > "Allow new users to sign up". Review existing accounts first: anyone could register before.
 
 ## Frontend query layer
 

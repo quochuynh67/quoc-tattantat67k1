@@ -4,7 +4,7 @@ import { Box, CircularProgress } from "@mui/material";
 import { useAdminAuth } from "../contexts/AdminAuthContext";
 
 export default function ProtectedAdminRoute({ children }) {
-  const { isLoggedIn, loading } = useAdminAuth();
+  const { isLoggedIn, isAdmin, loading } = useAdminAuth();
 
   if (loading) {
     return (
@@ -16,6 +16,10 @@ export default function ProtectedAdminRoute({ children }) {
 
   if (!isLoggedIn) {
     return <Navigate to="/admin-login" replace />;
+  }
+
+  if (!isAdmin) {
+    return <Navigate to="/" replace />;
   }
 
   return children;

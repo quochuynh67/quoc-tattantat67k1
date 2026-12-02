@@ -7,10 +7,9 @@ export default function TradingLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [isRegisterMode, setIsRegisterMode] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, register, error: authError } = useAdminAuth();
+  const { login, error: authError } = useAdminAuth();
 
   const from = location.state?.from?.pathname || "/trading";
 
@@ -19,12 +18,7 @@ export default function TradingLogin() {
     setError("");
     setLoading(true);
 
-    let success = false;
-    if (isRegisterMode) {
-      success = await register(email, password);
-    } else {
-      success = await login(email, password);
-    }
+    const success = await login(email, password);
 
     if (success) {
       navigate(from, { replace: true });
@@ -111,18 +105,8 @@ export default function TradingLogin() {
                   Đang xử lý...
                 </span>
               ) : (
-                isRegisterMode ? "Đăng ký" : "Đăng nhập"
+                "Đăng nhập"
               )}
-            </button>
-          </div>
-          
-          <div className="text-center mt-4">
-            <button 
-              type="button" 
-              onClick={() => setIsRegisterMode(!isRegisterMode)}
-              className="text-sm font-medium text-green-600 hover:text-green-500"
-            >
-              {isRegisterMode ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký ngay"}
             </button>
           </div>
         </form>
