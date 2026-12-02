@@ -32,6 +32,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
+import ReportsPanel from "../../components/admin/ReportsPanel";
 import { getSections, getPostsBySection, getVlogs, supabase } from "../../lib/supabaseClient";
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -330,6 +331,7 @@ export default function AdminDashboard() {
 
   return (
     <Box sx={{ pb: 4 }}>
+      <ReportsPanel />
 
       {/* ── Hero banner ─────────────────────────────────────── */}
       <Box

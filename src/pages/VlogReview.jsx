@@ -17,6 +17,8 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { CONTENT_ITEM_PUBLIC_COLUMNS, getSectionItems, getVlogReviewForPost } from "../lib/phuTanApi";
 import { supabase } from "../lib/supabaseClient";
+import { sanitizeHtml } from "../lib/sanitizeHtml";
+import ReportButton from "../components/ReportButton";
 import { DetailSkeleton } from "../components/CardSkeleton";
 import AgentChat from "../components/AgentChat";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
@@ -33,7 +35,7 @@ const RichContent = ({ html, className = "", sx = {} }) => {
       <Box
         className={`quill-content${className ? ` ${className}` : ""}`}
         sx={sx}
-        dangerouslySetInnerHTML={{ __html: html }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
       />
     );
   }
@@ -472,6 +474,7 @@ const VlogReview = () => {
               {post.content && post.content !== post.description && (
                 <RichContent html={post.content} className="vlog-subtitle" sx={{ mt: 2, maxWidth: "100%", overflowX: "hidden" }} />
               )}
+              <ReportButton contentType="post" contentId={post.uuid} />
               {post.address && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 2, color: "var(--color-text-subtle)" }}>
                   <LocationOnIcon fontSize="small" />
@@ -805,6 +808,7 @@ const VlogReview = () => {
             {post.content && post.content !== post.description && (
               <RichContent html={post.content} sx={{ mb: 2, color: "var(--color-text)" }} />
             )}
+            <ReportButton contentType="post" contentId={post.uuid} />
             <Box sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
               {post.address && (
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "var(--color-text-subtle)" }}>

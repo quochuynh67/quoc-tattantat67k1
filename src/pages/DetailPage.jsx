@@ -4,6 +4,8 @@ import { useParams, Link as RouterLink } from "react-router-dom";
 import { Box, Card, CardContent, CardMedia, Typography, Button } from "@mui/material";
 import { supabase } from "../lib/supabaseClient";
 import { CONTENT_ITEM_PUBLIC_COLUMNS } from "../lib/phuTanApi";
+import { sanitizeHtml } from "../lib/sanitizeHtml";
+import ReportButton from "../components/ReportButton";
 import { DetailSkeleton } from "../components/CardSkeleton";
 
 export default function DetailPage() {
@@ -72,14 +74,15 @@ export default function DetailPage() {
             </Typography>
           )}
           {getDescription() && (
-            <Box className="quill-content" sx={{ mb: 2, color: "text.secondary" }} dangerouslySetInnerHTML={{ __html: getDescription() }} />
+            <Box className="quill-content" sx={{ mb: 2, color: "text.secondary" }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(getDescription()) }} />
           )}
           {getContent() && getContent() !== getDescription() && (
-            <Box className="quill-content" sx={{ mb: 2 }} dangerouslySetInnerHTML={{ __html: getContent() }} />
+            <Box className="quill-content" sx={{ mb: 2 }} dangerouslySetInnerHTML={{ __html: sanitizeHtml(getContent()) }} />
           )}
           <Button component={RouterLink} to="/" variant="contained">
             Quay lại
           </Button>
+          <ReportButton contentType="post" contentId={item.id} />
         </CardContent>
       </Card>
     </Box>

@@ -455,6 +455,15 @@ export const uploadTimelineImage = async (file) => {
 const GUEST_BUCKET = 'vlogs-posts-guest';
 const MAIN_BUCKET = 'vlogs-posts';
 
+// Khớp giới hạn bucket trong supabase/public_forms_guard_migration.sql
+const GUEST_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif'];
+const MAX_GUEST_IMAGE_BYTES = 5 * 1024 * 1024;
+
+const assertGuestImage = (file: File) => {
+  if (!GUEST_IMAGE_TYPES.includes(file.type)) throw new Error('Chỉ nhận ảnh JPG, PNG, WebP, GIF hoặc HEIC.');
+  if (file.size > MAX_GUEST_IMAGE_BYTES) throw new Error('Ảnh vượt quá 5MB.');
+};
+
 const extractGuestPath = (url: string): string | null => {
   const marker = `/storage/v1/object/public/${GUEST_BUCKET}/`;
   const idx = url.indexOf(marker);
@@ -564,6 +573,7 @@ export const uploadGuestVlogFile = async (file) => {
 };
 
 export const uploadGuestPostImage = async (file) => {
+  assertGuestImage(file);
   try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
@@ -575,6 +585,7 @@ export const uploadGuestPostImage = async (file) => {
 };
 
 export const uploadGuestPosterImage = async (file) => {
+  assertGuestImage(file);
   try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
@@ -586,6 +597,7 @@ export const uploadGuestPosterImage = async (file) => {
 };
 
 export const uploadGuestTimelineImage = async (file) => {
+  assertGuestImage(file);
   try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
@@ -602,8 +614,9 @@ export const uploadGuestHlsFolder = async (files, onProgress) => {
   const folderName = `hls-${Date.now()}`;
   let m3u8Url = '';
   let uploaded = 0;
-  const total = files.length;
-  const fileArray = Array.from(files);
+  // Chỉ nhận file HLS; bỏ qua file khác trong thư mục (.DS_Store...)
+  const fileArray = (Array.from(files) as File[]).filter((f) => /\.(m3u8|ts)$/i.test(f.name));
+  const total = fileArray.length;
   const chunkSize = 5;
 
   for (let i = 0; i < fileArray.length; i += chunkSize) {
@@ -611,7 +624,7 @@ export const uploadGuestHlsFolder = async (files, onProgress) => {
     await Promise.all(chunk.map(async (file: File) => {
       const relativePath = (file as any).webkitRelativePath || file.name;
       const filePath = `videos/${folderName}/${relativePath}`;
-      const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, file);
+      const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, new Blob([file], { type: mimeForHls(file.name) }));
       if (error) throw error;
 
       uploaded++;
@@ -694,6 +707,8 @@ export const uploadGuestHlsFromExtracted = async (
   try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   let m3u8Url = "";
   let uploaded = 0;
+  // Bucket khách chỉ nhận file HLS
+  files = files.filter(({ name }) => /\.(m3u8|ts)$/i.test(name));
   const total = files.length;
   const chunkSize = 5;
   for (let i = 0; i < files.length; i += chunkSize) {

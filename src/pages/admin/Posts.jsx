@@ -13,6 +13,7 @@ import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
 import MyLocationIcon from "@mui/icons-material/MyLocation";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import CircularProgress from "@mui/material/CircularProgress";
+import { sanitizeHtml } from "../../lib/sanitizeHtml";
 import { getPostsBySection, createPost, updatePost, deletePost, getSections, uploadPostImage, getVlogByPost, supabase } from "../../lib/supabaseClient";
 
 export default function AdminPosts() {
@@ -781,7 +782,7 @@ export default function AdminPosts() {
               {guestDetailPost.description && (
                 <Box
                   sx={{ mt: 1, p: 2, borderRadius: 2, border: "1px solid", borderColor: "divider", bgcolor: "background.default", "& img": { maxWidth: "100%" } }}
-                  dangerouslySetInnerHTML={{ __html: guestDetailPost.description }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(guestDetailPost.description) }}
                 />
               )}
             </DialogContent>

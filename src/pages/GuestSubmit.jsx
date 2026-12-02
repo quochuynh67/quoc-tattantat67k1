@@ -19,6 +19,8 @@ import {
   getSections, uploadGuestPostImage, uploadGuestPosterImage,
   uploadGuestHlsFolder, uploadGuestHlsFromExtracted, uploadGuestTimelineImage, supabase, getVlogCategories,
 } from "../lib/supabaseClient";
+import Turnstile from "../components/Turnstile";
+import { submitPublicForm, TURNSTILE_SITE_KEY } from "../lib/publicForms";
 import { convertVideoToHls, extractTarGz } from "../lib/hlsApi";
 
 const VN_PHONE_RE = /^(0|\+84)(3[2-9]|5[6-9]|7[0-9]|8[0-9]|9[0-9])\d{7}$/;
@@ -89,6 +91,8 @@ export default function GuestSubmit() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   useEffect(() => {
     getSections().then((data) => setSections(data || [])).catch(() => {});
@@ -108,6 +112,7 @@ export default function GuestSubmit() {
     if (phoneErr) { setPhoneError(phoneErr); return; }
     if (!postForm.title.trim()) { setError("Vui lòng nhập tiêu đề bài viết."); return; }
     if (!postForm.section_slug) { setError("Vui lòng chọn chuyên mục."); return; }
+    if (TURNSTILE_SITE_KEY && !captchaToken) { setError("Vui lòng hoàn tất xác minh chống spam."); return; }
 
     setLoading(true);
     setError("");
@@ -117,7 +122,7 @@ export default function GuestSubmit() {
         finalImageUrl = await uploadGuestPostImage(pendingImageFile);
         setPendingImageFile(null);
       }
-      const { error: dbErr } = await supabase.from("content_items_guest").insert({
+      const { error: dbErr } = await submitPublicForm("guest_post", {
         title: postForm.title.trim(),
         section_slug: postForm.section_slug,
         excerpt: postForm.excerpt.trim() || null,
@@ -128,7 +133,8 @@ export default function GuestSubmit() {
         latitude: postForm.latitude !== "" && postForm.latitude !== null ? Number(postForm.latitude) : null,
         longitude: postForm.longitude !== "" && postForm.longitude !== null ? Number(postForm.longitude) : null,
         severity: postForm.severity || null,
-      });
+      }, captchaToken);
+      setCaptchaKey((k) => k + 1);
       if (dbErr) throw dbErr;
       setSuccess(true);
       setPostForm(EMPTY_POST);
@@ -148,6 +154,7 @@ export default function GuestSubmit() {
       setError("Vui lòng nhập đường dẫn hoặc chọn file video.");
       return;
     }
+    if (TURNSTILE_SITE_KEY && !captchaToken) { setError("Vui lòng hoàn tất xác minh chống spam."); return; }
 
     setLoading(true);
     setError("");
@@ -191,7 +198,7 @@ export default function GuestSubmit() {
         }
       }
 
-      const { error: dbErr } = await supabase.from("vlog_reviews_guest").insert({
+      const { error: dbErr } = await submitPublicForm("guest_vlog", {
         title: vlogForm.title.trim(),
         subtitle: vlogForm.subtitle.trim() || null,
         video_url: finalVideoUrl,
@@ -202,7 +209,8 @@ export default function GuestSubmit() {
         category_slug: vlogForm.category_slug || null,
         uploader_phone: phone.trim(),
         locations_json: sortedLocations.map(({ pending_image_file, ...loc }) => loc),
-      });
+      }, captchaToken);
+      setCaptchaKey((k) => k + 1);
       if (dbErr) throw dbErr;
 
       setSuccess(true);
@@ -294,6 +302,9 @@ export default function GuestSubmit() {
             startAdornment: <InputAdornment position="start"><PhoneIcon fontSize="small" /></InputAdornment>,
           }}
         />
+        <Box sx={{ mt: 2 }}>
+          <Turnstile onToken={setCaptchaToken} resetKey={captchaKey} />
+        </Box>
       </Paper>
 
       <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden" }}>

@@ -1,3 +1,4 @@
+import { submitPublicForm } from "./publicForms";
 import supabase, { isSupabaseConfigured } from "./supabaseClient";
 
 const _sectionCache = new Map<string, { data: any[]; ts: number }>();
@@ -264,16 +265,12 @@ export async function getVlogReviewForPost(contentItemId: string) {
   return data.map(normalizeVlog);
 }
 
-export async function subscribeNewsletter(email: string) {
+export async function subscribeNewsletter(email: string, token = "") {
   if (!isSupabaseConfigured) {
     return { data: null, error: { code: "supabase_not_configured", message: "Supabase is not configured." } };
   }
 
-  return supabase
-    .from("newsletter_subscribers")
-    .insert([{ email, source: "homepage" }])
-    .select()
-    .single();
+  return submitPublicForm("newsletter", { email, source: "homepage" }, token);
 }
 
 export async function listHelpRequests(filter = "all") {
@@ -290,12 +287,12 @@ export async function getHelpRequest(id: number) {
   return supabase.from("requests").select("*, volunteers(*)").eq("id", id).single();
 }
 
-export async function createHelpRequest(payload: any) {
+export async function createHelpRequest(payload: any, token = "") {
   if (!isSupabaseConfigured) return { data: null, error: { message: "Supabase is not configured." } };
 
   // Public can only INSERT (no SELECT), so the new row cannot be returned.
   // Upload photos first and pass their URLs in payload.images.
-  return supabase.from("requests").insert([payload]);
+  return submitPublicForm("request", payload, token);
 }
 
 export async function uploadRequestPhotos(files: File[]) {
@@ -322,11 +319,11 @@ export async function createVolunteer(payload: {
   phone: string;
   support_type: "money" | "labor" | "time" | "goods";
   description: string;
-}) {
+}, token = "") {
   if (!isSupabaseConfigured) return { data: null, error: { message: "Supabase is not configured." } };
 
   // Public không đọc lại được dòng vừa thêm (SĐT): không dùng .select()
-  return supabase.from("volunteers").insert([payload]);
+  return submitPublicForm("volunteer", payload, token);
 }
 
 export async function deleteHelpRequest(id: number) {

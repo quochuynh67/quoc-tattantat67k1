@@ -1,12 +1,15 @@
 // src/components/sections/NewsletterCTA.jsx
 import React, { useEffect, useState } from "react";
 import { Container, Typography, TextField, Button, Box, Paper, Alert } from "@mui/material";
+import Turnstile from "../Turnstile";
 import { getNewsletterConfig, subscribeNewsletter } from "../../lib/phuTanApi";
 
 const NewsletterCTA = () => {
   const [config, setConfig] = useState(null);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState("");
+  const [token, setToken] = useState("");
+  const [resetKey, setResetKey] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -22,9 +25,10 @@ const NewsletterCTA = () => {
     event.preventDefault();
     if (!email.trim()) return;
 
-    const { error } = await subscribeNewsletter(email.trim());
+    const { error } = await subscribeNewsletter(email.trim(), token);
+    setResetKey((k) => k + 1);
     if (error) {
-      setStatus(error.code === "23505" ? "Email này đã được đăng ký." : "Chưa thể đăng ký, vui lòng thử lại sau.");
+      setStatus(error.code === "23505" ? "Email này đã được đăng ký." : (error.code === "RATE_LIMIT" || error.code === "CAPTCHA_FAILED") ? error.message : "Chưa thể đăng ký, vui lòng thử lại sau.");
       return;
     }
 
@@ -103,6 +107,9 @@ const NewsletterCTA = () => {
             >
               Đăng ký
             </Button>
+          </Box>
+          <Box sx={{ mt: 2, display: "flex", justifyContent: "center" }}>
+            <Turnstile onToken={setToken} resetKey={resetKey} />
           </Box>
           {status && (
             <Alert severity={status.includes("thành công") ? "success" : "warning"} sx={{ mt: 3, textAlign: "left" }}>

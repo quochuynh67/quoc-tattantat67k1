@@ -7,6 +7,7 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import PauseIcon from "@mui/icons-material/Pause";
 import ArticleIcon from "@mui/icons-material/Article";
 import ShareIcon from "@mui/icons-material/Share";
+import FlagOutlinedIcon from "@mui/icons-material/FlagOutlined";
 import LinkIcon from "@mui/icons-material/Link";
 import MapIcon from "@mui/icons-material/Map";
 import MyLocationIcon from "@mui/icons-material/MyLocation";
@@ -19,6 +20,7 @@ import { useVlogCache } from "../contexts/VlogCacheContext";
 import { useGlobalToast } from "../contexts/ToastContext";
 import { getVlogCategories } from "../lib/supabaseClient";
 import { getVlogById } from "../lib/phuTanApi";
+import { ReportDialog } from "../components/ReportButton";
 import { getCurrentLocation, isInsideIframe, openCurrentPageInNewTab } from "../utils/geolocation";
 import { getUrlParams, getZaloVlogShareUrl } from "../utils/urlParams";
 
@@ -328,6 +330,7 @@ const VlogFeed = () => {
 
   const [shareMenuAnchor, setShareMenuAnchor] = useState(null);
   const [shareMenuTarget, setShareMenuTarget] = useState(null);
+  const [reportVlogId, setReportVlogId] = useState(null);
 
   const openShareMenu = useCallback((e, vlogId, lat, long) => {
     e.stopPropagation?.();
@@ -1060,7 +1063,12 @@ const VlogFeed = () => {
           <ListItemIcon><ShareIcon fontSize="small" sx={{ color: "#0068ff" }} /></ListItemIcon>
           <ListItemText>Chia sẻ qua Zalo Mini App</ListItemText>
         </MenuItem>
+        <MenuItem onClick={() => { setReportVlogId(shareMenuTarget?.vlogId ?? null); closeShareMenu(); }}>
+          <ListItemIcon><FlagOutlinedIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Báo cáo vi phạm</ListItemText>
+        </MenuItem>
       </Menu>
+      {reportVlogId && <ReportDialog open onClose={() => setReportVlogId(null)} contentType="vlog" contentId={reportVlogId} />}
     </main>
   );
 };
