@@ -756,7 +756,7 @@ export const uploadHlsFolder = async (files, onProgress) => {
 };
 
 // ── Wish Usage (server-side, per phone) ──────────────────────────────────────
-// Requires table + RPC in Supabase — see SQL in CLAUDE.md or docs.
+// Bảng và RPC: supabase/wish_usage_lockdown_migration.sql
 
 export const WISH_DAILY_LIMIT = 2;
 
@@ -768,16 +768,9 @@ export function normalizePhone(phone: string): string {
 }
 
 export async function getWishPhoneCount(phone: string): Promise<number> {
-  const norm = normalizePhone(phone);
-  const today = new Date().toISOString().slice(0, 10);
-  const { data, error } = await supabase
-    .from("wish_usage")
-    .select("count")
-    .eq("phone", norm)
-    .eq("usage_date", today)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc("get_wish_usage", { p_phone: normalizePhone(phone) });
   if (error) throw error;
-  return data?.count ?? 0;
+  return Number(data) || 0;
 }
 
 // Atomically increments via RPC and returns the new count.
