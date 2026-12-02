@@ -19,6 +19,7 @@ Run these files in Supabase SQL Editor:
 2. `supabase/seed.sql`
 3. `supabase/seed_content.sql`
 4. `supabase/admin_settings_lockdown_migration.sql` (re-run after every `schema.sql` run, which recreates the public read policy)
+5. `supabase/public_tables_rls_migration.sql` (after `vlog_category_migration.sql`; blocks public writes on `site_settings`, `ai_agents`, `vlog_categories`)
 
 `schema.sql` creates:
 
