@@ -325,7 +325,8 @@ export async function createVolunteer(payload: {
 }) {
   if (!isSupabaseConfigured) return { data: null, error: { message: "Supabase is not configured." } };
 
-  return supabase.from("volunteers").insert([payload]).select().single();
+  // Public không đọc lại được dòng vừa thêm (SĐT): không dùng .select()
+  return supabase.from("volunteers").insert([payload]);
 }
 
 export async function deleteHelpRequest(id: number) {
