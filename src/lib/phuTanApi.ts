@@ -323,12 +323,6 @@ export async function createVolunteer(payload: {
   return supabase.from("volunteers").insert([payload]).select().single();
 }
 
-export async function getAdminDeletePassword() {
-  if (!isSupabaseConfigured) return { data: null, error: { message: "Supabase is not configured." } };
-
-  return supabase.from("admin_settings").select("value").eq("row_key", "admin_delete_password").single();
-}
-
 export async function deleteHelpRequest(id: number) {
   if (!isSupabaseConfigured) return { data: null, error: { message: "Supabase is not configured." } };
 

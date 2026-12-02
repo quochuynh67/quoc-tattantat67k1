@@ -27,6 +27,3 @@ on conflict (slug) do update set
   route = excluded.route,
   display_order = excluded.display_order;
 
-insert into public.admin_settings (row_key, value)
-values ('admin_delete_password', 'phutan-admin')
-on conflict (row_key) do nothing;

@@ -1,6 +1,7 @@
 export type { AgentConfig } from "./promptBuilder";
 import { buildChatAgentPrompt, buildWishPrompt, buildNewspaperPrompt, buildKidsExercisePrompt } from "./promptBuilder";
 import type { AgentConfig } from "./promptBuilder";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseClient";
 // Re-exported for any existing consumers: import { AgentConfig } from "./agentApi"
 
 export const DEFAULT_AGENTS: Record<string, AgentConfig> = {
@@ -25,10 +26,56 @@ export interface Message {
 const RATE_LIMIT_MS = 60_000;
 let _blockedUntil = 0;
 
-function buildGeminiContents(messages: Message[], section: string, agent: AgentConfig) {
+// ── Proxy: khóa Gemini chỉ nằm ở Edge Function (supabase/functions/gemini-proxy) ──
+
+export type AiTask = "chat" | "wish" | "newspaper" | "kids" | "menu";
+
+export interface GeminiContent {
+  role: string;
+  parts: { text: string }[];
+}
+
+export function callAiProxy(task: AiTask, model: string, contents: GeminiContent[]): Promise<Response> {
+  const endpoint = import.meta.env.VITE_AI_PROXY_URL
+    || (SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/gemini-proxy` : "");
+  if (!endpoint) throw new Error("Trợ lý AI chưa được cấu hình");
+  return fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      apikey: SUPABASE_ANON_KEY,
+      authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    },
+    body: JSON.stringify({ task, model, contents }),
+  });
+}
+
+/** Hết hạn mức trong ngày hoặc input quá dài: đổi model cũng vô ích. */
+class AiLimitError extends Error {}
+
+const CHAT_HISTORY_MESSAGES = 20;
+const CHAT_HISTORY_CHARS = 20_000;
+const MAX_MESSAGE_CHARS = 6_000;
+
+// Proxy giới hạn độ dài input → chỉ gửi phần hội thoại gần nhất
+function recentMessages(messages: Message[]): Message[] {
+  const kept: Message[] = [];
+  let total = 0;
+  for (const m of messages.slice(-CHAT_HISTORY_MESSAGES).reverse()) {
+    if (!m.content.trim()) continue;
+    // Tin cũ quá dài đã bị proxy từ chối: bỏ qua để hội thoại không kẹt mãi
+    if (kept.length > 0 && m.content.length > MAX_MESSAGE_CHARS) continue;
+    total += m.content.length;
+    if (kept.length > 0 && total > CHAT_HISTORY_CHARS) break;
+    kept.unshift(m);
+  }
+  return kept;
+}
+
+function buildGeminiContents(messages: Message[], section: string, agent: AgentConfig): GeminiContent[] {
   return [
     { role: "user", parts: [{ text: buildChatAgentPrompt(section, agent) }] },
-    ...messages.map((m) => ({
+    ...recentMessages(messages).map((m) => ({
       role: m.role === "user" ? "user" : "model",
       parts: [{ text: m.content }],
     })),
@@ -48,8 +95,8 @@ function parseGeminiError(body: any, status: number, agent: AgentConfig): string
   if (body?.error?.status === "UNAVAILABLE" || status === 503) {
     return `[ERROR_503] ${agent.name} đang bận lắm, cưng đợi xíu rồi nhắn lại nha~`;
   }
-  if (errorCode === 401) return `[ERROR_401] API key không hợp lệ`;
-  if (errorCode === 403) return `[ERROR_403] Không có quyền sử dụng API này`;
+  if (errorCode === 401) return `[ERROR_401] Không có quyền sử dụng trợ lý AI`;
+  if (errorCode === 403) return `[ERROR_403] Không có quyền sử dụng trợ lý AI`;
   return `[ERROR_${errorCode ?? status}] ${body?.error?.message ?? `HTTP ${status}`}`;
 }
 
@@ -62,25 +109,12 @@ async function streamGeminiAgent(
   onChunk: (text: string) => void,
   modelIdx: number = 0
 ): Promise<void> {
-  const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
-  if (!apiKey) throw new Error("Gemini API key chưa được cấu hình");
-
   const model = GEMINI_MODELS[modelIdx] || GEMINI_MODELS[GEMINI_MODELS.length - 1];
   const contents = buildGeminiContents(messages, section, agent);
 
   let res: Response;
   try {
-    res = await fetch(
-      `https://generativelanguage.googleapis.com/v1/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          contents,
-          generationConfig: { maxOutputTokens: 400, temperature: 0.7 },
-        }),
-      }
-    );
+    res = await callAiProxy("chat", model, contents);
   } catch {
     throw new Error("Hỏng kết nối được, thử lại sau nha cưng~");
   }
@@ -88,6 +122,10 @@ async function streamGeminiAgent(
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     console.error(`[Gemini:${model}] Error:`, res.status, body);
+    if (body?.error?.status === "DAILY_LIMIT" || body?.error?.status === "INPUT_TOO_LONG") {
+      _blockedUntil = 0;
+      throw new AiLimitError(body.error.message);
+    }
     throw new Error(parseGeminiError(body, res.status, agent));
   }
 
@@ -135,6 +173,7 @@ export async function streamAgent(
   try {
     await streamGeminiAgent(messages, section, agent, onChunk, _currentGeminiModelIdx);
   } catch (err) {
+    if (err instanceof AiLimitError) throw err;
     _geminiFailureCount++;
     console.warn(`[Gemini] Failure #${_geminiFailureCount} with model ${GEMINI_MODELS[_currentGeminiModelIdx]}:`, err);
 
@@ -177,23 +216,10 @@ export async function generateWishes(
   count: number,
   onChunk?: (partial: string) => void
 ): Promise<WishResult[]> {
-  const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
-  if (!apiKey) throw new Error("Gemini API key chưa được cấu hình");
-
   const model = GEMINI_MODELS[_currentGeminiModelIdx] ?? GEMINI_MODELS[0];
   const prompt = buildWishPrompt(occasion, description, count);
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1/models/${model}:streamGenerateContent?alt=sse&key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 1200, temperature: 0.85 },
-      }),
-    }
-  );
+  const res = await callAiProxy("wish", model, [{ role: "user", parts: [{ text: prompt }] }]);
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -256,23 +282,10 @@ export async function generateNewspaperContent(
   templateStyle: string,
   layoutName?: string
 ): Promise<NewspaperContent> {
-  const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
-  if (!apiKey) throw new Error("Gemini API key chưa được cấu hình");
-
   const model = GEMINI_MODELS[_currentGeminiModelIdx] ?? GEMINI_MODELS[0];
   const prompt = buildNewspaperPrompt(topic, language, templateStyle, layoutName);
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 4096, temperature: 0.7 },
-      }),
-    }
-  );
+  const res = await callAiProxy("newspaper", model, [{ role: "user", parts: [{ text: prompt }] }]);
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
@@ -294,46 +307,6 @@ export async function generateNewspaperContent(
   } catch (err) {
     throw new Error("AI trả về định dạng JSON không hợp lệ.");
   }
-}
-
-// ── Claude (non-streaming, proxy-based) ──────────────────────────────────────
-
-function getClaudeEndpoint(): string | null {
-  const env = (import.meta as any).env ?? {};
-  if (env.VITE_AI_PROXY_URL) return env.VITE_AI_PROXY_URL;
-  if (env.DEV) return "/api/claude/v1/messages";
-  const supabaseUrl = env.VITE_SUPABASE_URL as string | undefined;
-  if (supabaseUrl) return `${supabaseUrl}/functions/v1/claude-proxy`;
-  return null;
-}
-
-export async function callClaudeAgent(messages: Message[], section: string, agent: AgentConfig): Promise<string> {
-  const endpoint = getClaudeEndpoint();
-  if (!endpoint) throw new Error("Claude endpoint chưa được cấu hình");
-
-  let res: Response;
-  try {
-    res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        model: "claude-haiku-4-5-20251001",
-        max_tokens: 400,
-        system: buildChatAgentPrompt(section, agent),
-        messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      }),
-    });
-  } catch {
-    throw new Error("Claude: Lỗi mạng");
-  }
-
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    throw new Error(`Claude: ${body?.error?.message ?? `HTTP ${res.status}`}`);
-  }
-
-  const data = await res.json();
-  return data.content?.[0]?.text ?? "Hỏng hiểu ý cưng rồi, hỏi lại nha~";
 }
 
 // ── Kids Brain Lab AI Exercise Generator ─────────────────────────────────────
@@ -358,23 +331,10 @@ export async function generateKidsExercise(
   ageGroup: string = "3-5",
   difficulty: string = "Dễ"
 ): Promise<KidsExerciseData> {
-  const apiKey = (import.meta as any).env?.VITE_GEMINI_API_KEY;
-  if (!apiKey) throw new Error("Gemini API key chưa được cấu hình");
-
   const model = GEMINI_MODELS[_currentGeminiModelIdx] ?? GEMINI_MODELS[0];
   const prompt = buildKidsExercisePrompt(category, ageGroup, difficulty);
 
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1/models/${model}:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 1024, temperature: 0.75 },
-      }),
-    }
-  );
+  const res = await callAiProxy("kids", model, [{ role: "user", parts: [{ text: prompt }] }]);
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));

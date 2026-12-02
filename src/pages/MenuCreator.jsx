@@ -1,6 +1,7 @@
 // src/pages/MenuCreator.jsx – Responsive drag-drop menu board editor
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { buildMenuAiPrompt } from "../lib/promptBuilder";
+import { callAiProxy } from "../lib/agentApi";
 import { Helmet } from "react-helmet-async";
 import {
   Box, Typography, Paper, TextField, Button, IconButton,
@@ -999,24 +1000,12 @@ export default function MenuCreator() {
     setAiLoading(true);
     setAiError(null);
     try {
-      const key = (import.meta).env?.VITE_GEMINI_API_KEY;
-      if (!key) throw new Error("Chưa cấu hình VITE_GEMINI_API_KEY");
       const prompt = buildMenuAiPrompt(aiPrompt);
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`,
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { maxOutputTokens: 1200, temperature: 0.8, responseMimeType: "application/json" },
-          }),
-        }
-      );
+      const res = await callAiProxy("menu", "gemini-2.0-flash", [{ role: "user", parts: [{ text: prompt }] }]);
       const data = await res.json();
 
       if (!res.ok) {
-        if (res.status === 429) {
+        if (res.status === 429 && data?.error?.status !== "DAILY_LIMIT") {
           const retryInfo = data?.error?.details?.find(
             (d) => d["@type"]?.includes("RetryInfo")
           );

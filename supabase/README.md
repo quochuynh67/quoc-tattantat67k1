@@ -18,6 +18,7 @@ Run these files in Supabase SQL Editor:
 1. `supabase/schema.sql`
 2. `supabase/seed.sql`
 3. `supabase/seed_content.sql`
+4. `supabase/admin_settings_lockdown_migration.sql` (re-run after every `schema.sql` run, which recreates the public read policy)
 
 `schema.sql` creates:
 
@@ -32,7 +33,7 @@ Run these files in Supabase SQL Editor:
 - `admin_settings`
 - storage bucket `request-photos`
 
-`seed.sql` adds the core section metadata, hero/newsletter config, and the admin delete password placeholder.
+`seed.sql` adds the core section metadata and hero/newsletter config. Never put a password in SQL files or client code: this repo is public.
 
 `seed_content.sql` adds all homepage/list items and vlog timestamp locations so the app can render from Supabase immediately.
 
@@ -49,4 +50,21 @@ It includes:
 - help request CRUD helpers
 - request photo upload helpers
 - volunteer insert helpers
-- admin delete password lookup
+
+
+## AI proxy (Edge Function `gemini-proxy`)
+
+The Gemini key only exists as an Edge Function secret. Never put it in a `VITE_*` variable or in `.env.local`.
+
+1. Run `supabase/ai_usage_migration.sql` (daily quota table + `consume_ai_quota`).
+2. Set the secret: `supabase secrets set --project-ref <ref> GEMINI_API_KEY=...`
+   Optional: `AI_IP_DAILY_LIMIT` (default 60), `AI_GLOBAL_DAILY_LIMIT` (default 2000), `ALLOWED_ORIGINS` (comma-separated).
+3. Deploy: `supabase functions deploy gemini-proxy --use-api --project-ref <ref>`
+
+Contract: `POST /functions/v1/gemini-proxy` with the anon key and
+`{ task: "chat"|"wish"|"newspaper"|"kids"|"menu", model, contents }`.
+`chat` and `wish` stream Gemini SSE, the others return Gemini JSON.
+Errors: `{ error: { code, status, message, details? } }` with status `INVALID_ARGUMENT` (400),
+`ORIGIN_NOT_ALLOWED` (403), `INPUT_TOO_LONG` (413), `DAILY_LIMIT` / `RESOURCE_EXHAUSTED` (429), `UNAVAILABLE` (502/503).
+
+Tests: `node --test supabase/functions/gemini-proxy/handler.test.ts`

@@ -31,3 +31,4 @@ dist-ssr
 
 # Firebase Hosting cache (chứa bundle build, có thể lộ khóa)
 .firebase/
+supabase/.temp/

@@ -279,7 +279,7 @@ trading_sales      -- id, user_id, customer_id FK, items JSONB, total_amount, pa
 - `agentApi.ts` — Gemini streaming (SSE), model rotation sau N lần fail, rate limiting 1 phút client-side
 - Hai-bước lookup: section slug → `content_sections.id` → `ai_agents.payload`
 - System prompt: persona Miền Nam, restrict theo topic section
-- Claude Haiku qua Supabase Edge Function proxy (`/functions/v1/claude-proxy`)
+- Mọi lời gọi Gemini đi qua Edge Function `/functions/v1/gemini-proxy` (khóa là secret `GEMINI_API_KEY`, hạn mức theo IP/ngày)
 
 ### RLS Pattern
 - Public tables: `SELECT` policy `USING (true)` hoặc `USING (is_published = true)`
