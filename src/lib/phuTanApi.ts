@@ -26,6 +26,12 @@ export const sectionRoutes = {
   health: "/health",
 } as const;
 
+// Anon không được đọc uploader_phone nên không dùng select("*") ở các truy vấn công khai.
+export const CONTENT_ITEM_PUBLIC_COLUMNS =
+  "id, legacy_id, section_slug, title, excerpt, description, content, image_url, category, address, rating, severity, published_date, route, metadata, display_order, is_featured, is_published, created_at, updated_at, hide, latitude, longitude";
+const VLOG_PUBLIC_COLUMNS =
+  "id, legacy_id, news_legacy_id, content_item_id, title, subtitle, video_url, poster_url, host, duration_label, display_order, is_published, created_at, category_slug";
+
 const fromContentItem = (row: any) => ({
   id: row.id,
   title: row.title,
@@ -145,7 +151,7 @@ export async function getSectionItems(section: string, limit?: number) {
 
   let query = supabase
     .from("content_items")
-    .select("*")
+    .select(CONTENT_ITEM_PUBLIC_COLUMNS)
     .eq("section_slug", section)
     .neq("hide", true)
     .order("is_featured", { ascending: false })
@@ -209,7 +215,7 @@ export async function getVlogReviews() {
 
   const { data, error } = await supabase
     .from("vlog_reviews")
-    .select("*, vlog_locations(*), vlog_categories(slug, name, color)")
+    .select(`${VLOG_PUBLIC_COLUMNS}, vlog_locations(*), vlog_categories(slug, name, color)`)
     .eq("is_published", true)
     .order("created_at", { ascending: false })
     .order("display_order", { ascending: true })
@@ -233,7 +239,7 @@ export async function getVlogById(id: string) {
   if (!isSupabaseConfigured) return null;
   const { data, error } = await supabase
     .from("vlog_reviews")
-    .select("*, vlog_locations(*), vlog_categories(slug, name, color)")
+    .select(`${VLOG_PUBLIC_COLUMNS}, vlog_locations(*), vlog_categories(slug, name, color)`)
     .eq("legacy_id", id)
     .eq("is_published", true)
     .order("time_seconds", { referencedTable: "vlog_locations", ascending: true })
@@ -247,7 +253,7 @@ export async function getVlogReviewForPost(contentItemId: string) {
 
   const { data, error } = await supabase
     .from("vlog_reviews")
-    .select("*, vlog_locations(*)")
+    .select(`${VLOG_PUBLIC_COLUMNS}, vlog_locations(*)`)
     .eq("content_item_id", contentItemId)
     .eq("is_published", true)
     .order("created_at", { ascending: false })

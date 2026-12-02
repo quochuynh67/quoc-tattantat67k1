@@ -69,8 +69,8 @@ export default function FooterStats() {
       try {
         const [sections, posts, vlogs, visitors] = await Promise.all([
           getSections(),
-          getPostsBySection(""),
-          getVlogs(),
+          getPostsBySection("", "id, is_published"),
+          getVlogs("id, is_published"),
           alreadyCounted ? getVisitorCount() : incrementVisitorCount(),
         ]);
 

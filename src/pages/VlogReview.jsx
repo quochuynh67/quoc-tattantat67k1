@@ -15,7 +15,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { MapContainer, TileLayer, Polyline, CircleMarker, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { getSectionItems, getVlogReviewForPost } from "../lib/phuTanApi";
+import { CONTENT_ITEM_PUBLIC_COLUMNS, getSectionItems, getVlogReviewForPost } from "../lib/phuTanApi";
 import { supabase } from "../lib/supabaseClient";
 import { DetailSkeleton } from "../components/CardSkeleton";
 import AgentChat from "../components/AgentChat";
@@ -243,7 +243,7 @@ const VlogReview = () => {
     const fetchPost = async () => {
       const { data, error } = await supabase
         .from("content_items")
-        .select("*")
+        .select(CONTENT_ITEM_PUBLIC_COLUMNS)
         .eq("id", id)
         .maybeSingle();
       if (error) { console.error("fetchPost error:", error); return null; }

@@ -23,6 +23,8 @@ Run these files in Supabase SQL Editor:
 6. `supabase/roles_rls_migration.sql` (after every file above, `guest_*`, `trading_schema.sql`; defines `public.is_admin()`; re-run after re-running any older migration, which recreates the "Authenticated can manage" policies)
 7. `supabase/requests_admin_lockdown_migration.sql` (after `roles_rls_migration.sql`, which defines `public.is_admin()`; re-run after every `schema.sql` run)
 8. `supabase/galaxy_private_migration.sql` (after `roles_rls_migration.sql`; the `galaxy` row of `site_settings` and the `galaxy-feature-assets` bucket become admin only)
+9. `supabase/public_contributors_migration.sql` (after `guest_submit_migration.sql`; masked contributor list)
+10. `supabase/content_privacy_migration.sql` (after `roles_rls_migration.sql` and after the frontend that stops using `select *` is live; hides `uploader_phone` and unpublished rows from anon. Re-run after adding a column to `content_items` or `vlog_reviews`)
 
 `schema.sql` creates:
 

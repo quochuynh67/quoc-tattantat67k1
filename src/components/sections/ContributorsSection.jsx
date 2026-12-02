@@ -7,32 +7,11 @@ import { Link as RouterLink } from "react-router-dom";
 import { supabase } from "../../lib/supabaseClient";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 
-function maskPhone(phone) {
-  if (!phone || phone.length < 6) return phone;
-  // 0965...789 — first 4 + ... + last 3
-  return phone.slice(0, 4) + "..." + phone.slice(-3);
-}
-
+// SĐT đã che ở server (supabase/public_contributors_migration.sql)
 async function fetchPublicContributors() {
-  const [{ data: posts }, { data: vlogs }] = await Promise.all([
-    supabase.from("content_items").select("uploader_phone").not("uploader_phone", "is", null),
-    supabase.from("vlog_reviews").select("uploader_phone").not("uploader_phone", "is", null),
-  ]);
-
-  const map = {};
-  (posts || []).forEach(({ uploader_phone: p }) => {
-    if (!map[p]) map[p] = { phone: p, posts: 0, vlogs: 0 };
-    map[p].posts++;
-  });
-  (vlogs || []).forEach(({ uploader_phone: p }) => {
-    if (!map[p]) map[p] = { phone: p, posts: 0, vlogs: 0 };
-    map[p].vlogs++;
-  });
-
-  return Object.values(map)
-    .map((c) => ({ ...c, total: c.posts + c.vlogs }))
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 10);
+  const { data, error } = await supabase.rpc("get_public_contributors");
+  if (error) throw error;
+  return (data || []).map((c) => ({ ...c, total: c.posts + c.vlogs }));
 }
 
 const RANK_ICON_COLOR = ["#f59e0b", "#94a3b8", "#cd7c2f"];
@@ -78,7 +57,7 @@ export default function ContributorsSection() {
 
             return (
               <Paper
-                key={c.phone}
+                key={i}
                 elevation={0}
                 sx={{
                   display: "flex",
@@ -124,7 +103,7 @@ export default function ContributorsSection() {
                       letterSpacing: "0.04em",
                     }}
                   >
-                    {maskPhone(c.phone)}
+                    {c.phone}
                   </Typography>
                   <Box sx={{ display: "flex", gap: 2, mt: 0.4, flexWrap: "wrap" }}>
                     {c.posts > 0 && (

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link as RouterLink } from "react-router-dom";
 import { Box, Card, CardContent, CardMedia, Typography, Button } from "@mui/material";
 import { supabase } from "../lib/supabaseClient";
+import { CONTENT_ITEM_PUBLIC_COLUMNS } from "../lib/phuTanApi";
 import { DetailSkeleton } from "../components/CardSkeleton";
 
 export default function DetailPage() {
@@ -14,7 +15,7 @@ export default function DetailPage() {
     const fetchPost = async () => {
       const { data, error } = await supabase
         .from('content_items')
-        .select('*')
+        .select(CONTENT_ITEM_PUBLIC_COLUMNS)
         .eq('id', id)
         .maybeSingle();
       if (error || !data) {

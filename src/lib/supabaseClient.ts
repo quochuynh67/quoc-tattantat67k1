@@ -172,10 +172,11 @@ export const deleteAiAgent = async (id: string) => {
 };
 
 // Post helper functions (now using content_items)
-export const getPostsBySection = async (sectionSlug) => {
+// Anon phải truyền columns: select('*') gồm uploader_phone, chỉ tài khoản đăng nhập đọc được
+export const getPostsBySection = async (sectionSlug, columns = '*') => {
   const query = sectionSlug
-    ? supabase.from('content_items').select('*').eq('section_slug', sectionSlug)
-    : supabase.from('content_items').select('*');
+    ? supabase.from('content_items').select(columns).eq('section_slug', sectionSlug)
+    : supabase.from('content_items').select(columns);
   const { data, error } = await query;
   if (error) throw error;
   return data;
@@ -272,10 +273,10 @@ export const deleteVlogCategory = async (id: number) => {
 };
 
 // Vlog helper functions
-export const getVlogs = async () => {
+export const getVlogs = async (columns = '*, vlog_locations(*)') => {
   const { data, error } = await supabase
     .from('vlog_reviews')
-    .select('*, vlog_locations(*)')
+    .select(columns)
     .order('updated_at', { ascending: false });
   if (error) throw error;
   return data || [];
