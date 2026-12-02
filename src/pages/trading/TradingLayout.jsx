@@ -11,7 +11,7 @@ const TradingLayout = () => {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/trading/login');
+    navigate('/trading-login');
   };
 
   const getUserInitials = () => {
