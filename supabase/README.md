@@ -21,6 +21,7 @@ Run these files in Supabase SQL Editor:
 4. `supabase/admin_settings_lockdown_migration.sql` (re-run after every `schema.sql` run, which recreates the public read policy)
 5. `supabase/public_tables_rls_migration.sql` (after `vlog_category_migration.sql`; blocks public writes on `site_settings`, `ai_agents`, `vlog_categories`)
 6. `supabase/roles_rls_migration.sql` (after every file above, `guest_*`, `trading_schema.sql`; defines `public.is_admin()`; re-run after re-running any older migration, which recreates the "Authenticated can manage" policies)
+7. `supabase/requests_admin_lockdown_migration.sql` (after `roles_rls_migration.sql`, which defines `public.is_admin()`; re-run after every `schema.sql` run)
 
 `schema.sql` creates:
 
@@ -52,6 +53,28 @@ on conflict (user_id) do update set role = excluded.role;
 ```
 
 Create accounts in the dashboard (Authentication > Users > Add user), and turn off Authentication > Sign In / Providers > "Allow new users to sign up". Review existing accounts first: anyone could register before.
+
+## Rotating exposed credentials
+
+The old admin delete password was committed to this public repo and was readable with the anon key. Treat it as compromised: removing it from files does not remove it from git history.
+
+1. Run `requests_admin_lockdown_migration.sql`. It deletes the `admin_delete_password` row; the password is not replaced, deleting now depends on the admin role.
+2. If that password was reused on any account (Supabase Auth admin, email, Firebase), change it there and sign out the other sessions.
+3. If a database password or the `service_role` / JWT secret was ever committed or shared, rotate it in the Supabase dashboard (Database and API key settings), then update `VITE_SUPABASE_ANON_KEY` if the anon key changed and redeploy. The anon key alone is public by design; RLS is what protects the data.
+
+Check the result with the anon key. `admin_settings` and `requests` must answer with a permission error:
+
+```bash
+curl "$VITE_SUPABASE_URL/rest/v1/admin_settings?select=row_key" -H "apikey: $VITE_SUPABASE_ANON_KEY"
+curl "$VITE_SUPABASE_URL/rest/v1/requests?select=id" -H "apikey: $VITE_SUPABASE_ANON_KEY"
+```
+
+In the SQL Editor, confirm no public UPDATE or DELETE policy is left under another name:
+
+```sql
+select tablename, policyname, cmd, roles, qual from pg_policies
+where tablename in ('admin_settings', 'requests', 'objects') order by 1, 2;
+```
 
 ## Frontend query layer
 

@@ -47,7 +47,7 @@
 | `/admin/posts` | `Posts.jsx` | CRUD bài viết (rich text Quill), duyệt guest posts |
 | `/admin/vlogs` | `Vlogs.jsx` | CRUD vlog, upload HLS video, timeline stages, categories, duyệt guest vlogs |
 | `/admin/ai-agents` | `AiAgents.jsx` | Cấu hình AI agent per section (name, greeting, emoji, color) |
-| `/admin/settings` | `Settings.jsx` | Hero banner, feature flags, admin delete password |
+| `/admin/settings` | `Settings.jsx` | Hero banner, feature flags |
 
 ### Trading Module (auth riêng biệt — ProtectedTradingRoute)
 
@@ -229,7 +229,7 @@ ai_agents
 admin_settings
   row_key  TEXT PRIMARY KEY
   value    TEXT
-  -- keys: admin_delete_password
+  -- không đọc được qua API; không lưu mật khẩu (quyền xóa theo role admin)
 ```
 
 ### Trading (full RLS — scoped by user_id = auth.uid())
@@ -248,7 +248,7 @@ trading_sales      -- id, user_id, customer_id FK, items JSONB, total_amount, pa
 |---|---|---|
 | `vlogs-posts` | Admin/authenticated | Video HLS folders, images/posts, images/posters, images/timeline-stages |
 | `vlogs-posts-guest` | Guest write, Admin read/delete | Guest submissions (admin move to main on approval) |
-| `request-photos` | Public read/write/delete | Ảnh community help requests |
+| `request-photos` | Public upload + xem qua URL; admin list/delete | Ảnh community help requests |
 | `trading` | Authenticated only | Ảnh nông dân, khách hàng |
 
 ---

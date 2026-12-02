@@ -287,25 +287,24 @@ export async function getHelpRequest(id: number) {
 export async function createHelpRequest(payload: any) {
   if (!isSupabaseConfigured) return { data: null, error: { message: "Supabase is not configured." } };
 
-  return supabase.from("requests").insert([payload]).select().single();
+  // Public can only INSERT (no SELECT), so the new row cannot be returned.
+  // Upload photos first and pass their URLs in payload.images.
+  return supabase.from("requests").insert([payload]);
 }
 
-export async function uploadRequestPhotos(requestId: number, files: File[]) {
+export async function uploadRequestPhotos(files: File[]) {
   if (!isSupabaseConfigured) return [];
 
   const uploadedUrls: string[] = [];
+  const folder = crypto.randomUUID();
 
   for (const [index, file] of files.entries()) {
     const safeName = file.name.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_.-]/g, "");
-    const path = `${requestId}/${Date.now()}_${index}_${safeName}`;
+    const path = `${folder}/${Date.now()}_${index}_${safeName}`;
     const { error } = await supabase.storage.from("request-photos").upload(path, file);
     if (error) throw error;
     const { data } = supabase.storage.from("request-photos").getPublicUrl(path);
     if (data?.publicUrl) uploadedUrls.push(data.publicUrl);
-  }
-
-  if (uploadedUrls.length > 0) {
-    await supabase.from("requests").update({ images: uploadedUrls }).eq("id", requestId);
   }
 
   return uploadedUrls;
