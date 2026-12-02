@@ -95,7 +95,7 @@ export const TOOL_SECTIONS = [
         id: "relax",
         label: "Thử nghiệm jx2 browser",
         icon: "🧘",
-        url: "https://quocjx2web-public.vercel.app/?embded=zalo",
+        url: "https://quocplayjx2web.vercel.app/?embded=zalo",
         tagline: "Sắp ra mắt",
         gradient: "linear-gradient(135deg, #8E2DE2 0%, #4A00E0 100%)",
       },

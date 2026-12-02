@@ -32,6 +32,7 @@ const KidsBrainLab  = lazy(() => import("./pages/KidsBrainLab"));
 const MuaNuocNoi    = lazy(() => import("./pages/MuaNuocNoi"));
 const MuaNuocNoiEditor = lazy(() => import("./pages/MuaNuocNoiEditor"));
 const CommunityHub = lazy(() => import("./pages/CommunityHub"));
+const AgriWorld3D = lazy(() => import("./pages/AgriWorld3D"));
 
 // Admin — separate chunk, rarely visited
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -55,7 +56,7 @@ const TradingProducts = lazy(() => import("./pages/trading/Products"));
 const TradingLogin = lazy(() => import("./pages/trading/TradingLogin"));
 const ProtectedTradingRoute = lazy(() => import("./components/trading/ProtectedTradingRoute"));
 
-const JX2_BROWSER_URL = "https://quocjx2web-public.vercel.app/?embded=zalo";
+const JX2_BROWSER_URL = "https://quocplayjx2web.vercel.app/?embded=zalo";
 
 const AppLayout = () => {
   const location = useLocation();
@@ -75,20 +76,21 @@ const AppLayout = () => {
   const isAdmin = location.pathname.startsWith("/admin");
   const isGalaxy = location.pathname === "/galaxy";
   const isMuaNuocNoi = location.pathname.startsWith("/mua-nuoc-noi");
-  const showSubmitFab = !isTrading && !isAdmin && !isGalaxy && !isMuaNuocNoi && canChatWithAi;
+  const isAgriWorld = location.pathname === "/nong-nghiep-3d";
+  const showSubmitFab = !isTrading && !isAdmin && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && canChatWithAi;
 
   if (isJx2Browser) return null;
 
   return (
     <>
       <ScrollRestoration />
-      {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && <Header />}
+      {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && <Header />}
       {showSubmitFab && (
         <NavLink to="/submit" className="submit-fab-button" title="Đăng bài / video">
           ✍️
         </NavLink>
       )}
-      <main style={{ minHeight: isVlogFeed || isTrading || isMuaNuocNoi ? "100vh" : "80vh", padding: isTrading || isMuaNuocNoi ? 0 : undefined }}>
+      <main style={{ minHeight: isVlogFeed || isTrading || isMuaNuocNoi || isAgriWorld ? "100vh" : "80vh", padding: isTrading || isMuaNuocNoi || isAgriWorld ? 0 : undefined }}>
         {/* Home: always mounted, hidden when not active */}
         <div style={{ display: isHome ? "block" : "none" }}>
           <Home />
@@ -122,6 +124,7 @@ const AppLayout = () => {
             <Route path="/phu-tan-hom-nay" element={<CommunityHub />} />
             <Route path="/mua-nuoc-noi" element={<MuaNuocNoi />} />
             <Route path="/mua-nuoc-noi/editor" element={<MuaNuocNoiEditor />} />
+            <Route path="/nong-nghiep-3d" element={<AgriWorld3D />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout /></ProtectedAdminRoute>}>
               <Route index element={<AdminDashboard />} />
@@ -147,7 +150,7 @@ const AppLayout = () => {
           </Routes>
         </Suspense>
       </main>
-      {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && <Footer />}
+      {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && <Footer />}
     </>
   );
 };
