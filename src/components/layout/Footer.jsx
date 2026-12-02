@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import FooterStats from "./FooterStats";
+import VersionBadge from "./VersionBadge";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 
 const SECTION_NAV = [
@@ -58,6 +59,9 @@ const Footer = () => {
           <Link to="/photo-restore" style={{ marginRight: "1rem" }}>🖼️ Phục dựng ảnh cũ</Link>
           <Link to="/search">Tìm kiếm</Link>
         </nav>
+      </div>
+      <div style={{ padding: "0 var(--spacing-lg) var(--spacing-lg)", maxWidth: "1200px", margin: "0 auto" }}>
+        <VersionBadge />
       </div>
     </footer>
   );

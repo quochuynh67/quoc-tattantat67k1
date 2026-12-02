@@ -10,6 +10,7 @@ import OndemandVideoIcon from "@mui/icons-material/OndemandVideo";
 import LogoutIcon from "@mui/icons-material/Logout";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import VersionBadge from "../layout/VersionBadge";
 import { useAdminAuth } from "../../contexts/AdminAuthContext";
 
 const drawerWidth = 240;
@@ -62,6 +63,9 @@ const AdminLayout = () => {
           <ListItemText primary="Galaxy" />
         </ListItemButton>
       </List>
+      <Box sx={{ px: 2, py: 1 }}>
+        <VersionBadge />
+      </Box>
     </div>
   );
 

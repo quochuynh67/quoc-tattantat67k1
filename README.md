@@ -24,7 +24,8 @@ Website chính: https://tattantat67k1.web.app/
 Cấu hình trong `firebase.json`: `public: dist`, mọi route rewrite về `/index.html` (SPA), header bảo mật (CSP, nosniff, Referrer-Policy), `assets/**` cache immutable 1 năm, `index.html` no-cache. Site: `tattantat67k1` (project `quoc67k1-profile`, xem `.firebaserc`).
 
 ```bash
-# 1. Build (cần .env với VITE_* hợp lệ; KHÔNG commit .env)
+# 1. Build (cần .env với VITE_* hợp lệ; KHÔNG commit .env). Build từ git checkout sạch
+#    (đã commit), nếu không badge phiên bản sẽ hiện "-dirty" hoặc "unknown".
 npm ci && npm run build
 
 # 2. Deploy lên staging channel (URL xem thử, tự hết hạn sau 7 ngày)
@@ -35,6 +36,8 @@ firebase hosting:channel:deploy staging --expires 7d
 
 # 4. Đạt thì lên production
 firebase deploy --only hosting
+
+# 5. Mở site live, kiểm badge ở footer: đúng phiên bản, mã commit, ngày giờ build (giờ VN).
 
 # Rollback: Firebase Console > Hosting > Release history > Rollback,
 # hoặc: firebase hosting:clone tattantat67k1:<channel-cu> tattantat67k1:live
