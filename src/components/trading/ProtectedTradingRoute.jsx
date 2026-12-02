@@ -4,7 +4,7 @@ import { Box, CircularProgress } from "@mui/material";
 import { useAdminAuth } from "../../contexts/AdminAuthContext";
 
 export default function ProtectedTradingRoute({ children }) {
-  const { isLoggedIn, loading } = useAdminAuth();
+  const { isLoggedIn, isTrader, loading } = useAdminAuth();
   const location = useLocation();
 
   if (loading) {
@@ -17,6 +17,10 @@ export default function ProtectedTradingRoute({ children }) {
 
   if (!isLoggedIn) {
     return <Navigate to="/trading-login" state={{ from: location }} replace />;
+  }
+
+  if (!isTrader) {
+    return <Navigate to="/" replace />;
   }
 
   return children;
