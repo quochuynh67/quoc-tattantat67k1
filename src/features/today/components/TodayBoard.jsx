@@ -3,6 +3,7 @@ import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import { SectionHeader } from "../../../components/ui";
 import { useTodayData } from "../useTodayData";
 import { WeatherWidget, PriceWidget, NoticeWidget, EventWidget, RefreshButton, useWarnings } from "./TodayWidgets";
 
@@ -19,7 +20,7 @@ export function TodayBoard() {
   return (
     <Box component="section" aria-label="Phú Tân hôm nay">
       <Stack direction="row" alignItems="center" sx={{ mb: 1.5, flexWrap: "wrap", gap: 1 }}>
-        <Typography sx={{ flex: 1, fontSize: 15, color: "var(--color-text-subtle)" }}>Dữ liệu ghi "mẫu" là minh họa, chưa phải số liệu chính thức của UBND.</Typography>
+        <Typography sx={{ flex: 1, fontSize: "var(--text-body)", color: "var(--color-text-subtle)" }}>Dữ liệu ghi "mẫu" là minh họa, chưa phải số liệu chính thức của UBND.</Typography>
         <RefreshButton onClick={() => { reloadWeather(); reloadDb(); }} />
       </Stack>
       <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }, alignItems: "start" }}>
@@ -43,12 +44,8 @@ export function TodayHomeBlock() {
   return (
     <Box component="section" aria-labelledby="today-home-title" sx={{ bgcolor: "var(--color-background-alt)", py: { xs: 2, md: 3 } }}>
       <Container maxWidth="lg" sx={{ px: { xs: 2, sm: 3 } }}>
-        <Stack direction="row" alignItems="baseline" sx={{ mb: 1.5, flexWrap: "wrap", columnGap: 1.5 }}>
-          <Typography id="today-home-title" component="h2" sx={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: { xs: 24, md: 28 }, color: "var(--color-primary)" }}>
-            Phú Tân hôm nay
-          </Typography>
-          <Typography sx={{ fontSize: 15, color: "var(--color-text-subtle)", textTransform: "capitalize" }}>{todayLabel()}</Typography>
-        </Stack>
+        <SectionHeader id="today-home-title" title="Phú Tân hôm nay"
+          subtitle={<Box component="span" sx={{ textTransform: "capitalize" }}>{todayLabel()}</Box>} />
         <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, alignItems: "start" }}>
           <WeatherWidget weather={weather} warnings={warnings} onRetry={reloadWeather} compact />
           <PriceWidget prices={db.prices} error={db.errors.prices} loading={db.loading} onRetry={reloadDb} limit={3}

@@ -1,7 +1,8 @@
 // Các khối hiển thị của "Phú Tân hôm nay": thời tiết, giá, thông báo, sự kiện.
 // Mỗi khối tự lo 3 trạng thái: đang tải (skeleton), trống, lỗi (có nút thử lại).
 import React, { useMemo, useState } from "react";
-import { Box, Paper, Typography, Stack, Chip, Button, Alert, Skeleton, Link, Collapse, ButtonBase } from "@mui/material";
+import { Box, Typography, Stack, Chip, Button, Alert, Link, Collapse, ButtonBase } from "@mui/material";
+import { ContentCard, LoadingSkeleton, EmptyState, ErrorState } from "../../../components/ui";
 import EventIcon from "@mui/icons-material/Event";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import {
@@ -17,32 +18,15 @@ export const SampleChip = () => (
     title="Chưa có số liệu chính thức từ UBND, chỉ để minh họa" />
 );
 
+// Bốn khối dưới đây giờ là lớp mỏng trên thành phần dùng chung (src/components/ui),
+// giữ nguyên tên và props để các widget không phải đổi.
 export function TodayCard({ title, icon, action, children, sx }) {
-  return (
-    <Paper variant="outlined" sx={{ p: { xs: 1.75, sm: 2.25 }, borderRadius: 3, bgcolor: "var(--color-surface)", minWidth: 0, ...sx }}>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.25, minHeight: 32 }}>
-        <Box component="span" aria-hidden sx={{ fontSize: 22 }}>{icon}</Box>
-        <Typography component="h3" sx={{ fontWeight: 800, fontSize: 18, flex: 1, color: "var(--color-text)" }}>{title}</Typography>
-        {action}
-      </Stack>
-      {children}
-    </Paper>
-  );
+  return <ContentCard title={title} icon={icon} action={action} sx={sx}>{children}</ContentCard>;
 }
 
-const Loading = ({ rows = 3 }) => (
-  <Stack spacing={1} aria-busy="true" aria-label="Đang tải">
-    {Array.from({ length: rows }, (_, i) => <Skeleton key={i} variant="rounded" height={44} />)}
-  </Stack>
-);
-const Empty = ({ children }) => (
-  <Typography sx={{ color: "var(--color-text-subtle)", fontSize: 16, py: 1 }}>{children}</Typography>
-);
-const ErrorBox = ({ message, onRetry }) => (
-  <Alert severity="error" action={onRetry && <Button color="inherit" size="small" onClick={onRetry} sx={{ minHeight: 44, whiteSpace: "nowrap" }}>Thử lại</Button>}>
-    {message}
-  </Alert>
-);
+const Loading = ({ rows = 3 }) => <LoadingSkeleton rows={rows} />;
+const Empty = ({ children }) => <EmptyState>{children}</EmptyState>;
+const ErrorBox = ({ message, onRetry }) => <ErrorState message={message} onRetry={onRetry} />;
 
 // ── Thời tiết + cảnh báo ─────────────────────────────────────────────────────
 
@@ -68,7 +52,7 @@ export function WeatherWidget({ weather, warnings, onRetry, compact = false }) {
   const desc = describeWeather(cur?.weather_code);
   return (
     <TodayCard title="Thời tiết Phú Tân" icon="🌦️"
-      action={savedAt && <Typography sx={{ fontSize: 13, color: "var(--color-text-subtle)" }}>{stale ? "Bản cũ · " : ""}{fmtTime(savedAt)}</Typography>}>
+      action={savedAt && <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)" }}>{stale ? "Bản cũ · " : ""}{fmtTime(savedAt)}</Typography>}>
       {loading && !data ? <Loading rows={2} /> : error && !data ? <ErrorBox message={error} onRetry={onRetry} /> : (
         <>
           {cur && (
@@ -77,7 +61,7 @@ export function WeatherWidget({ weather, warnings, onRetry, compact = false }) {
               <Box sx={{ minWidth: 0 }}>
                 <Typography sx={{ fontSize: 32, fontWeight: 800, lineHeight: 1.1 }}>{Math.round(cur.temperature_2m)}°C</Typography>
                 <Typography sx={{ fontSize: 16 }}>{desc.label} · cảm giác {Math.round(cur.apparent_temperature)}°</Typography>
-                <Typography sx={{ fontSize: 14, color: "var(--color-text-subtle)" }}>
+                <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)" }}>
                   Độ ẩm {cur.relative_humidity_2m}% · gió {Math.round(cur.wind_speed_10m)} km/h
                 </Typography>
               </Box>
@@ -90,10 +74,10 @@ export function WeatherWidget({ weather, warnings, onRetry, compact = false }) {
                 const w = describeWeather(d.weather_code[k]);
                 return (
                   <Box key={t} sx={{ textAlign: "center", p: 1, borderRadius: 2, bgcolor: "var(--color-background-alt)" }}>
-                    <Typography sx={{ fontSize: 14, fontWeight: 700 }}>{k === 1 ? "Mai" : formatDayMonth(t)}</Typography>
+                    <Typography sx={{ fontSize: "var(--text-caption)", fontWeight: 700 }}>{k === 1 ? "Mai" : formatDayMonth(t)}</Typography>
                     <Box sx={{ fontSize: 22 }} aria-label={w.label}>{w.emoji}</Box>
-                    <Typography sx={{ fontSize: 14 }}>{Math.round(d.temperature_2m_min[k])}–{Math.round(d.temperature_2m_max[k])}°</Typography>
-                    <Typography sx={{ fontSize: 13, color: "var(--color-text-subtle)" }}>💧{d.precipitation_probability_max[k] ?? 0}%</Typography>
+                    <Typography sx={{ fontSize: "var(--text-caption)" }}>{Math.round(d.temperature_2m_min[k])}–{Math.round(d.temperature_2m_max[k])}°</Typography>
+                    <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)" }}>💧{d.precipitation_probability_max[k] ?? 0}%</Typography>
                   </Box>
                 );
               })}
@@ -101,15 +85,15 @@ export function WeatherWidget({ weather, warnings, onRetry, compact = false }) {
           )}
           <Stack spacing={0.75} sx={{ mt: 1.5 }}>
             {warnings.length === 0
-              ? <Typography sx={{ fontSize: 15, color: "var(--color-text-subtle)" }}>✅ Chưa có cảnh báo mưa bão, triều cường.</Typography>
+              ? <Typography sx={{ fontSize: "var(--text-body)", color: "var(--color-text-subtle)" }}>✅ Chưa có cảnh báo mưa bão, triều cường.</Typography>
               : warnings.slice(0, compact ? 2 : 8).map((w) => (
-                <Alert key={w.key} severity={ALERT_SEVERITY[w.severity] || "warning"} sx={{ py: 0, fontSize: 15 }}>
-                  {w.text} <Box component="span" sx={{ opacity: 0.75, fontSize: 13 }}>({w.source}{w.sample ? ", mẫu" : ""})</Box>
+                <Alert key={w.key} severity={ALERT_SEVERITY[w.severity] || "warning"} sx={{ py: 0, fontSize: "var(--text-body)" }}>
+                  {w.text} <Box component="span" sx={{ opacity: 0.75, fontSize: "var(--text-caption)" }}>({w.source}{w.sample ? ", mẫu" : ""})</Box>
                 </Alert>
               ))}
           </Stack>
           {!compact && (
-            <Typography sx={{ fontSize: 14, color: "var(--color-text-subtle)", mt: 1.5 }}>
+            <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)", mt: 1.5 }}>
               🌊 Mực nước sông Hậu: chưa có nguồn đo công khai dạng dữ liệu; xem bản tin thủy văn tại{" "}
               <Link href="https://nchmf.gov.vn" target="_blank" rel="noopener">nchmf.gov.vn</Link>. Nguồn dự báo:{" "}
               <Link href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</Link>, cập nhật mỗi 30 phút.
@@ -144,7 +128,7 @@ function PriceHistory({ series, unit }) {
       <Box sx={{ width: "100%", overflow: "hidden" }}>
         <Sparkline series={series} width={320} height={90} label={`Giá 30 ngày, thấp nhất ${formatVnd(min)}, cao nhất ${formatVnd(max)}`} />
       </Box>
-      <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1.5, fontSize: 14 }}>
+      <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1.5, fontSize: "var(--text-caption)" }}>
         <span>Thấp: <b>{formatVnd(min)}</b></span><span>Cao: <b>{formatVnd(max)}</b></span><span>TB: <b>{formatVnd(avg)}</b> {unit}</span>
         <span style={{ color: "var(--color-text-subtle)" }}>{formatDayMonth(series[0].date)} → {formatDayMonth(series[series.length - 1].date)}</span>
       </Stack>
@@ -173,28 +157,28 @@ export function PriceWidget({ prices, error, loading, onRetry, limit, moreLink }
                   sx={{ width: "100%", minHeight: 52, py: 0.75, gap: 1, justifyContent: "flex-start", textAlign: "left", borderRadius: 1 }}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography sx={{ fontWeight: 700, fontSize: 16, overflowWrap: "anywhere" }}>{r.name}</Typography>
-                    <Typography sx={{ fontSize: 13, color: "var(--color-text-subtle)" }}>{r.market} · {formatDayMonth(r.price_date)}</Typography>
+                    <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)" }}>{r.market} · {formatDayMonth(r.price_date)}</Typography>
                   </Box>
                   <Box sx={{ display: limit ? "none" : { xs: "none", sm: "block" } }}><Sparkline series={series} label={`Xu hướng giá ${r.name}`} /></Box>
                   <Box sx={{ textAlign: "right", flex: "none" }}>
                     <Typography sx={{ fontWeight: 800, fontSize: 17 }}>
                       {formatVnd(r.price)}{r.price_max && Number(r.price_max) !== Number(r.price) ? `–${formatVnd(r.price_max)}` : ""}
                     </Typography>
-                    <Typography sx={{ fontSize: 13, color: r.change > 0 ? "var(--color-primary)" : r.change < 0 ? "#c0392b" : "var(--color-text-subtle)" }}>
+                    <Typography sx={{ fontSize: "var(--text-caption)", color: r.change > 0 ? "var(--color-primary)" : r.change < 0 ? "#c0392b" : "var(--color-text-subtle)" }}>
                       {r.change == null ? r.unit : r.change === 0 ? `= ${r.unit}` : `${r.change > 0 ? "▲" : "▼"} ${formatVnd(Math.abs(r.change))} ${r.unit}`}
                     </Typography>
                   </Box>
                 </ButtonBase>
                 <Collapse in={isOpen} unmountOnExit>
                   <PriceHistory series={series} unit={r.unit} />
-                  {r.source && <Typography sx={{ fontSize: 13, color: "var(--color-text-subtle)", pb: 1 }}>Nguồn: {r.source}</Typography>}
+                  {r.source && <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)", pb: 1 }}>Nguồn: {r.source}</Typography>}
                 </Collapse>
               </Box>
             );
           })}
         </Stack>
       )}
-      <Typography sx={{ fontSize: 13, color: "var(--color-text-subtle)", mt: 1 }}>
+      <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)", mt: 1 }}>
         Giá tham khảo, nên hỏi lại thương lái trước khi bán.{limit ? "" : " Bấm vào mặt hàng để xem lịch sử 30 ngày."}
       </Typography>
       {moreLink}
@@ -224,7 +208,7 @@ export function NoticeWidget({ notices, error, loading, onRetry, limit, moreLink
                 </Stack>
                 <Typography component="h4" sx={{ fontWeight: 700, fontSize: 16 }}>{n.title}</Typography>
                 <Typography sx={{ fontSize: 16, whiteSpace: "pre-wrap", ...(limit ? { display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" } : {}) }}>{n.body}</Typography>
-                <Typography sx={{ fontSize: 13, color: "var(--color-text-subtle)", mt: 0.5 }}>
+                <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)", mt: 0.5 }}>
                   {[n.area, n.issuer, n.valid_to ? `Hiệu lực đến ${fmtDateTime(n.valid_to)}` : null].filter(Boolean).join(" · ")}
                 </Typography>
               </Box>
@@ -257,7 +241,7 @@ export function EventWidget({ events, error, loading, onRetry, limit, moreLink }
                   {e.is_sample && <SampleChip />}
                 </Stack>
                 <Typography component="h4" sx={{ fontWeight: 700, fontSize: 16 }}>{e.title}</Typography>
-                <Typography sx={{ fontSize: 15 }}>🕒 {formatEventTime(e)}{e.location ? ` · 📍 ${e.location}` : ""}</Typography>
+                <Typography sx={{ fontSize: "var(--text-body)" }}>🕒 {formatEventTime(e)}{e.location ? ` · 📍 ${e.location}` : ""}</Typography>
                 {!limit && e.description && <Typography sx={{ fontSize: 16, mt: 0.5, whiteSpace: "pre-wrap" }}>{e.description}</Typography>}
                 <Button size="small" startIcon={<EventIcon />} href={googleCalendarUrl(e)} target="_blank" rel="noopener" sx={{ mt: 0.5, minHeight: 44, px: 1 }}>
                   Thêm vào Google Calendar

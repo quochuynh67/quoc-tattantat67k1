@@ -175,23 +175,27 @@ a {
   color: inherit;
 }
 
-/* Custom properties – map tokens to CSS variables */
+/* Custom properties – GIÁ TRỊ GỐC Ở src/styles/tokens.ts.
+   Đổi ở đây thì đổi cả tokens.ts (tokens.test.js kiểm hai bên khớp nhau). */
 :root {
   /* Colors */
   --color-background: #f7f8f3;
   --color-background-alt: #edf2e8;
-  --color-surface: #FFFFFF;
-  --color-text: #2B241B;
-  --color-subtle: #9A8F79;
-  --color-text-subtle: #6B6152;
+  --color-surface: #ffffff;
+  --color-text: #2b241b;
+  --color-text-subtle: #6b6152;
+  --color-subtle: #776b57;
   --color-border: rgba(43, 36, 27, 0.10);
   --color-primary: #176b4d;
   --color-primary-rgb: 23, 107, 77;
   --color-secondary: #0f766e;
   --color-accent-gold: #d99a27;
+  --color-accent-gold-text: #7f5f17;
   --color-on-primary: #ffffff;
   --color-control: #ffffff;
   --color-overlay: rgba(17, 24, 20, 0.56);
+  --color-error: #b3261e;
+  --color-error-bg: #fdecea;
 
   /* Dark mode – will be swapped via .dark class */
   --color-dm-background: #101713;
@@ -201,12 +205,16 @@ a {
   --color-dm-subtle: #c4cec7;
   --color-dm-border: rgba(239, 250, 243, 0.18);
   --color-dm-primary: #9bd6ae;
-  --color-dm-accent-gold: #FFD54F;
+  --color-dm-accent-gold: #ffd54f;
 
   /* Typography */
   --font-display: 'Lora', 'Merriweather', Georgia, 'Times New Roman', serif;
   --font-body: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
   --font-caps: 'Lora', 'Playfair Display SC', serif;
+  --text-caption: 14px; /* chỉ cho ngày giờ, nguồn, nhãn */
+  --text-body: 16px;    /* tối thiểu cho chữ nội dung */
+  --text-lead: 18px;
+  --text-title: 20px;
 
   /* Spacing */
   --spacing-xxxs: 4px;
@@ -219,8 +227,11 @@ a {
 
   /* Radius */
   --radius-sm: 10px;
-  --radius-md: 18px;
+  --radius-md: 16px;
   --radius-lg: 28px;
+
+  /* Vùng bấm tối thiểu */
+  --touch-target: 44px;
 
   /* Shadows – layered, softer & warmer */
   --shadow-subtle: 0 1px 2px rgba(43, 36, 27, 0.05), 0 2px 10px rgba(43, 36, 27, 0.07);
@@ -257,7 +268,12 @@ html.dark {
   --color-text-subtle: var(--color-dm-subtle);
   --color-border: var(--color-dm-border);
   --color-primary: var(--color-dm-primary);
+  --color-primary-rgb: 155, 214, 174;
   --color-accent-gold: var(--color-dm-accent-gold);
+  --color-accent-gold-text: var(--color-dm-accent-gold);
+  --color-on-primary: #101713;
+  --color-error: #f2b8b5;
+  --color-error-bg: #3a1d1b;
   --color-control: #243229;
   --color-overlay: rgba(2, 8, 5, 0.74);
   --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 10px rgba(0, 0, 0, 0.35);
@@ -293,6 +309,21 @@ html.dark .MuiOutlinedInput-root,
 html.dark .MuiMenu-paper {
   color: var(--color-text) !important;
   background-color: var(--color-surface) !important;
+}
+
+/* Palette MUI là bản sáng: nút chữ/viền màu primary và chip mặc định lấy biến tối để đạt AA */
+html.dark .MuiButton-text.MuiButton-colorPrimary,
+html.dark .MuiButton-outlined.MuiButton-colorPrimary {
+  color: var(--color-primary);
+}
+html.dark .MuiChip-colorDefault {
+  color: var(--color-text);
+  background-color: rgba(239, 250, 243, 0.12);
+}
+
+/* Skeleton mặc định của MUI (đen 11%) gần như vô hình trên nền tối */
+html.dark .MuiSkeleton-root {
+  background-color: rgba(239, 250, 243, 0.13);
 }
 
 html.dark .MuiOutlinedInput-notchedOutline {
