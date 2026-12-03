@@ -75,3 +75,12 @@ test("đăng ký cơ sở: bỏ cột status/place_id", async () => {
   assert.equal(row.status, undefined);
   assert.equal(row.place_id, undefined);
 });
+
+test("phản ánh: không cho khách tự đặt trạng thái/duyệt", async () => {
+  const f = fake({ success: true });
+  const payload = { code: "PA-ABCDEFGH", category: "road", description: "Ổ gà trước chợ", photos: [], status: "done", is_public: true, assigned_to: "x" };
+  const r = await handle(req({ form: "citizen_report", token: "t", payload }), cfg, f.fn);
+  assert.equal(r.status, 201);
+  assert.equal(f.calls[1].url, "https://db.test/rest/v1/citizen_reports");
+  assert.deepEqual(JSON.parse(f.calls[1].init.body), { code: "PA-ABCDEFGH", category: "road", description: "Ổ gà trước chợ", photos: [] });
+});

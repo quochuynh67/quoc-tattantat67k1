@@ -1,7 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { lazy, Suspense, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import "./CommunityHub.css";
 import { TodayBoard } from "../features/today/components/TodayBoard";
+
+// Phản ánh lưu trên server (supabase/citizen_reports_migration.sql), tải riêng vì kèm bản đồ
+const PhanAnhPanel = lazy(() => import("../features/phanAnh/components/PhanAnhPanel"));
 
 const TABS = [
   ["today", "☀️", "Hôm nay"], ["directory", "☎️", "Danh bạ"],
@@ -23,10 +26,6 @@ const DEFAULT_MARKET = [
   { id: 3, type: "Cho tặng", title: "Cây giống còn dư", place: "Phú An", price: "Miễn phí", phone: "", age: "Hôm qua" },
 ];
 
-const DEFAULT_REPORTS = [
-  { id: 1, type: "Đường sá", place: "Tuyến đường liên xã", detail: "Có đoạn ổ gà, bà con đi buổi tối chú ý.", status: "Mới ghi nhận" },
-  { id: 2, type: "Thất lạc", place: "Khu vực chợ", detail: "Nhặt được chùm chìa khóa, xin liên hệ để nhận lại.", status: "Đang tìm chủ" },
-];
 
 const readLocal = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
@@ -36,7 +35,6 @@ const CommunityHub = () => {
   const [tab, setTab] = useState("today");
   const [query, setQuery] = useState("");
   const [market, setMarket] = useState(() => readLocal("pt-market", DEFAULT_MARKET));
-  const [reports, setReports] = useState(() => readLocal("pt-reports", DEFAULT_REPORTS));
   const [farmRows, setFarmRows] = useState(() => readLocal("pt-farm-log", []));
   const [toast, setToast] = useState("");
   const today = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
@@ -49,11 +47,6 @@ const CommunityHub = () => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
     const item = { id: Date.now(), type: f.get("type"), title: f.get("title"), place: f.get("place"), price: f.get("price") || "Liên hệ", phone: f.get("phone"), age: "Vừa đăng" };
     save("pt-market", [item, ...market], setMarket); e.currentTarget.reset();
-  };
-  const submitReport = (e) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget);
-    const item = { id: Date.now(), type: f.get("type"), place: f.get("place"), detail: f.get("detail"), status: "Mới ghi nhận" };
-    save("pt-reports", [item, ...reports], setReports); e.currentTarget.reset();
   };
   const submitFarm = (e) => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
@@ -92,8 +85,8 @@ const CommunityHub = () => {
       </section>}
 
       {tab === "report" && <section className="hub-panel">
-        <div className="hub-heading"><div><span className="eyebrow">VIỆC QUANH TA</span><h2>Phản ánh cộng đồng</h2><p>Ghi nhận trên thiết bị để theo dõi; trường hợp khẩn cấp hãy gọi cơ quan chức năng.</p></div></div>
-        <div className="split-layout"><form className="hub-form" onSubmit={submitReport}><h3>Ghi nhận sự việc</h3><label>Loại<select name="type"><option>Đường sá</option><option>Điện nước</option><option>Rác thải</option><option>Thất lạc</option><option>Cần hỗ trợ</option></select></label><label>Địa điểm<input required name="place" placeholder="Ấp, xã hoặc mốc gần nhất" /></label><label>Mô tả<textarea required name="detail" rows="4" /></label><button className="primary-action">Lưu ghi nhận</button></form><div className="feed-list">{reports.map(x => <article key={x.id}><span className="report-dot">!</span><div><span className="listing-type">{x.type}</span><h3>{x.place}</h3><p>{x.detail}</p><small>{x.status}</small></div></article>)}</div></div>
+        <div className="hub-heading"><div><span className="eyebrow">VIỆC QUANH TA</span><h2>Phản ánh, kiến nghị</h2><p>Gửi tới cán bộ xã, nhận mã để theo dõi đến khi xử lý xong. Trường hợp khẩn cấp hãy gọi 113, 114, 115.</p></div><a className="listen-button" href="/phan-anh">Mở trang riêng ↗</a></div>
+        <Suspense fallback={<div className="empty-state">Đang tải…</div>}><PhanAnhPanel /></Suspense>
       </section>}
 
       {tab === "farm" && <section className="hub-panel">
