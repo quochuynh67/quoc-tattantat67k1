@@ -16,16 +16,30 @@ function gitCommit() {
   }
 }
 
+const commit = gitCommit();
+
 // Giờ Việt Nam (UTC+7, không có giờ mùa hè)
 const buildTime = new Date(Date.now() + 7 * 3600_000).toISOString().replace(/\.\d+Z$/, '+07:00');
+
+// dist/version.json: pipeline dùng để kiểm bản build và bản đang chạy trên site
+const versionFile = () => ({
+  name: 'version-file',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'version.json',
+      source: JSON.stringify({ version: appVersion, commit, builtAt: buildTime }) + '\n',
+    });
+  },
+});
 
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
-    __APP_COMMIT__: JSON.stringify(gitCommit()),
+    __APP_COMMIT__: JSON.stringify(commit),
     __BUILD_TIME__: JSON.stringify(buildTime),
   },
-  plugins: [react(), cssInjectedByJs()],
+  plugins: [react(), cssInjectedByJs(), versionFile()],
   server: {
     port: 5173,
     open: true,

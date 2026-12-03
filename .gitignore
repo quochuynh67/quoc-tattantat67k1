@@ -32,3 +32,11 @@ dist-ssr
 # Firebase Hosting cache (chứa bundle build, có thể lộ khóa)
 .firebase/
 supabase/.temp/
+
+# Biến môi trường: chỉ commit .env.example
+.env
+.env.*
+!.env.example
+
+# Sinh ra khi deploy
+firebase.deploy.json
