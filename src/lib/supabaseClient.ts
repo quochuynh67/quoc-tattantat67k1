@@ -1,5 +1,6 @@
 // src/lib/supabaseClient.ts – singleton Supabase client
 import { createClient } from "@supabase/supabase-js";
+import { hlsPlaylistPaths, rewriteHlsPlaylist } from './hlsPlaylist.js';
 // Chỉ cần lúc tải ảnh lên: nạp động để không nằm trong JS ban đầu của mọi trang
 const imageToWebp = async (file: File): Promise<File> => (await import("../utils/imageToWebp.js")).imageToWebp(file);
 
@@ -479,6 +480,8 @@ export const uploadTimelineImage = async (file) => {
 // ── Guest bucket upload functions (vlogs-posts-guest) ───────────────────────
 // Guests upload to a separate bucket to avoid RLS restrictions on vlogs-posts.
 // When admin approves, files are moved to the main bucket via moveGuestFileToMain.
+// Bucket private (guest_bucket_private_migration.sql): URL public trả về chỉ để định danh file,
+// admin xem bằng getGuestPreviewUrl.
 
 const GUEST_BUCKET = 'vlogs-posts-guest';
 const MAIN_BUCKET = 'vlogs-posts';
@@ -589,8 +592,59 @@ export const moveGuestFileToMain = async (guestUrl: string): Promise<string> => 
   return publicUrlData.publicUrl;
 };
 
+// ── Xem trước file khách (bucket private) ──────────────────────────────────
+// Bucket khách là private: URL public lưu trong bài chỉ còn là định danh. Admin xem trước
+// bằng signed URL. HLS: playlist trỏ tới .ts bằng đường dẫn tương đối, mà mỗi file cần
+// token riêng, nên tạo playlist tạm trong previews/ với từng đoạn là signed URL rồi ký nó.
+// Không dùng blob: vì Safari không phát playlist HLS từ blob URL.
+const GUEST_PREVIEW_TTL = 3600;
+const GUEST_PREVIEW_FOLDER = 'previews';
+
+const signGuestPaths = async (paths: string[]): Promise<Map<string, string>> => {
+  const { data, error } = await supabase.storage.from(GUEST_BUCKET).createSignedUrls(paths, GUEST_PREVIEW_TTL);
+  if (error) throw error;
+  const map = new Map<string, string>();
+  (data || []).forEach((d) => { if (d.signedUrl && d.path) map.set(d.path, d.signedUrl); });
+  return map;
+};
+
+// Xóa playlist tạm đã hết hạn (cũ hơn TTL)
+const cleanupGuestPreviews = async () => {
+  const { data } = await supabase.storage.from(GUEST_BUCKET).list(GUEST_PREVIEW_FOLDER, { limit: 1000 });
+  const cutoff = Date.now() - GUEST_PREVIEW_TTL * 1000;
+  const old = (data || [])
+    .filter((f) => f.id && new Date(f.created_at).getTime() < cutoff)
+    .map((f) => `${GUEST_PREVIEW_FOLDER}/${f.name}`);
+  if (old.length > 0) await supabase.storage.from(GUEST_BUCKET).remove(old);
+};
+
+const signGuestHlsPlaylist = async (playlistPath: string): Promise<string> => {
+  const { data: blob, error } = await supabase.storage.from(GUEST_BUCKET).download(playlistPath);
+  if (error) throw error;
+  const text = await blob.text();
+  const paths = hlsPlaylistPaths(text, playlistPath, extractGuestPath);
+  const signed = paths.length > 0 ? await signGuestPaths([...new Set(paths)]) : new Map();
+  const previewPath = `${GUEST_PREVIEW_FOLDER}/${Date.now()}-${Math.random().toString(36).slice(2)}.m3u8`;
+  const { error: upErr } = await supabase.storage.from(GUEST_BUCKET).upload(
+    previewPath,
+    new Blob([rewriteHlsPlaylist(text, playlistPath, signed, extractGuestPath)], { type: 'application/vnd.apple.mpegurl' }),
+    { contentType: 'application/vnd.apple.mpegurl' }
+  );
+  if (upErr) throw upErr;
+  cleanupGuestPreviews().catch(() => {});
+  return (await signGuestPaths([previewPath])).get(previewPath) || '';
+};
+
+// Chỉ admin: URL xem được của một file khách. URL không thuộc bucket khách trả nguyên.
+export const getGuestPreviewUrl = async (guestUrl?: string | null): Promise<string | null> => {
+  if (!guestUrl) return null;
+  const path = extractGuestPath(guestUrl);
+  if (!path) return guestUrl;
+  if (path.endsWith('.m3u8')) return signGuestHlsPlaylist(path);
+  return (await signGuestPaths([path])).get(path) || null;
+};
+
 export const uploadGuestVlogFile = async (file) => {
-  try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
   const filePath = `videos/${fileName}`;
@@ -604,7 +658,6 @@ export const uploadGuestPostImage = async (file) => {
   // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
   file = await imageToWebp(file);
   assertGuestImage(file);
-  try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
   const filePath = `images/posts/${fileName}`;
@@ -618,7 +671,6 @@ export const uploadGuestPosterImage = async (file) => {
   // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
   file = await imageToWebp(file);
   assertGuestImage(file);
-  try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
   const filePath = `images/posters/${fileName}`;
@@ -632,7 +684,6 @@ export const uploadGuestTimelineImage = async (file) => {
   // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
   file = await imageToWebp(file);
   assertGuestImage(file);
-  try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
   const filePath = `images/timeline-stages/${fileName}`;
@@ -643,7 +694,6 @@ export const uploadGuestTimelineImage = async (file) => {
 };
 
 export const uploadGuestHlsFolder = async (files, onProgress) => {
-  try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
 
   const folderName = `hls-${Date.now()}`;
   let m3u8Url = '';
@@ -738,7 +788,6 @@ export const uploadGuestHlsFromExtracted = async (
   folderName: string,
   onProgress?: (uploaded: number, total: number) => void
 ): Promise<string> => {
-  try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   let m3u8Url = "";
   let uploaded = 0;
   // Bucket khách chỉ nhận file HLS

@@ -61,10 +61,11 @@ CREATE POLICY "Authenticated can manage content_items_guest"
   FOR ALL TO authenticated
   USING (true) WITH CHECK (true);
 
--- 7. Create vlogs-posts-guest bucket (public for reading)
+-- 7. Create vlogs-posts-guest bucket (private: bài chưa duyệt, admin xem bằng signed URL;
+-- xem guest_bucket_private_migration.sql). Không đổi bucket đã có.
 INSERT INTO storage.buckets (id, name, public)
-VALUES ('vlogs-posts-guest', 'vlogs-posts-guest', true)
-ON CONFLICT (id) DO UPDATE SET public = true;
+VALUES ('vlogs-posts-guest', 'vlogs-posts-guest', false)
+ON CONFLICT (id) DO NOTHING;
 
 -- 8. RLS: Allow anonymous to upload ANY file into vlogs-posts-guest
 DROP POLICY IF EXISTS "Guest can upload to vlogs-posts-guest" ON storage.objects;

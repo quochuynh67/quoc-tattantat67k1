@@ -14,7 +14,8 @@ import MyLocationIcon from "@mui/icons-material/MyLocation";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import CircularProgress from "@mui/material/CircularProgress";
 import { sanitizeHtml } from "../../lib/sanitizeHtml";
-import { getAdminPosts, createPost, updatePost, deletePost, getSections, uploadPostImage, getVlogByPost, supabase } from "../../lib/supabaseClient";
+import { GuestImage } from "../../components/admin/GuestMedia";
+import { getAdminPosts, createPost, updatePost, deletePost, getSections, uploadPostImage, getVlogByPost, moveGuestFileToMain, deleteGuestFile, supabase } from "../../lib/supabaseClient";
 
 export default function AdminPosts() {
   const [posts, setPosts] = useState([]);
@@ -112,12 +113,14 @@ export default function AdminPosts() {
   const handleApproveGuest = async (guest) => {
     setGuestActionLoading(guest.id);
     try {
+      // Bucket khách là private: chuyển ảnh sang bucket chính trước khi công bố
+      const imageUrl = guest.image_url ? await moveGuestFileToMain(guest.image_url) : null;
       const { error: insertErr } = await supabase.from("content_items").insert({
         title: guest.title,
         section_slug: guest.section_slug,
         excerpt: guest.excerpt || null,
         description: guest.description || null,
-        image_url: guest.image_url || null,
+        image_url: imageUrl,
         uploader_phone: guest.uploader_phone || null,
         published_date: guest.published_date || new Date().toISOString().split("T")[0],
         latitude: guest.latitude !== "" && guest.latitude !== null && guest.latitude !== undefined ? Number(guest.latitude) : null,
@@ -143,6 +146,7 @@ export default function AdminPosts() {
     try {
       const { error } = await supabase.from("content_items_guest").delete().eq("id", guest.id);
       if (error) throw error;
+      if (guest.image_url) await deleteGuestFile(guest.image_url).catch(console.error);
       await fetchGuestPosts();
     } catch (e) {
       alert("Lỗi khi từ chối: " + e.message);
@@ -762,7 +766,7 @@ export default function AdminPosts() {
             <DialogContent dividers sx={{ p: 3 }}>
               {guestDetailPost.image_url && (
                 <Box sx={{ mb: 2.5, borderRadius: 2, overflow: "hidden", height: 200, border: "1px solid", borderColor: "divider" }}>
-                  <img loading="lazy" decoding="async" src={guestDetailPost.image_url} alt="preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <GuestImage url={guestDetailPost.image_url} alt="preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </Box>
               )}
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>

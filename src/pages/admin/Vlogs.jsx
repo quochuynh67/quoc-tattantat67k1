@@ -9,6 +9,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import { GuestImage, GuestVideo } from "../../components/admin/GuestMedia";
 import { getAdminVlogs, createVlog, updateVlog, deleteVlog, getSections, uploadVlogFile, uploadHlsFolder, uploadHlsFromExtracted, uploadTimelineImage, moveGuestFileToMain, deleteGuestFile, supabase, getVlogCategories, createVlogCategory, updateVlogCategory, deleteVlogCategory } from "../../lib/supabaseClient";
 import { convertVideoToHls, extractTarGz } from "../../lib/hlsApi";
 import { clearVlogCache } from "../../lib/phuTanApi";
@@ -639,7 +640,7 @@ export default function AdminVlogs() {
                 if (!url || url.startsWith("[")) {
                   return guestDetailVlog.poster_url ? (
                     <Box sx={{ mb: 2.5, borderRadius: 2, overflow: "hidden", height: 200, border: "1px solid", borderColor: "divider" }}>
-                      <img loading="lazy" decoding="async" src={guestDetailVlog.poster_url} alt="poster" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <GuestImage url={guestDetailVlog.poster_url} alt="poster" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     </Box>
                   ) : null;
                 }
@@ -661,9 +662,9 @@ export default function AdminVlogs() {
                 if (/\.(mp4|webm|ogg|m3u8)(\?|$)/i.test(url) || url.includes("supabase")) {
                   return (
                     <Box sx={{ mb: 2.5, borderRadius: 2, overflow: "hidden", bgcolor: "#000", border: "1px solid", borderColor: "divider" }}>
-                      <video
-                        src={url} controls playsInline
-                        poster={guestDetailVlog.poster_url || undefined}
+                      <GuestVideo
+                        url={url}
+                        posterUrl={guestDetailVlog.poster_url}
                         style={{ width: "100%", display: "block", maxHeight: 360, objectFit: "contain" }}
                       />
                     </Box>
@@ -713,7 +714,7 @@ export default function AdminVlogs() {
                         <Paper key={i} variant="outlined" sx={{ p: 1.5, borderRadius: 2, display: "flex", gap: 2, alignItems: "flex-start" }}>
                           {loc.image_url && (
                             <Box sx={{ width: 64, height: 64, flexShrink: 0, borderRadius: 1.5, overflow: "hidden", border: "1px solid", borderColor: "divider" }}>
-                              <img loading="lazy" decoding="async" src={loc.image_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                              <GuestImage url={loc.image_url} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                             </Box>
                           )}
                           <Box sx={{ flex: 1, minWidth: 0 }}>

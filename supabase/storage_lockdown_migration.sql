@@ -1,7 +1,8 @@
 -- Migration: Storage vlogs-posts, vlogs-posts-guest chỉ admin sửa/xóa/liệt kê;
 -- trading chỉ trader/admin, và chỉ file của mình.
 -- Chạy SAU roles_rls_migration.sql; chạy lại sau guest_bucket_migration.sql hoặc guest_submit_migration.sql.
--- Policy RESTRICTIVE chặn cả policy tạo tay. Bucket là public nên ai biết URL vẫn xem được file.
+-- Policy RESTRICTIVE chặn cả policy tạo tay. vlogs-posts là public (ai biết URL xem được);
+-- vlogs-posts-guest private từ guest_bucket_private_migration.sql.
 BEGIN;
 
 DO $$

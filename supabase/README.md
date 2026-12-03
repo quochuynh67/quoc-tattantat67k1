@@ -37,6 +37,7 @@ Run these files in Supabase SQL Editor:
 20. `supabase/content_admin_read_migration.sql` (after `roles_rls_migration.sql`, BEFORE deploying the frontend that reads posts/vlogs in /admin through `admin_content_items()` / `admin_vlog_reviews()`)
 21. `supabase/content_phone_admin_only_migration.sql` (after 20 and after that frontend is live; `authenticated` (trader, user) can no longer read `uploader_phone`, admin reads it through the RPCs. Re-run with 10 after adding a column to `content_items` or `vlog_reviews`)
 22. `supabase/citizen_reports_migration.sql` (after 6, 11, 15 and 17; Phản ánh – kiến nghị: table `citizen_reports` + history `citizen_report_events`, role `officer` with `profiles.hamlet`/`display_name`, private bucket `report-photos` (5 MB, images only), RPCs `get_citizen_report`, `list_public_citizen_reports`, `set_citizen_report_status`, `list_report_staff`). Grant officers with the SQL at the end of the file; they sign in at `/admin-login` and only see `/admin/phan-anh`.
+23. `supabase/guest_bucket_private_migration.sql` (after 12 and after the frontend that previews guest files with signed URLs is live; makes `vlogs-posts-guest` private. Copy any guest file still used by a published post/vlog to `vlogs-posts` first, the migration stops otherwise)
 
 Turnstile captcha (off until keys exist): `supabase secrets set TURNSTILE_SECRET_KEY=...`, `supabase functions deploy submit-form`, build with `VITE_TURNSTILE_SITE_KEY`, deploy the frontend, then run `UPDATE private.app_flags SET enabled = true WHERE name = 'captcha_required';`
 
