@@ -1,4 +1,6 @@
 import { submitPublicForm } from "./publicForms";
+// Chỉ cần lúc tải ảnh lên: nạp động để không nằm trong JS ban đầu của mọi trang
+const imageToWebp = async (file: File): Promise<File> => (await import("../utils/imageToWebp.js")).imageToWebp(file);
 import supabase, { isSupabaseConfigured } from "./supabaseClient";
 
 const _sectionCache = new Map<string, { data: any[]; ts: number }>();
@@ -301,7 +303,8 @@ export async function uploadRequestPhotos(files: File[]) {
   const uploadedUrls: string[] = [];
   const folder = crypto.randomUUID();
 
-  for (const [index, file] of files.entries()) {
+  for (const [index, original] of files.entries()) {
+    const file = await imageToWebp(original);
     const safeName = file.name.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_.-]/g, "");
     const path = `${folder}/${Date.now()}_${index}_${safeName}`;
     const { error } = await supabase.storage.from("request-photos").upload(path, file);

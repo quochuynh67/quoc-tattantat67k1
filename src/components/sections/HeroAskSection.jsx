@@ -8,7 +8,6 @@ import SendIcon from "@mui/icons-material/Send";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import PhoneIcon from "@mui/icons-material/Phone";
-import { Conversation } from "@elevenlabs/client";
 import { normalizePhone } from "../../lib/supabaseClient";
 
 const AGENT_ID = import.meta.env.VITE_ELEVENLABS_HERO_AGENT_ID;
@@ -264,6 +263,8 @@ export default function HeroAskSection() {
 
     connectingRef.current = true;
     try {
+      // SDK ElevenLabs (kèm livekit) ~190KB gzip: chỉ tải khi người dùng hỏi lần đầu
+      const { Conversation } = await import("@elevenlabs/client");
       const conv = await Conversation.startSession({
         agentId: AGENT_ID,
         textOnly: true,

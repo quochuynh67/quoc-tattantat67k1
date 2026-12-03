@@ -25,6 +25,7 @@ import { stripHtml } from "../utils/stripHtml";
 import { CardSkeletonGrid } from "../components/CardSkeleton";
 import AgentChat from "../components/AgentChat";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
+import { cardImageProps } from "../utils/imageUrl";
 
 const sectionConfig = {
   news: {
@@ -185,8 +186,8 @@ const SectionList = ({ sectionKey }) => {
             {pageSection.items.map((item) => (
               <Card key={item.id} className="list-card" elevation={2} component={RouterLink} to={`/post-detail/${item.id}`} sx={{ cursor: 'pointer', textDecoration: 'none' }}>
                 <CardMedia
-                  component="img"
-                  image={item.image}
+                  component="img" loading="lazy"
+                  {...cardImageProps(item.image)}
                   alt={getTitle(item, pageSection.kind)}
                   className="list-card-media"
                 />

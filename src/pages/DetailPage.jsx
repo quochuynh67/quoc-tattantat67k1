@@ -7,6 +7,7 @@ import { CONTENT_ITEM_PUBLIC_COLUMNS } from "../lib/phuTanApi";
 import { sanitizeHtml } from "../lib/sanitizeHtml";
 import ReportButton from "../components/ReportButton";
 import { DetailSkeleton } from "../components/CardSkeleton";
+import { cardImageProps } from "../utils/imageUrl";
 
 export default function DetailPage() {
   const { id } = useParams();
@@ -55,7 +56,7 @@ export default function DetailPage() {
     <Box sx={{ p: 4, display: "flex", justifyContent: "center" }}>
       <Card sx={{ maxWidth: 600 }}>
         {item.image && (
-          <CardMedia component="img" image={item.image} alt={getTitle()} />
+          <CardMedia component="img" {...cardImageProps(item.image)} sizes="(min-width: 640px) 600px, 100vw" alt={getTitle()} />
         )}
         <CardContent>
           {item.severity && (

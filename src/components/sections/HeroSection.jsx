@@ -4,6 +4,7 @@ import { Link as RouterLink } from "react-router-dom";
 import { Box, Typography, Button, Container } from "@mui/material";
 import { getHero, getHeroSync } from "../../lib/phuTanApi";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
+import { responsiveImageProps } from "../../utils/imageUrl";
 
 const HeroSection = () => {
   const [hero, setHero] = useState(() => getHeroSync());
@@ -63,7 +64,7 @@ const HeroSection = () => {
     >
       {hero.image && (
         <img
-          src={hero.image}
+          {...responsiveImageProps(hero.image, "100vw", { width: 828, widths: [640, 828, 1200, 1600] })}
           alt={hero.title}
           fetchPriority="high"
           loading="eager"

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import cssInjectedByJs from 'vite-plugin-css-injected-by-js';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 const appVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -39,7 +39,12 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(commit),
     __BUILD_TIME__: JSON.stringify(buildTime),
   },
-  plugins: [react(), cssInjectedByJs(), versionFile()],
+  plugins: [
+    react(),
+    versionFile(),
+    // `npm run analyze` → reports/bundle.html (treemap kèm kích thước gzip/brotli)
+    process.env.ANALYZE && visualizer({ filename: process.env.ANALYZE === 'json' ? 'reports/bundle.json' : 'reports/bundle.html', template: process.env.ANALYZE === 'json' ? 'raw-data' : 'treemap', gzipSize: true, brotliSize: true }),
+  ],
   server: {
     port: 5173,
     open: true,
@@ -48,13 +53,13 @@ export default defineConfig({
     outDir: 'dist',
     rollupOptions: {
       output: {
+        // Chỉ gom thư viện dùng chung ở mọi trang. Thư viện nặng (three, recharts, quill, leaflet, MUI icons)
+        // để Rollup tự tách theo trang dùng nó; gom chúng vào chunk cố định từng kéo cả app vào một file 4 MB.
         manualChunks(id) {
-          if (id.includes('three') || id.includes('@react-three')) return 'vendor-three';
-          if (id.includes('@mui/icons-material')) return 'vendor-mui-icons';
-          if (id.includes('@mui/material') || id.includes('@emotion')) return 'vendor-mui';
-          if (id.includes('node_modules/react-dom')) return 'vendor-react';
-          if (id.includes('react-router')) return 'vendor-router';
-          if (id.includes('@supabase')) return 'vendor-supabase';
+          if (!id.includes('/node_modules/')) return;
+          if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react';
+          if (/\/node_modules\/(react-router|react-router-dom|@remix-run)\//.test(id)) return 'vendor-router';
+          if (id.includes('/node_modules/@supabase/')) return 'vendor-supabase';
         },
       },
     },

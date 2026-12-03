@@ -762,7 +762,7 @@ export default function AdminPosts() {
             <DialogContent dividers sx={{ p: 3 }}>
               {guestDetailPost.image_url && (
                 <Box sx={{ mb: 2.5, borderRadius: 2, overflow: "hidden", height: 200, border: "1px solid", borderColor: "divider" }}>
-                  <img src={guestDetailPost.image_url} alt="preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  <img loading="lazy" decoding="async" src={guestDetailPost.image_url} alt="preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 </Box>
               )}
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
@@ -886,7 +886,7 @@ export default function AdminPosts() {
                   )}
                   {form.image_url && (
                     <Box sx={{ mt: 1.5, borderRadius: 1.5, overflow: "hidden", height: "120px", border: "1px solid", borderColor: "divider" }}>
-                      <img src={form.image_url} alt="Post preview" style={{ height: "100%", width: "100%", objectFit: "cover" }} onError={(e) => { e.target.src = "https://placehold.co/400x200?text=Không+thể+tải+ảnh"; }} />
+                      <img loading="lazy" decoding="async" src={form.image_url} alt="Post preview" style={{ height: "100%", width: "100%", objectFit: "cover" }} onError={(e) => { e.target.src = "https://placehold.co/400x200?text=Không+thể+tải+ảnh"; }} />
                     </Box>
                   )}
                 </Paper>

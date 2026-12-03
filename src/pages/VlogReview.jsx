@@ -74,7 +74,7 @@ const createPreviewIcon = (number, imageUrl, isActive, isVisited, altText = "") 
         border: 2px solid ${borderColor}; margin-bottom: 6px;
         box-shadow: 0 4px 12px rgba(0,0,0,0.4); background: #1a1c24;
       ">
-        <img src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+        <img loading="lazy" decoding="async" src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
       </div>
       <div style="
         background-color: ${bgColor};
@@ -188,7 +188,7 @@ const VlogMap = ({ vlog, activeTime }) => {
             >
               <Popup>
                 <div style={{ textAlign: "center", minWidth: 140 }}>
-                  <img src={loc.image} alt={loc.name} style={{ width: "100%", borderRadius: "6px", marginBottom: "8px", objectFit: "cover", aspectRatio: "16/9", display: "block" }} />
+                  <img loading="lazy" decoding="async" src={loc.image} alt={loc.name} style={{ width: "100%", borderRadius: "6px", marginBottom: "8px", objectFit: "cover", aspectRatio: "16/9", display: "block" }} />
                   <strong style={{ display: "block", marginBottom: 4, color: "#fff", fontSize: "0.9rem" }}>{loc.name}</strong>
                   <span style={{ fontSize: "0.8rem", color: "#aaa" }}>{formatTime(loc.time)}</span>
                 </div>
@@ -460,7 +460,7 @@ const VlogReview = () => {
               </Box>
             ) : post.image ? (
               <Box sx={{ width: "100%" }}>
-                <img src={post.image} alt={post.title} style={{ width: "100%", maxWidth: "100%", height: "auto", objectFit: "contain", display: "block", borderRadius: 8 }} />
+                <img loading="lazy" decoding="async" src={post.image} alt={post.title} style={{ width: "100%", maxWidth: "100%", height: "auto", objectFit: "contain", display: "block", borderRadius: 8 }} />
               </Box>
             ) : null}
             <Box sx={{ width: "100%", maxWidth: "100%", overflowX: "hidden" }}>
@@ -614,7 +614,8 @@ const VlogReview = () => {
                       src={vlog.videoUrl}
                       poster={vlog.poster}
                       playsInline
-                      preload="metadata"
+                      // Chỉ video đầu đọc metadata; các video sau chỉ tải khi người dùng bấm phát
+                      preload={idx === 0 ? "metadata" : "none"}
                       onTimeUpdate={() => handleTimeUpdate(vlog, true)}
                       onPlay={() => handlePlayEvent(vlog.id, true)}
                       onPause={() => setPlayingByVlog((s) => ({ ...s, [vlog.id]: false }))}
@@ -704,7 +705,7 @@ const VlogReview = () => {
                         className={`vlog-scroll-spot ${scrollActiveTime === loc.time ? "active" : ""}`}
                         onClick={() => seekToLocation(currentScrollVlog.id, loc, true)}
                       >
-                        <img src={loc.image} alt={loc.name} />
+                        <img loading="lazy" decoding="async" src={loc.image} alt={loc.name} />
                         <span>
                           <strong>{loc.name}</strong>
                           <small>{formatTime(loc.time)}</small>
@@ -743,7 +744,7 @@ const VlogReview = () => {
                         >
                           <Popup>
                             <div style={{ textAlign: "center", minWidth: 140 }}>
-                              <img src={loc.image} alt={loc.name} style={{ width: "100%", borderRadius: "6px", marginBottom: "8px", objectFit: "cover", aspectRatio: "16/9", display: "block" }} />
+                              <img loading="lazy" decoding="async" src={loc.image} alt={loc.name} style={{ width: "100%", borderRadius: "6px", marginBottom: "8px", objectFit: "cover", aspectRatio: "16/9", display: "block" }} />
                               <strong style={{ display: "block", marginBottom: 4, color: "#fff", fontSize: "0.9rem" }}>{loc.name}</strong>
                               <span style={{ fontSize: "0.8rem", color: "#aaa" }}>{formatTime(loc.time)}</span>
                             </div>
@@ -796,7 +797,7 @@ const VlogReview = () => {
                 <Typography variant="h5">{post.title}</Typography>
               </Alert>
             ) : post.image ? (
-              <img src={post.image} alt={post.title} style={{ width: "min(50%, 100%)", maxWidth: "100%", height: "auto", borderRadius: 8, marginBottom: 16 }} />
+              <img loading="lazy" decoding="async" src={post.image} alt={post.title} style={{ width: "min(50%, 100%)", maxWidth: "100%", height: "auto", borderRadius: 8, marginBottom: 16 }} />
             ) : null}
             <Typography variant="overline" sx={{ color: "var(--color-text-subtle)" }}>{post.category || "Chi tiết"}</Typography>
             <Typography variant="h4" sx={{ mt: 1, mb: 2, fontFamily: "var(--font-display)" }}>{post.title}</Typography>
@@ -914,7 +915,7 @@ const VlogReview = () => {
                       {/* Poster */}
                       <Box sx={{ position: "relative", aspectRatio: "16/9", overflow: "hidden", bgcolor: "#1a1c24" }}>
                         {v.poster
-                          ? <img src={v.poster} alt={v.title || `Vlog ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                          ? <img loading="lazy" decoding="async" src={v.poster} alt={v.title || `Vlog ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
                           : <Box sx={{ width: "100%", height: "100%", bgcolor: "rgba(130,243,207,0.06)" }} />
                         }
                         {/* Active tint + play icon */}
@@ -1031,7 +1032,7 @@ const VlogReview = () => {
                       className={`vlog-location-item ${activeTime === loc.time ? "active" : ""}`}
                       onClick={() => seekToLocation(activeVlog.id, loc, false)}
                     >
-                      <img src={loc.image} alt={loc.name} className="vlog-location-thumb" />
+                      <img loading="lazy" decoding="async" src={loc.image} alt={loc.name} className="vlog-location-thumb" />
                       <span className="vlog-location-content">
                         <span className="vlog-location-name">{loc.name}</span>
                         <span className="vlog-location-note">{loc.note}</span>

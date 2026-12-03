@@ -639,7 +639,7 @@ export default function AdminVlogs() {
                 if (!url || url.startsWith("[")) {
                   return guestDetailVlog.poster_url ? (
                     <Box sx={{ mb: 2.5, borderRadius: 2, overflow: "hidden", height: 200, border: "1px solid", borderColor: "divider" }}>
-                      <img src={guestDetailVlog.poster_url} alt="poster" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img loading="lazy" decoding="async" src={guestDetailVlog.poster_url} alt="poster" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     </Box>
                   ) : null;
                 }
@@ -713,7 +713,7 @@ export default function AdminVlogs() {
                         <Paper key={i} variant="outlined" sx={{ p: 1.5, borderRadius: 2, display: "flex", gap: 2, alignItems: "flex-start" }}>
                           {loc.image_url && (
                             <Box sx={{ width: 64, height: 64, flexShrink: 0, borderRadius: 1.5, overflow: "hidden", border: "1px solid", borderColor: "divider" }}>
-                              <img src={loc.image_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                              <img loading="lazy" decoding="async" src={loc.image_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                             </Box>
                           )}
                           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -1241,7 +1241,7 @@ export default function AdminVlogs() {
                   )}
                   {form.poster_url && (
                     <Box sx={{ mt: 1.5, borderRadius: 2, overflow: "hidden", height: "100px", border: "1px solid", borderColor: "divider" }}>
-                      <img src={form.poster_url} alt="Poster preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img loading="lazy" decoding="async" src={form.poster_url} alt="Poster preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                     </Box>
                   )}
                 </Card>
@@ -1403,7 +1403,7 @@ export default function AdminVlogs() {
                                 justifyContent: "center"
                               }}>
                                 {loc.image_url ? (
-                                  <img src={loc.image_url} alt="Milestone preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                  <img loading="lazy" decoding="async" src={loc.image_url} alt="Milestone preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                                 ) : (
                                   <Typography variant="caption" color="text.disabled" sx={{ textAlign: "center", p: 1 }}>
                                     Chưa có ảnh
