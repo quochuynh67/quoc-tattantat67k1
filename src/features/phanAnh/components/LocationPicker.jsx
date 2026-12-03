@@ -1,5 +1,5 @@
 // Chọn vị trí: lấy GPS hoặc chạm lên bản đồ để ghim; kéo ghim để chỉnh.
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -33,16 +33,20 @@ export default function LocationPicker({ value, onChange, error }) {
   const [gps, setGps] = useState({ loading: false, message: "" });
   const [flyTarget, setFlyTarget] = useState(null);
   const icon = useMemo(() => pinIcon("#d32f2f", "!"), []);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
   const useGps = async () => {
     setGps({ loading: true, message: "" });
     try {
       const { latitude, longitude } = await getCurrentLocation({ enableHighAccuracy: true, timeout: 15000 });
+      if (!mounted.current) return;
       const pos = { lat: latitude, lng: longitude };
       onChange(pos);
       setFlyTarget(pos);
       setGps({ loading: false, message: "" });
     } catch (err) {
+      if (!mounted.current) return;
       setGps({ loading: false, message: err?.message || "Không lấy được vị trí. Bà con chạm lên bản đồ để ghim nha." });
     }
   };

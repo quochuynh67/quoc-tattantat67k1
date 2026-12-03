@@ -87,7 +87,7 @@ curl "$VITE_SUPABASE_URL/rest/v1/requests?select=id" -H "apikey: $VITE_SUPABASE_
 curl "$VITE_SUPABASE_URL/rest/v1/citizen_reports?select=id" -H "apikey: $VITE_SUPABASE_ANON_KEY"
 # Public RPCs must work and never return contact_phone:
 curl "$VITE_SUPABASE_URL/rest/v1/rpc/list_public_citizen_reports" -X POST -H "apikey: $VITE_SUPABASE_ANON_KEY" -H "content-type: application/json" -d '{}'
-# Listing report photos must return [] (bucket is private):
+# Listing report photos must return only photos of reports approved for the public map, and result photos (bucket is private):
 curl "$VITE_SUPABASE_URL/storage/v1/object/list/report-photos" -X POST -H "apikey: $VITE_SUPABASE_ANON_KEY" -H "authorization: Bearer $VITE_SUPABASE_ANON_KEY" -H "content-type: application/json" -d '{"prefix":"reports"}'
 ```
 

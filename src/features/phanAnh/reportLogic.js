@@ -45,8 +45,10 @@ export function generateCode(randomBytes = (n) => crypto.getRandomValues(new Uin
 
 /** Chuẩn hóa mã người dân gõ: chữ thường, khoảng trắng, thiếu "PA-". */
 export function normalizeCode(input) {
-  const s = String(input || "").toUpperCase().replace(/[\s_.]/g, "").replace(/^PA-?/, "");
-  return `PA-${s}`;
+  const s = String(input || "").toUpperCase().replace(/[\s_.]/g, "");
+  // Chỉ bỏ tiền tố khi còn đủ 8 ký tự: mã "PA23Z2ZN" (8 ký tự, bắt đầu bằng PA) vẫn giữ nguyên
+  const body = /^PA-/.test(s) ? s.slice(3) : /^PA.{8}$/.test(s) ? s.slice(2) : s;
+  return `PA-${body}`;
 }
 export const isValidCode = (code) => CODE_RE.test(code);
 
@@ -111,8 +113,8 @@ const median = (arr) => {
 /** Thống kê hàng đợi: số theo trạng thái/loại/ấp, thời gian tiếp nhận và xử lý (giờ). */
 export function computeStats(rows, now = new Date()) {
   const byStatus = Object.fromEntries(STATUSES.map((s) => [s.key, 0]));
-  const byCategory = {};
-  const byHamlet = {};
+  const byCategory = Object.create(null);
+  const byHamlet = Object.create(null);
   const receive = [];
   const resolve = [];
   let overdue = 0;

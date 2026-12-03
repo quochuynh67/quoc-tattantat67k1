@@ -12,8 +12,11 @@ const must = ({ data, error }) => {
   return data;
 };
 
-/** Thu nhỏ ảnh (cạnh dài ≤ 1600px) và xóa EXIF (có thể chứa GPS nhà người gửi). Không giải mã được thì giữ nguyên. */
+/** Thu nhỏ ảnh (cạnh dài ≤ 1600px) và xóa EXIF (có thể chứa GPS nhà người gửi).
+ * Không giải mã được (vd. HEIC trên Chrome) thì từ chối, không gửi file gốc còn EXIF. */
 export async function compressImage(file, maxSide = 1600, quality = 0.82) {
+  const fail = () => { throw new Error(`${file.name}: máy chưa đọc được ảnh này, bà con chọn ảnh JPG/PNG hoặc chụp lại nha`); };
+  let out = null;
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
@@ -23,11 +26,9 @@ export async function compressImage(file, maxSide = 1600, quality = 0.82) {
     canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-    if (!blob) return file;
-    return new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
-  } catch {
-    return file;
-  }
+    if (blob) out = new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch { /* xử lý bên dưới */ }
+  return out || fail();
 }
 
 /** Upload ảnh vào reports/<uuid>/ (khách) hoặc results/<uuid>/ (cán bộ). Trả đường dẫn trong bucket. */
@@ -80,7 +81,8 @@ export async function signPhotoUrls(paths) {
 
 // ---- Cán bộ / admin ----
 
-export const listReports = async (limit = 2000) =>
+export const REPORT_LIST_LIMIT = 2000;
+export const listReports = async (limit = REPORT_LIST_LIMIT) =>
   must(await supabase.from("citizen_reports").select(REPORT_COLS).order("created_at", { ascending: false }).limit(limit));
 
 export const listReportEvents = async (reportId) =>

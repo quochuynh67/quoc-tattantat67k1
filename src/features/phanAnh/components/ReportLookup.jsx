@@ -33,19 +33,25 @@ export default function ReportLookup({ initialCode = "", onCodeChange }) {
   const onCodeChangeRef = useRef(onCodeChange);
   onCodeChangeRef.current = onCodeChange;
   const firstCode = useRef(initialCode);
+  const seq = useRef(0);
 
   const search = useCallback(async (raw) => {
     const code = normalizeCode(raw);
     if (!isValidCode(code)) { setState({ loading: false, error: "Mã tra cứu có dạng PA-XXXXXXXX (8 ký tự sau PA-).", report: null, searched: "" }); return; }
     setInput(code);
     onCodeChangeRef.current?.(code);
+    const mine = ++seq.current; // bỏ kết quả của lần tra cứu cũ về muộn
     setState((s) => ({ ...s, loading: true, error: "" }));
+    setResultUrls([]);
     try {
       const report = await lookupReport(code);
+      if (mine !== seq.current) return;
       setState({ loading: false, error: "", report, searched: code });
       const urls = report?.result_photos?.length ? await signPhotoUrls(report.result_photos) : {};
-      setResultUrls(Object.values(urls));
+      if (mine !== seq.current) return;
+      setResultUrls(report.result_photos.map((p) => urls[p]).filter(Boolean));
     } catch (err) {
+      if (mine !== seq.current) return;
       setState({ loading: false, error: friendlyReportError(err), report: null, searched: code });
     }
   }, []);

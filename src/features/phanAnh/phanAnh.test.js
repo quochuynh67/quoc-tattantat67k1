@@ -16,6 +16,7 @@ test("mã tra cứu: đúng định dạng, đủ ngẫu nhiên, chuẩn hóa kh
   assert.equal(normalizeCode(" pa-23z2 zn9a "), "PA-23Z2ZN9A");
   assert.equal(normalizeCode("23Z2ZN9A"), "PA-23Z2ZN9A");
   assert.equal(normalizeCode("PA23Z2ZN9A"), "PA-23Z2ZN9A");
+  assert.equal(normalizeCode("pa23z2zn"), "PA-PA23Z2ZN");
   assert.ok(!isValidCode("PA-0OI1ABCD"));
   assert.ok(!isValidCode("PA-ABC"));
 });
@@ -65,7 +66,7 @@ test("thống kê: thời gian tiếp nhận/xử lý, quá hạn", () => {
   assert.equal(s.resolveMedianHours, 36);
   assert.equal(s.receiveMedianHours, 2);
   assert.equal(s.overdue, 1);
-  assert.deepEqual(s.byHamlet["Ấp 1"], { total: 2, open: 0, done: 2 });
+  assert.deepEqual({ ...s.byHamlet["Ấp 1"] }, { total: 2, open: 0, done: 2 });
   assert.deepEqual(s.byHamlet["Chưa rõ ấp"], { total: 1, open: 1, done: 0 });
   assert.equal(computeStats([]).resolveAvgHours, null);
   assert.equal(formatDuration(null), "—");

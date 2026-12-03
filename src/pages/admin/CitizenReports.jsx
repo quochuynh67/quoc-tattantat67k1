@@ -15,10 +15,12 @@ import {
   reportsToCsv, friendlyReportError,
 } from "../../features/phanAnh/reportLogic.js";
 import {
-  listReports, listReportEvents, listStaff, updateReport, setReportStatus, deleteReport, signPhotoUrls, uploadPhotos,
+  listReports, REPORT_LIST_LIMIT, listReportEvents, listStaff, updateReport, setReportStatus, deleteReport, signPhotoUrls, uploadPhotos,
 } from "../../features/phanAnh/reportApi";
 import { StatusChip, PhotoStrip } from "../../features/phanAnh/components/ReportLookup";
 
+// Nhóm "Chưa rõ ấp" của thống kê ứng với bộ lọc "__none"
+const hamletKey = (h) => (h === "Chưa rõ ấp" ? "__none" : h);
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString("vi-VN", { hour12: false, dateStyle: "short", timeStyle: "short" }) : "");
 
 function StatCard({ label, value, hint, color }) {
@@ -70,9 +72,14 @@ function ReportDialog({ report, staff, staffById, isAdmin, onClose, onChanged, o
     await setReportStatus(report.id, next.status, next.note.trim(), next.notePublic, photos);
     setResultFiles([]);
     setNext((n) => ({ ...n, note: "" }));
-    const fresh = (await listReports()).find((r) => r.id === report.id);
-    if (fresh) onChanged(fresh);
-    setEvents(await listReportEvents(report.id));
+    // Đã lưu xong; tải lại lỗi thì chỉ nhắc, không báo là cập nhật thất bại
+    try {
+      setEvents(await listReportEvents(report.id));
+      const fresh = (await listReports()).find((r) => r.id === report.id);
+      if (fresh) onChanged(fresh);
+    } catch {
+      setError("Đã cập nhật trạng thái, nhưng chưa tải lại được danh sách. Bấm Tải lại.");
+    }
   });
 
   const remove = () => {
@@ -223,6 +230,9 @@ export default function CitizenReports() {
         <Button variant="outlined" startIcon={<DownloadIcon />} onClick={exportCsv} disabled={!shown.length}>Xuất Excel ({shown.length})</Button>
       </Stack>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {rows.length >= REPORT_LIST_LIMIT && (
+        <Alert severity="info" sx={{ mb: 2 }}>Đang hiện {REPORT_LIST_LIMIT} phản ánh mới nhất; thống kê và file Excel chỉ tính trong số này.</Alert>
+      )}
 
       <Grid container spacing={1.5} sx={{ mb: 2 }}>
         <Grid size={{ xs: 6, md: 3 }}><StatCard label="Chưa xong" value={stats.total - stats.byStatus.done - stats.byStatus.rejected} hint={`${stats.byStatus.new} mới · ${stats.byStatus.processing} đang xử lý`} /></Grid>
@@ -236,9 +246,9 @@ export default function CitizenReports() {
           <Typography variant="caption" color="text.secondary">Theo ấp (tổng / chưa xong / đã xong)</Typography>
           <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.5, mt: 0.5 }}>
             {Object.entries(stats.byHamlet).map(([h, v]) => (
-              <Chip key={h} size="small" variant={filters.hamlet === h ? "filled" : "outlined"} color={v.open ? "warning" : "default"}
+              <Chip key={h} size="small" variant={filters.hamlet === hamletKey(h) ? "filled" : "outlined"} color={v.open ? "warning" : "default"}
                 label={`${h}: ${v.total} / ${v.open} / ${v.done}`}
-                onClick={() => setFilters((f) => ({ ...f, hamlet: f.hamlet === h ? "" : (h === "Chưa rõ ấp" ? "__none" : h) }))} />
+                onClick={() => setFilters((f) => ({ ...f, hamlet: f.hamlet === hamletKey(h) ? "" : hamletKey(h) }))} />
             ))}
           </Stack>
         </Paper>
@@ -283,7 +293,8 @@ export default function CitizenReports() {
             </TableHead>
             <TableBody>
               {shown.map((r) => (
-                <TableRow key={r.id} hover sx={{ cursor: "pointer" }} onClick={() => setOpenId(r.id)}>
+                <TableRow key={r.id} hover sx={{ cursor: "pointer" }} onClick={() => setOpenId(r.id)} tabIndex={0}
+                  aria-label={`Mở phản ánh ${r.code}`} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpenId(r.id); } }}>
                   <TableCell sx={{ fontFamily: "monospace", whiteSpace: "nowrap" }}>{r.code}{r.is_public ? " 🗺️" : ""}</TableCell>
                   <TableCell sx={{ whiteSpace: "nowrap" }}>{fmt(r.created_at)}</TableCell>
                   <TableCell>{CATEGORY_BY_KEY[r.category]?.icon} {CATEGORY_BY_KEY[r.category]?.label}</TableCell>
