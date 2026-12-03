@@ -65,7 +65,7 @@ Secret phía server (`GEMINI_API_KEY`, `TURNSTILE_SECRET_KEY`) chỉ nằm trong
 2. **Firebase staging:** nên dùng một Firebase project riêng cho preview. Nếu dùng chung `quoc67k1-profile`, service account của staging cũng có quyền deploy live.
 3. **Quyền deploy:** trong Google Cloud Shell chạy `bash scripts/ci/setup-wif.sh <project-id> staging` và `... <project-id> production`, rồi đặt hai biến script in ra.
 4. Đặt các biến ở trên cho từng environment.
-5. Bật pipeline: **Settings > Secrets and variables > Actions > Variables**, tạo biến repository `DEPLOY_ENABLED=true`. Chưa bật thì CI chỉ chạy check.
+5. Bật pipeline: **Settings > Secrets and variables > Actions > Variables**, tạo biến repository `DEPLOY_ENABLED=true`. Chưa bật thì CI chỉ chạy check (workflow rollback chạy tay không phụ thuộc biến này).
 
 ### Phát hành
 
@@ -91,7 +91,8 @@ Cấu hình trong `firebase.json`: `public: dist`, mọi route rewrite về `/in
 ```bash
 # Build từ git checkout sạch (đã commit), nếu không badge sẽ hiện "-dirty" hoặc "unknown"
 npm ci
-set -a; eval "$(grep '^VITE_' .env.local)"; set +a   # chỉ nạp biến VITE_*
+# .env.production.local chứa biến VITE_* của PRODUCTION (không commit; .env.local là staging)
+set -a; eval "$(grep '^VITE_' .env.production.local)"; set +a
 npm run build
 DEPLOY_ENV=production npm run verify:build
 firebase hosting:channel:deploy staging --expires 7d   # xem thử
