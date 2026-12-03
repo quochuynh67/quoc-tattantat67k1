@@ -3,15 +3,8 @@ import React, { lazy, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import HeroSection from "../components/sections/HeroSection";
 import HeroAskSection from "../components/sections/HeroAskSection";
-import NewsSection from "../components/sections/NewsSection";
-import PlacesSection from "../components/sections/PlacesSection";
-import FoodSection from "../components/sections/FoodSection";
-import BeautyHealthSection from "../components/sections/BeautyHealthSection";
-import AgricultureSection from "../components/sections/AgricultureSection";
-import HealthSection from "../components/sections/HealthSection";
 import NewsletterCTA from "../components/sections/NewsletterCTA";
 import SEOIntroSection from "../components/sections/SEOIntroSection";
-import GenericSection from "../components/sections/GenericSection";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
 import { TodayHomeBlock } from "../features/today/components/TodayBoard";
 import LazyWhenVisible from "../components/LazyWhenVisible";
@@ -27,6 +20,16 @@ const ContributorsSection = lazy(() => import("../components/sections/Contributo
 const AgentChatDashboard = lazy(() => import("../components/AgentChatDashboard"));
 const VoiceChat = lazy(() => import("../components/VoiceChat"));
 
+// Các mục bài viết nằm dưới màn hình đầu: chunk riêng, chỉ dựng (và gọi API, tải ảnh) khi cuộn gần tới.
+// Nhờ vậy băng thông lúc đầu dành cho khối "Hôm nay" và ảnh hero (LCP trên 4G yếu).
+const NewsSection = lazy(() => import("../components/sections/NewsSection"));
+const PlacesSection = lazy(() => import("../components/sections/PlacesSection"));
+const FoodSection = lazy(() => import("../components/sections/FoodSection"));
+const BeautyHealthSection = lazy(() => import("../components/sections/BeautyHealthSection"));
+const AgricultureSection = lazy(() => import("../components/sections/AgricultureSection"));
+const HealthSection = lazy(() => import("../components/sections/HealthSection"));
+const GenericSection = lazy(() => import("../components/sections/GenericSection"));
+
 // Slug → specific component mapping for built-in sections
 const SPECIFIC_COMPONENTS = {
   news:         NewsSection,
@@ -36,6 +39,9 @@ const SPECIFIC_COMPONENTS = {
   agriculture:  AgricultureSection,
   health:       HealthSection,
 };
+
+// Chỗ giữ cho một mục (tiêu đề + lưới thẻ) để thanh cuộn không nhảy khi mục được dựng
+const SECTION_MIN_HEIGHT = 640;
 
 const Home = () => {
   const { canChatWithAi, showOtherTab, orderedSections } = useSiteSettings();
@@ -62,8 +68,8 @@ const Home = () => {
       {sectionsToRender.map(({ slug, title, description }) => {
         const Specific = SPECIFIC_COMPONENTS[slug];
         return Specific
-          ? <Specific key={slug} subtitle={description} />
-          : <GenericSection key={slug} slug={slug} title={title} subtitle={description} />;
+          ? <LazyWhenVisible key={slug} component={Specific} minHeight={SECTION_MIN_HEIGHT} subtitle={description} />
+          : <LazyWhenVisible key={slug} component={GenericSection} minHeight={SECTION_MIN_HEIGHT} slug={slug} title={title} subtitle={description} />;
       })}
 
       <LazyWhenVisible component={WishBannerSection} minHeight={320} />
