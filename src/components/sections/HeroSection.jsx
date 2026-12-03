@@ -26,7 +26,7 @@ const HeroSection = () => {
         bgcolor: 'primary.dark',
         color: '#fff',
         mb: 0,
-        minHeight: '40vh',
+        minHeight: { xs: '28vh', md: '40vh' },
         display: 'flex',
         alignItems: 'center',
       }}
@@ -55,7 +55,7 @@ const HeroSection = () => {
         position: 'relative',
         color: '#fff',
         mb: 0,
-        minHeight: '60vh',
+        minHeight: { xs: '36vh', md: '60vh' },
         display: 'flex',
         alignItems: 'center',
         overflow: 'hidden',
@@ -107,13 +107,13 @@ const HeroSection = () => {
         >
           Phú Tân · An Giang · 67K1
         </Typography>
-        <Typography component="h1" variant="h2" gutterBottom sx={{ fontFamily: "var(--font-display)", fontWeight: 'bold', color: '#fff', textShadow: '0 2px 12px rgba(0,0,0,0.65)' }}>
+        <Typography component="h1" variant="h2" gutterBottom sx={{ fontFamily: "var(--font-display)", fontWeight: 'bold', color: '#fff', textShadow: '0 2px 12px rgba(0,0,0,0.65)', fontSize: { xs: '2rem', md: undefined } }}>
           {hero.title}
         </Typography>
         <Typography variant="h5" component="p" paragraph sx={{ fontFamily: "var(--font-body)", mb: 3, color: '#fff', textShadow: '0 2px 10px rgba(0,0,0,0.65)' }}>
           {hero.subtitle}
         </Typography>
-        <Typography variant="body1" paragraph sx={{ fontFamily: "var(--font-body)", mb: 4, color: '#fff', fontWeight: 500, textShadow: '0 2px 10px rgba(0,0,0,0.75)' }}>
+        <Typography variant="body1" paragraph sx={{ display: { xs: 'none', sm: 'block' }, fontFamily: "var(--font-body)", mb: 4, color: '#fff', fontWeight: 500, textShadow: '0 2px 10px rgba(0,0,0,0.75)' }}>
           {hero.description}
         </Typography>
         {canExplore && (

@@ -48,6 +48,7 @@ const AdminSettings = lazy(() => import("./pages/admin/Settings"));
 const AdminAiAgents = lazy(() => import("./pages/admin/AiAgents"));
 const AdminGalaxy = lazy(() => import("./pages/admin/GalaxySettings"));
 const AdminPlaces = lazy(() => import("./pages/admin/Places"));
+const AdminToday = lazy(() => import("./pages/admin/TodayAdmin"));
 
 // Trading module
 const TradingLayout = lazy(() => import("./pages/trading/TradingLayout"));
@@ -145,6 +146,7 @@ const AppLayout = () => {
               <Route path="settings" element={<AdminSettings />} />
               <Route path="galaxy" element={<AdminGalaxy />} />
               <Route path="places" element={<AdminPlaces />} />
+              <Route path="phu-tan-hom-nay" element={<AdminToday />} />
             </Route>
             <Route path="/trading-login" element={<TradingLogin />} />
             <Route path="/trading" element={<ProtectedTradingRoute><TradingLayout /></ProtectedTradingRoute>}>

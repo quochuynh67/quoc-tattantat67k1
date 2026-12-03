@@ -19,6 +19,7 @@ import VoiceChat from "../components/VoiceChat";
 import WishBannerSection from "../components/sections/WishBannerSection";
 import ToolsSection from "../components/sections/ToolsSection";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
+import { TodayHomeBlock } from "../features/today/components/TodayBoard";
 
 // Slug → specific component mapping for built-in sections
 const SPECIFIC_COMPONENTS = {
@@ -47,6 +48,8 @@ const Home = () => {
         />
       </Helmet>
 
+      {/* Khối "Hôm nay" luôn trên cùng; thứ tự các mục bên dưới theo SiteSettings */}
+      <TodayHomeBlock />
       <HeroSection />
       <HeroAskSection />
 

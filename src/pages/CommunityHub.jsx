@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import "./CommunityHub.css";
+import { TodayBoard } from "../features/today/components/TodayBoard";
 
 const TABS = [
   ["today", "☀️", "Hôm nay"], ["directory", "☎️", "Danh bạ"],
@@ -76,14 +77,8 @@ const CommunityHub = () => {
       </nav>
 
       {tab === "today" && <section className="hub-panel">
-        <div className="hub-heading"><div><span className="eyebrow">NHÌN NHANH</span><h2>Thông tin bà con cần hôm nay</h2></div><button className="listen-button" onClick={() => speechSynthesis.speak(new SpeechSynthesisUtterance("Bản tin Phú Tân hôm nay. Trời có nắng xen mây, bà con chú ý theo dõi mưa chiều. Giá nông sản là giá tham khảo và cần xác nhận với thương lái trước khi giao dịch."))}>🔊 Nghe bản tin</button></div>
-        <div className="today-grid">
-          <article className="big-status"><span>🌤️</span><div><small>THỜI TIẾT THAM KHẢO</small><strong>Nắng xen mây</strong><p>Nên kiểm tra dự báo thực tế trước khi phun thuốc hoặc thu hoạch.</p></div></article>
-          <article><small>🌾 GIÁ NÔNG SẢN</small><strong>Giá tham khảo</strong><p>Đối chiếu thương lái địa phương trước khi chốt bán.</p><button onClick={() => setTab("market")}>Xem chợ quê →</button></article>
-          <article><small>⚡ ĐIỆN & NƯỚC</small><strong>Kiểm tra sự cố</strong><p>Gọi điện lực khi mất điện kéo dài hoặc có nguy cơ mất an toàn.</p><a href="tel:19001006">Gọi 1900 1006</a></article>
-          <article><small>📣 CẢNH BÁO</small><strong>Đi chậm khi trời mưa</strong><p>Chú ý đoạn đường trơn, ngập và khu vực đang thi công.</p><button onClick={() => setTab("report")}>Xem phản ánh →</button></article>
-        </div>
-        <div className="notice"><b>ℹ️ Lưu ý:</b> Dữ liệu thời tiết và giá trên bản thử nghiệm chỉ mang tính tham khảo. Không dùng thay cho thông báo chính thức.</div>
+        <div className="hub-heading"><div><span className="eyebrow">NHÌN NHANH</span><h2>Thông tin bà con cần hôm nay</h2><p>Thời tiết, giá nông sản, thông báo của xã và lịch sự kiện.</p></div></div>
+        <TodayBoard />
       </section>}
 
       {tab === "directory" && <section className="hub-panel">

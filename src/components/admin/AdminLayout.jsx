@@ -11,6 +11,7 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import PlaceIcon from "@mui/icons-material/Place";
+import WbSunnyIcon from "@mui/icons-material/WbSunny";
 import VersionBadge from "../layout/VersionBadge";
 import { useAdminAuth } from "../../contexts/AdminAuthContext";
 
@@ -38,6 +39,10 @@ const AdminLayout = () => {
         <ListItemButton component={NavLink} to="/admin/dashboard" selected={location.pathname === '/admin' || location.pathname.startsWith('/admin/dashboard')}>
           <ListItemIcon><DashboardIcon /></ListItemIcon>
           <ListItemText primary="Dashboard" />
+        </ListItemButton>
+        <ListItemButton component={NavLink} to="/admin/phu-tan-hom-nay" selected={location.pathname.startsWith('/admin/phu-tan-hom-nay')}>
+          <ListItemIcon><WbSunnyIcon /></ListItemIcon>
+          <ListItemText primary="Phú Tân hôm nay" />
         </ListItemButton>
         <ListItemButton component={NavLink} to="/admin/sections" selected={location.pathname.startsWith('/admin/sections')}>
           <ListItemIcon><ArticleIcon /></ListItemIcon>
