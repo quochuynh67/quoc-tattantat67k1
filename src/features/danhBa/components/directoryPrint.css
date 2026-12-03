@@ -1,0 +1,18 @@
+/* Bản in danh bạ: chỉ in #directory-print-root (gắn vào <body> qua portal). */
+#directory-print-root { display: none; }
+
+@media print {
+  body.printing-directory > *:not(#directory-print-root) { display: none !important; }
+  body.printing-directory { background: #fff !important; }
+  body.printing-directory #directory-print-root { display: block; }
+  #directory-print-root { color: #000; background: #fff; font: 11pt/1.35 Arial, sans-serif; }
+  #directory-print-root h1 { font-size: 16pt; margin: 0 0 2pt; }
+  #directory-print-root .dp-meta { font-size: 9pt; margin: 0 0 8pt; }
+  #directory-print-root h2 { font-size: 12pt; margin: 10pt 0 4pt; border-bottom: 1.5pt solid #000; break-after: avoid; }
+  #directory-print-root table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  #directory-print-root th, #directory-print-root td { border: 0.5pt solid #777; padding: 3pt 5pt; vertical-align: top; text-align: left; }
+  #directory-print-root th { background: #eee; font-size: 9pt; }
+  #directory-print-root tr { break-inside: avoid; }
+  #directory-print-root .dp-phone { white-space: nowrap; font-weight: 700; font-size: 12pt; }
+  @page { size: A4; margin: 12mm; }
+}

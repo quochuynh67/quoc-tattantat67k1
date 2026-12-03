@@ -38,6 +38,7 @@ const MuaVu         = lazy(() => import("./pages/MuaVu"));
 const DuLich        = lazy(() => import("./pages/DuLich"));
 const PlaceDetail   = lazy(() => import("./pages/PlaceDetail"));
 const PhanAnh       = lazy(() => import("./pages/PhanAnh"));
+const DanhBa        = lazy(() => import("./pages/DanhBa"));
 
 // Admin — separate chunk, rarely visited
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -52,6 +53,7 @@ const AdminGalaxy = lazy(() => import("./pages/admin/GalaxySettings"));
 const AdminPlaces = lazy(() => import("./pages/admin/Places"));
 const AdminToday = lazy(() => import("./pages/admin/TodayAdmin"));
 const AdminCitizenReports = lazy(() => import("./pages/admin/CitizenReports"));
+const AdminDirectory = lazy(() => import("./pages/admin/DirectoryAdmin"));
 
 // Trading module
 const TradingLayout = lazy(() => import("./pages/trading/TradingLayout"));
@@ -154,6 +156,7 @@ const AppLayout = () => {
             <Route path="/en/travel" element={<DuLich lang="en" />} />
             <Route path="/en/travel/:slug" element={<PlaceDetail lang="en" />} />
             <Route path="/phan-anh" element={<PhanAnh />} />
+            <Route path="/danh-ba" element={<DanhBa />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout /></ProtectedAdminRoute>}>
               <Route index element={<AdminDashboard />} />
@@ -167,6 +170,7 @@ const AppLayout = () => {
               <Route path="places" element={<AdminPlaces />} />
               <Route path="phu-tan-hom-nay" element={<AdminToday />} />
               <Route path="phan-anh" element={<AdminCitizenReports />} />
+              <Route path="danh-ba" element={<AdminDirectory />} />
             </Route>
             <Route path="/trading-login" element={<TradingLogin />} />
             <Route path="/trading" element={<ProtectedTradingRoute><TradingLayout /></ProtectedTradingRoute>}>

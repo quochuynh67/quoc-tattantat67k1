@@ -23,7 +23,7 @@ export default function SectionHeader({ title, subtitle, action, id, level = "h2
     <Typography sx={{ fontSize: "var(--text-body)", color: "var(--color-text-subtle)" }}>{subtitle}</Typography>
   );
   return (
-    <Stack direction="row" alignItems={layout === "inline" ? "baseline" : "flex-end"} sx={{ mb: 1.5, flexWrap: "wrap", columnGap: 1.5, rowGap: 0.5, ...sx }}>
+    <Stack direction="row" sx={{ alignItems: layout === "inline" ? "baseline" : "flex-end", mb: 1.5, flexWrap: "wrap", columnGap: 1.5, rowGap: 0.5, ...sx }}>
       {layout === "inline" ? <>{heading}{sub}</> : <Box sx={{ minWidth: 0 }}>{heading}{sub}</Box>}
       {action && <Box sx={{ ml: "auto" }}>{action}</Box>}
     </Stack>

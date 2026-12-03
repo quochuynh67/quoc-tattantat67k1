@@ -27,7 +27,7 @@ export default function ContentCard({ title, icon, action, headingLevel = "h3", 
       }}
     >
       {(title || action) && (
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.25, minHeight: 32 }}>
+        <Stack direction="row" spacing={1} sx={{ alignItems: "center", mb: 1.25, minHeight: 32 }}>
           {icon && <Box component="span" aria-hidden sx={{ fontSize: 22, lineHeight: 1, display: "inline-flex" }}>{icon}</Box>}
           <Typography component={headingLevel} sx={{ fontWeight: 800, fontSize: "var(--text-lead)", flex: 1, color: "var(--color-text)", minWidth: 0 }}>
             {title}
