@@ -2,7 +2,11 @@
 // Persists vlog data + UI state so navigating to a detail page and
 // pressing back does not trigger a new API fetch or lose scroll position.
 import React, { createContext, useCallback, useContext, useRef, useState } from "react";
-import { getVlogReviews, getSectionItems } from "../lib/phuTanApi";
+import { loadPhuTanApi } from "../lib/lazySupabase";
+
+// supabase-js loads with the first fetch, not at startup (#20)
+const getVlogReviews = async () => (await loadPhuTanApi()).getVlogReviews();
+const getSectionItems = async (slug) => (await loadPhuTanApi()).getSectionItems(slug);
 
 const VlogCacheContext = createContext(null);
 

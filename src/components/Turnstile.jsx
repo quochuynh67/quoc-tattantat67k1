@@ -1,6 +1,6 @@
 // Widget Cloudflare Turnstile; không render gì khi chưa có VITE_TURNSTILE_SITE_KEY.
 import React, { useEffect, useRef } from "react";
-import { TURNSTILE_SITE_KEY } from "../lib/publicForms";
+import { TURNSTILE_SITE_KEY } from "../lib/turnstileKey";
 
 let scriptPromise;
 const loadScript = () => {

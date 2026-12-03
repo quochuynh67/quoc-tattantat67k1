@@ -8,7 +8,7 @@ import SendIcon from "@mui/icons-material/Send";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import PhoneIcon from "@mui/icons-material/Phone";
-import { normalizePhone } from "../../lib/supabaseClient";
+import { normalizePhone } from "../../utils/phone";
 
 const AGENT_ID = import.meta.env.VITE_ELEVENLABS_HERO_AGENT_ID;
 

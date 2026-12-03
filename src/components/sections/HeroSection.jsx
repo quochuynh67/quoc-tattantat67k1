@@ -2,7 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Typography, Button, Container } from "@mui/material";
-import { getHero, getHeroSync } from "../../lib/phuTanApi";
+import { getHeroSync } from "../../lib/heroCache";
+import { loadPhuTanApi } from "../../lib/lazySupabase";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 import { responsiveImageProps } from "../../utils/imageUrl";
 
@@ -12,9 +13,12 @@ const HeroSection = () => {
 
   useEffect(() => {
     let isMounted = true;
-    getHero().then((data) => {
-      if (isMounted && data) setHero(data);
-    });
+    loadPhuTanApi()
+      .then((api) => api.getHero())
+      .then((data) => {
+        if (isMounted && data) setHero(data);
+      })
+      .catch(() => {}); // keep the cached/placeholder hero
     return () => {
       isMounted = false;
     };
