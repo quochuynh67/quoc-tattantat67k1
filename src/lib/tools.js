@@ -71,6 +71,14 @@ export const TOOL_SECTIONS = [
         gradient: "linear-gradient(135deg, #11998E 0%, #38EF7D 100%)",
       },
       {
+        id: "dulich",
+        label: "Du lịch & ẩm thực",
+        icon: "🛶",
+        url: "/du-lich",
+        tagline: "Bản đồ, giờ mở cửa, đánh giá, lộ trình 1 ngày",
+        gradient: "linear-gradient(135deg, #0f766e 0%, #b45309 100%)",
+      },
+      {
         id: "muavu",
         label: "Sổ mùa vụ & hỏi AI",
         icon: "📒",

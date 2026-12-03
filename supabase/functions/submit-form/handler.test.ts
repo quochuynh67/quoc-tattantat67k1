@@ -57,3 +57,21 @@ test("lỗi từ database được ánh xạ", async () => {
     assert.equal((await handle(req(body), cfg, f.fn)).status, expected);
   }
 });
+
+test("đánh giá địa điểm: không cho khách tự duyệt", async () => {
+  const f = fake({ success: true });
+  const b = { form: "place_review", token: "t", payload: { place_id: "p1", rating: 5, author_name: "Út", comment: "Ngon", status: "approved" } };
+  assert.equal((await handle(req(b), cfg, f.fn)).status, 201);
+  assert.equal(f.calls[1].url, "https://db.test/rest/v1/place_reviews");
+  assert.deepEqual(JSON.parse(f.calls[1].init.body), { place_id: "p1", rating: 5, author_name: "Út", comment: "Ngon" });
+});
+
+test("đăng ký cơ sở: bỏ cột status/place_id", async () => {
+  const f = fake({ success: true });
+  const b = { form: "place_submission", token: "t", payload: { kind: "stay", name: "Homestay", address: "Phú Mỹ", contact_name: "A", contact_phone: "0901234567", status: "approved", place_id: "x" } };
+  assert.equal((await handle(req(b), cfg, f.fn)).status, 201);
+  assert.equal(f.calls[1].url, "https://db.test/rest/v1/place_submissions");
+  const row = JSON.parse(f.calls[1].init.body);
+  assert.equal(row.status, undefined);
+  assert.equal(row.place_id, undefined);
+});

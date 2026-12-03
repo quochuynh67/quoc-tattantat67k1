@@ -16,6 +16,8 @@ const FORMS: Record<string, { table: string; columns: string[] }> = {
   request: { table: "requests", columns: ["title", "urgency", "category", "description", "location", "latitude", "longitude", "contact_name", "contact_phone", "image_emoji", "images"] },
   volunteer: { table: "volunteers", columns: ["request_id", "name", "phone", "support_type", "description"] },
   report: { table: "content_reports", columns: ["content_type", "content_id", "reason", "details"] },
+  place_review: { table: "place_reviews", columns: ["place_id", "rating", "author_name", "comment"] },
+  place_submission: { table: "place_submissions", columns: ["kind", "name", "address", "phone", "opening_hours", "price_range", "description", "latitude", "longitude", "contact_name", "contact_phone"] },
 };
 
 export const MAX_BODY_BYTES = 262_144;

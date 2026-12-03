@@ -10,6 +10,7 @@ import OndemandVideoIcon from "@mui/icons-material/OndemandVideo";
 import LogoutIcon from "@mui/icons-material/Logout";
 import SmartToyIcon from "@mui/icons-material/SmartToy";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import PlaceIcon from "@mui/icons-material/Place";
 import VersionBadge from "../layout/VersionBadge";
 import { useAdminAuth } from "../../contexts/AdminAuthContext";
 
@@ -49,6 +50,10 @@ const AdminLayout = () => {
         <ListItemButton component={NavLink} to="/admin/vlogs" selected={location.pathname.startsWith('/admin/vlogs')}>
           <ListItemIcon><OndemandVideoIcon /></ListItemIcon>
           <ListItemText primary="Vlogs" />
+        </ListItemButton>
+        <ListItemButton component={NavLink} to="/admin/places" selected={location.pathname.startsWith('/admin/places')}>
+          <ListItemIcon><PlaceIcon /></ListItemIcon>
+          <ListItemText primary="Du lịch & ẩm thực" />
         </ListItemButton>
         <ListItemButton component={NavLink} to="/admin/ai-agents" selected={location.pathname.startsWith('/admin/ai-agents')}>
           <ListItemIcon><SmartToyIcon /></ListItemIcon>

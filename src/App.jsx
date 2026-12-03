@@ -34,6 +34,8 @@ const MuaNuocNoiEditor = lazy(() => import("./pages/MuaNuocNoiEditor"));
 const CommunityHub = lazy(() => import("./pages/CommunityHub"));
 const AgriWorld3D = lazy(() => import("./pages/AgriWorld3D"));
 const MuaVu         = lazy(() => import("./pages/MuaVu"));
+const DuLich        = lazy(() => import("./pages/DuLich"));
+const PlaceDetail   = lazy(() => import("./pages/PlaceDetail"));
 
 // Admin — separate chunk, rarely visited
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -45,6 +47,7 @@ const AdminVlogs = lazy(() => import("./pages/admin/Vlogs"));
 const AdminSettings = lazy(() => import("./pages/admin/Settings"));
 const AdminAiAgents = lazy(() => import("./pages/admin/AiAgents"));
 const AdminGalaxy = lazy(() => import("./pages/admin/GalaxySettings"));
+const AdminPlaces = lazy(() => import("./pages/admin/Places"));
 
 // Trading module
 const TradingLayout = lazy(() => import("./pages/trading/TradingLayout"));
@@ -127,6 +130,10 @@ const AppLayout = () => {
             <Route path="/mua-nuoc-noi/editor" element={<MuaNuocNoiEditor />} />
             <Route path="/nong-nghiep-3d" element={<AgriWorld3D />} />
             <Route path="/mua-vu" element={<MuaVu />} />
+            <Route path="/du-lich" element={<DuLich />} />
+            <Route path="/du-lich/:slug" element={<PlaceDetail />} />
+            <Route path="/en/travel" element={<DuLich lang="en" />} />
+            <Route path="/en/travel/:slug" element={<PlaceDetail lang="en" />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout /></ProtectedAdminRoute>}>
               <Route index element={<AdminDashboard />} />
@@ -137,6 +144,7 @@ const AppLayout = () => {
               <Route path="ai-agents" element={<AdminAiAgents />} />
               <Route path="settings" element={<AdminSettings />} />
               <Route path="galaxy" element={<AdminGalaxy />} />
+              <Route path="places" element={<AdminPlaces />} />
             </Route>
             <Route path="/trading-login" element={<TradingLogin />} />
             <Route path="/trading" element={<ProtectedTradingRoute><TradingLayout /></ProtectedTradingRoute>}>

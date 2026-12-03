@@ -156,6 +156,11 @@ const SectionList = ({ sectionKey }) => {
         <Typography className="list-page-description">
           {pageSection.description}
         </Typography>
+        {(key === "places" || key === "food") && (
+          <Alert severity="info" sx={{ mb: 3 }} action={<Button component={RouterLink} to="/du-lich" size="small">Mở bản đồ</Button>}>
+            Xem bản đồ địa điểm, giờ mở cửa, giá, đánh giá và lộ trình 1 ngày ở Phú Tân.
+          </Alert>
+        )}
 
         {!loading && items.length > 0 && (
           <Box sx={{ mb: 3, display: "flex", justifyContent: "flex-end" }}>

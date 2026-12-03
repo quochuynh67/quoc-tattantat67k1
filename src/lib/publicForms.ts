@@ -11,6 +11,8 @@ const TABLES = {
   request: "requests",
   volunteer: "volunteers",
   report: "content_reports",
+  place_review: "place_reviews",
+  place_submission: "place_submissions",
 } as const;
 export type PublicForm = keyof typeof TABLES;
 
