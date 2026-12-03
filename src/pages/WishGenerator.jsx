@@ -21,6 +21,10 @@ import {
   getWishPhoneCount,
   incrementWishPhoneCount,
 } from "../lib/supabaseClient";
+import { loadDecorativeFonts } from "../utils/decorativeFonts";
+
+// Module chỉ được nạp khi cần (route riêng / khối lazy) nên tải phông ở đây là đủ
+loadDecorativeFonts();
 
 // ── Device-limit helpers (localStorage) ──────────────────────────────────────
 

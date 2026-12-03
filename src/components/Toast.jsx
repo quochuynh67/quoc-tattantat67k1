@@ -1,5 +1,8 @@
 import React from 'react';
-import { Snackbar, Alert, Box } from '@mui/material';
+// Path imports keep this always-loaded file off the @mui/material barrel (smaller first load)
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import { keyframes } from '@mui/system';
 
 const slideDown = keyframes`

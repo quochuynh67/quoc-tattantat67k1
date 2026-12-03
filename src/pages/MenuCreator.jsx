@@ -28,6 +28,10 @@ import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import RemoveIcon from "@mui/icons-material/Remove";
 import ZoomOutMapIcon from "@mui/icons-material/ZoomOutMap";
+import { loadDecorativeFonts } from "../utils/decorativeFonts";
+
+// Module chỉ được nạp khi cần (route riêng / khối lazy) nên tải phông ở đây là đủ
+loadDecorativeFonts();
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 

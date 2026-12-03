@@ -23,6 +23,7 @@ import { getVlogById } from "../lib/phuTanApi";
 import { ReportDialog } from "../components/ReportButton";
 import { getCurrentLocation, isInsideIframe, openCurrentPageInNewTab } from "../utils/geolocation";
 import { getUrlParams, getZaloVlogShareUrl } from "../utils/urlParams";
+import { isSlowNetwork } from "../utils/network";
 
 const SHEET_COLLAPSED = 120;
 const SHEET_EXPANDED = 380;
@@ -48,7 +49,7 @@ const createPreviewIcon = (number, imageUrl, isActive, isVisited, altText = "") 
   return L.divIcon({
     html: `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:${width}px;height:${height}px;">
       <div style="width:${imgSize}px;height:${imgSize}px;border-radius:8px;overflow:hidden;border:2px solid ${borderColor};margin-bottom:6px;box-shadow:0 4px 12px rgba(0,0,0,0.4);background:#1a1c24;">
-        <img src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        <img loading="lazy" decoding="async" src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}" style="width:100%;height:100%;object-fit:cover;display:block;" />
       </div>
       <div style="background-color:${bgColor};border:${isActive ? 3 : 2}px solid ${borderColor};border-radius:50%;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;color:${color};font-size:${fontSize}px;font-weight:bold;line-height:1;box-sizing:border-box;flex-shrink:0;">${number}</div>
     </div>`,
@@ -76,7 +77,7 @@ const createThumbIcon = (imageUrl, altText = "", catColor = "#82f3cf", catSlug =
           box-shadow:0 4px 14px ${shape.shadow};
           background:#1a1c24;
         ">
-          <img src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}"
+          <img loading="lazy" decoding="async" src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}"
             style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
         ${shape.icon
@@ -700,7 +701,7 @@ const VlogFeed = () => {
 
                 const popupContent = (img, title, sub, lat, long) => (
                   <div className="vlog-map-popup">
-                    <img src={img} alt={title} className="vlog-map-popup-img" />
+                    <img loading="lazy" decoding="async" src={img} alt={title} className="vlog-map-popup-img" />
                     {vlog.category && (
                       <span style={{
                         display: "inline-block", marginBottom: 4, padding: "2px 8px",
@@ -831,7 +832,11 @@ const VlogFeed = () => {
             const isPlaying = !!playingByVlog[vlog.id];
             const isVisible = idx === visibleVlogIdx;
             const shouldHydrateVideo = idx >= hydratedVideoStart && idx <= hydratedVideoEnd;
-            const preloadMode = isVisible || idx === visibleVlogIdx + 1 ? "auto" : "metadata";
+            // Mạng yếu / tiết kiệm dữ liệu: chỉ tải video đang xem, các video khác không tải trước
+            const slowNet = isSlowNetwork();
+            const preloadMode = isVisible ? "auto"
+              : slowNet ? "none"
+              : idx === visibleVlogIdx + 1 ? "auto" : "metadata";
 
             return (
               <section
@@ -967,7 +972,7 @@ const VlogFeed = () => {
                       className={`vlog-scroll-spot ${activeTime === location.time ? "active" : ""}`}
                       onClick={() => seekToSpot(currentVlog.id, location)}
                     >
-                      <img src={location.image} alt={location.name} />
+                      <img loading="lazy" decoding="async" src={location.image} alt={location.name} />
                       <span>
                         <strong>{location.name}</strong>
                         <small>{formatTime(location.time)}</small>
@@ -1008,7 +1013,7 @@ const VlogFeed = () => {
                       >
                         <Popup>
                           <div style={{ textAlign: "center", minWidth: 140 }}>
-                            <img src={loc.image} alt={loc.name} style={{ width: "100%", borderRadius: "6px", marginBottom: "8px", objectFit: "cover", aspectRatio: "16/9", display: "block" }} />
+                            <img loading="lazy" decoding="async" src={loc.image} alt={loc.name} style={{ width: "100%", borderRadius: "6px", marginBottom: "8px", objectFit: "cover", aspectRatio: "16/9", display: "block" }} />
                             <strong style={{ display: "block", marginBottom: 4, color: "#fff", fontSize: "0.9rem" }}>{loc.name}</strong>
                             <span style={{ fontSize: "0.8rem", color: "#aaa" }}>{formatTime(loc.time)}</span>
                           </div>

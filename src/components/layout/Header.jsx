@@ -4,7 +4,8 @@ import { NavLink, useNavigate } from "react-router-dom";
 import ThemeToggle from "../ui/ThemeToggle";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 import { TOOL_SECTIONS, openTool } from "../../lib/tools";
-import logo67k1 from "../../assets/logo-67k1.jpg";
+import logo96 from "../../assets/logo-67k1-96.webp";
+import logo144 from "../../assets/logo-67k1-144.webp";
 
 // Map from slug → { to, label } for nav rendering
 const SECTION_NAV = [
@@ -53,7 +54,7 @@ const Header = () => {
       <div className="header container">
       <NavLink to="/" className="brand" onClick={closeMobileMenu} aria-label="Về trang chủ">
         <span className="brand-mark" aria-hidden="true">
-          <img src={logo67k1} alt="" />
+          <img src={logo96} srcSet={`${logo96} 2x, ${logo144} 3x`} width="48" height="48" alt="" />
         </span>
         <span className="brand-copy">
           <strong>Tất tần tật Phú Tân</strong>

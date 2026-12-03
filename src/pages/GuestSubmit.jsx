@@ -374,7 +374,7 @@ export default function GuestSubmit() {
                 )}
                 {postForm.image_url && (
                   <Box sx={{ mt: 1.5, borderRadius: 1.5, overflow: "hidden", height: 140, border: "1px solid", borderColor: "divider" }}>
-                    <img src={postForm.image_url} alt="preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={(e) => { e.target.src = "https://placehold.co/600x140?text=Không+tải+được+ảnh"; }} />
+                    <img loading="lazy" decoding="async" src={postForm.image_url} alt="preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={(e) => { e.target.src = "https://placehold.co/600x140?text=Không+tải+được+ảnh"; }} />
                   </Box>
                 )}
               </Paper>
@@ -608,7 +608,7 @@ export default function GuestSubmit() {
                     )}
                     {vlogForm.poster_url && (
                       <Box sx={{ mt: 1.5, borderRadius: 1.5, overflow: "hidden", height: 100, border: "1px solid", borderColor: "divider" }}>
-                        <img src={vlogForm.poster_url} alt="poster preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={(e) => { e.target.src = "https://placehold.co/600x120?text=Không+tải+được+ảnh"; }} />
+                        <img loading="lazy" decoding="async" src={vlogForm.poster_url} alt="poster preview" style={{ width: "100%", height: "100%", objectFit: "cover" }} onError={(e) => { e.target.src = "https://placehold.co/600x120?text=Không+tải+được+ảnh"; }} />
                       </Box>
                     )}
                   </Card>
@@ -700,7 +700,7 @@ export default function GuestSubmit() {
                                 <Typography variant="caption" sx={{ fontWeight: 600, color: "text.secondary" }}>Ảnh mốc hành trình</Typography>
                                 <Box sx={{ border: "1px dashed", borderColor: "divider", borderRadius: 2, height: 80, overflow: "hidden", bgcolor: "action.hover", display: "flex", alignItems: "center", justifyContent: "center" }}>
                                   {loc.image_url ? (
-                                    <img src={loc.image_url} alt="milestone" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                    <img loading="lazy" decoding="async" src={loc.image_url} alt="milestone" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                                   ) : (
                                     <Typography variant="caption" color="text.disabled" sx={{ textAlign: "center", p: 1 }}>Chưa có ảnh</Typography>
                                   )}

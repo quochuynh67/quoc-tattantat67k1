@@ -3,6 +3,10 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Container, Typography, Button } from "@mui/material";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
+import { loadDecorativeFonts } from "../../utils/decorativeFonts";
+
+// Module chỉ được nạp khi cần (route riêng / khối lazy) nên tải phông ở đây là đủ
+loadDecorativeFonts();
 
 const WISHES_PREVIEW = [
   { font: "'Dancing Script', cursive", size: "1.15rem", text: "Chúc bạn sinh nhật vui vẻ, tràn đầy hạnh phúc…" },

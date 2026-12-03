@@ -13,6 +13,7 @@ import { getVlogCategories } from "../../lib/supabaseClient";
 import { getCurrentLocation, isInsideIframe, openCurrentPageInNewTab } from "../../utils/geolocation";
 import { getUrlParams, getZaloVlogShareUrl } from "../../utils/urlParams";
 import { useGlobalToast } from "../../contexts/ToastContext";
+import { cardImageProps } from "../../utils/imageUrl";
 
 const getDistance = (lat1, lon1, lat2, lon2) => {
   const R = 6371;
@@ -48,7 +49,7 @@ const createCategoryThumbIcon = (imageUrl, altText = "", catColor = "#82f3cf", c
           box-shadow:0 4px 14px ${shape.shadow};
           background:#1a1c24;
         ">
-          <img src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}"
+          <img loading="lazy" decoding="async" src="${imageUrl}" alt="${altText.replace(/"/g, "&quot;")}"
             style="width:100%;height:100%;object-fit:cover;display:block;" />
         </div>
         ${shape.icon
@@ -446,7 +447,7 @@ const VlogsMapSection = () => {
 
               const popupContent = (img, title, sub, lat, long) => (
                 <div className="vlog-map-popup">
-                  <img src={img} alt={title} className="vlog-map-popup-img" />
+                  <img loading="lazy" decoding="async" src={img} alt={title} className="vlog-map-popup-img" />
                   {vlog.category && (
                     <span style={{
                       display: "inline-block", margin: "6px 12px 2px",
@@ -520,7 +521,7 @@ const VlogsMapSection = () => {
                   <Popup>
                     <div className="vlog-map-popup" style={{ minWidth: 180 }}>
                       {post.image && (
-                        <img src={post.image} alt={post.title} className="vlog-map-popup-img" />
+                        <img loading="lazy" decoding="async" src={post.image} alt={post.title} className="vlog-map-popup-img" />
                       )}
                       <span style={{
                         display: "inline-block", margin: "6px 12px 2px",
@@ -577,7 +578,7 @@ const VlogsMapSection = () => {
                   to={`/post-detail/${vlog.newsId}`}
                   sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}
                 >
-                  <CardMedia component="img" image={vlog.poster} alt={vlog.title} sx={{ height: 200, objectFit: "cover" }} />
+                  <CardMedia component="img" loading="lazy" {...cardImageProps(vlog.poster)} alt={vlog.title} sx={{ height: 200, objectFit: "cover" }} />
                   <CardContent sx={{ flexGrow: 1, padding: "var(--spacing-sm)", display: "flex", flexDirection: "column" }}>
                     <Typography
                       variant="h6"

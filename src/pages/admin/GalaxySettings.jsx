@@ -95,7 +95,7 @@ function MemoryCard({ memory, index, onUpdate, onDelete }) {
           {uploading ? (
             <CircularProgress size={24} />
           ) : memory.img ? (
-            <img src={memory.img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            <img loading="lazy" decoding="async" src={memory.img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
           ) : (
             <Typography variant="caption" color="text.secondary" textAlign="center" px={1}>
               Click để chọn ảnh
@@ -182,7 +182,7 @@ function MilestoneCard({ milestone, index, onUpdate, onDelete, onMoveUp, onMoveD
           }}
         >
           {uploading ? <CircularProgress size={22} /> : milestone.img
-            ? <img src={milestone.img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ? <img loading="lazy" decoding="async" src={milestone.img} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             : <Typography variant="caption" color="text.secondary" textAlign="center" px={1}>Chọn ảnh</Typography>
           }
         </Box>

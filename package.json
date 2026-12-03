@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "analyze": "ANALYZE=1 vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "node --test \"src/**/*.test.js\" \"supabase/functions/**/*.test.ts\" \"scripts/**/*.test.mjs\"",
@@ -18,10 +19,11 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^17.15.0",
+    "rollup-plugin-visualizer": "^5.14.0",
+    "tailwindcss": "^3.4.17",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^7.0.0",
-    "vite-plugin-css-injected-by-js": "^5.0.1"
+    "vite": "^7.0.0"
   },
   "dependencies": {
     "@elevenlabs/client": "^1.14.0",

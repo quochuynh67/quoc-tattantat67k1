@@ -8,6 +8,7 @@ import { CardSkeletonGrid } from "../CardSkeleton";
 import AgentChat from "../AgentChat";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 import { stripHtml } from "../../utils/stripHtml";
+import { cardImageProps } from "../../utils/imageUrl";
 
 const PlacesSection = ({ subtitle }) => {
   const { canChatWithAi } = useSiteSettings();
@@ -81,7 +82,7 @@ const PlacesSection = ({ subtitle }) => {
                   textDecoration: "none"
                 }}
               >
-                <CardMedia component="img" image={place.image} alt={place.name || place.title} sx={{ height: 200, objectFit: "cover" }} />
+                <CardMedia component="img" loading="lazy" {...cardImageProps(place.image)} alt={place.name || place.title} sx={{ height: 200, objectFit: "cover" }} />
                 <CardContent sx={{ flexGrow: 1, padding: "var(--spacing-sm)", display: "flex", flexDirection: "column" }}>
                   {(place.isFeatured || place.severity) && (
                     <Box sx={{ mb: 1, display: "flex", gap: 0.5, flexWrap: "wrap" }}>

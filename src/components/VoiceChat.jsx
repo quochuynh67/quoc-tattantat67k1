@@ -3,7 +3,6 @@ import { Box, IconButton, Typography, Paper } from "@mui/material";
 import MicIcon from "@mui/icons-material/Mic";
 import MicOffIcon from "@mui/icons-material/MicOff";
 import CloseIcon from "@mui/icons-material/Close";
-import { Conversation } from "@elevenlabs/client";
 
 const CHARACTERS = {
   anhPhu: {

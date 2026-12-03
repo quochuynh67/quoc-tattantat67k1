@@ -1,5 +1,6 @@
 // src/lib/supabaseClient.ts – singleton Supabase client
 import { createClient } from "@supabase/supabase-js";
+import { imageToWebp } from "../utils/imageToWebp.js";
 
 export const SUPABASE_URL =
   (import.meta.env.VITE_SUPABASE_URL as string) || "";
@@ -389,6 +390,7 @@ export const uploadVideoForVlog = async (file) => {
 };
 
 export const uploadPostImage = async (file) => {
+  file = await imageToWebp(file);
   try {
     await supabase.storage.createBucket('vlogs-posts', { public: true });
   } catch (e) {
@@ -404,6 +406,7 @@ export const uploadPostImage = async (file) => {
 };
 
 export const uploadGalaxyImage = async (file) => {
+  file = await imageToWebp(file);
   try {
     await supabase.storage.createBucket('galaxy-feature-assets', { public: true });
   } catch (e) {
@@ -419,6 +422,7 @@ export const uploadGalaxyImage = async (file) => {
 };
 
 export const uploadGalaxyTimelineImage = async (file) => {
+  file = await imageToWebp(file);
   try {
     await supabase.storage.createBucket('galaxy-feature-assets', { public: true });
   } catch (e) {
@@ -434,6 +438,7 @@ export const uploadGalaxyTimelineImage = async (file) => {
 };
 
 export const uploadTimelineImage = async (file) => {
+  file = await imageToWebp(file);
   try {
     await supabase.storage.createBucket('vlogs-posts', { public: true });
   } catch (e) {
@@ -573,6 +578,8 @@ export const uploadGuestVlogFile = async (file) => {
 };
 
 export const uploadGuestPostImage = async (file) => {
+  // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
+  file = await imageToWebp(file);
   assertGuestImage(file);
   try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
@@ -585,6 +592,8 @@ export const uploadGuestPostImage = async (file) => {
 };
 
 export const uploadGuestPosterImage = async (file) => {
+  // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
+  file = await imageToWebp(file);
   assertGuestImage(file);
   try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();
@@ -597,6 +606,8 @@ export const uploadGuestPosterImage = async (file) => {
 };
 
 export const uploadGuestTimelineImage = async (file) => {
+  // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
+  file = await imageToWebp(file);
   assertGuestImage(file);
   try { await supabase.storage.createBucket(GUEST_BUCKET, { public: true }); } catch (_) {}
   const fileExt = file.name.split('.').pop();

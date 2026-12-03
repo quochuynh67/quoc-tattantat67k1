@@ -1,5 +1,5 @@
 // src/pages/Home.jsx – homepage with dynamic section visibility from SiteSettingsContext
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import HeroSection from "../components/sections/HeroSection";
 import HeroAskSection from "../components/sections/HeroAskSection";
@@ -9,17 +9,22 @@ import FoodSection from "../components/sections/FoodSection";
 import BeautyHealthSection from "../components/sections/BeautyHealthSection";
 import AgricultureSection from "../components/sections/AgricultureSection";
 import HealthSection from "../components/sections/HealthSection";
-import VlogsMapSection from "../components/sections/VlogsMapSection";
 import ContributorsSection from "../components/sections/ContributorsSection";
 import NewsletterCTA from "../components/sections/NewsletterCTA";
-import AgentChatDashboard from "../components/AgentChatDashboard";
 import SEOIntroSection from "../components/sections/SEOIntroSection";
 import GenericSection from "../components/sections/GenericSection";
-import VoiceChat from "../components/VoiceChat";
-import WishBannerSection from "../components/sections/WishBannerSection";
 import ToolsSection from "../components/sections/ToolsSection";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
 import { TodayHomeBlock } from "../features/today/components/TodayBoard";
+import LazyWhenVisible from "../components/LazyWhenVisible";
+
+// Bản đồ Leaflet nằm dưới màn hình đầu: chỉ tải JS/CSS khi người dùng cuộn gần tới
+const VlogsMapSection = lazy(() => import("../components/sections/VlogsMapSection"));
+// Banner lời chúc dùng phông trang trí ~150KB: chỉ tải khi cuộn tới
+const WishBannerSection = lazy(() => import("../components/sections/WishBannerSection"));
+// Widget nổi (chat AI, voice): không cần cho lần vẽ đầu, tải sau trong chunk riêng
+const AgentChatDashboard = lazy(() => import("../components/AgentChatDashboard"));
+const VoiceChat = lazy(() => import("../components/VoiceChat"));
 
 // Slug → specific component mapping for built-in sections
 const SPECIFIC_COMPONENTS = {
@@ -60,14 +65,16 @@ const Home = () => {
           : <GenericSection key={slug} slug={slug} title={title} subtitle={description} />;
       })}
 
-      <WishBannerSection />
-      <VlogsMapSection />
+      <LazyWhenVisible component={WishBannerSection} minHeight={320} />
+      <LazyWhenVisible component={VlogsMapSection} minHeight={520} />
       {showOtherTab && <ToolsSection />}
       <ContributorsSection />
       <SEOIntroSection />
       {/* <NewsletterCTA /> */}
-      {canChatWithAi && <AgentChatDashboard />}
-      <VoiceChat />
+      <Suspense fallback={null}>
+        {canChatWithAi && <AgentChatDashboard />}
+        <VoiceChat />
+      </Suspense>
     </div>
   );
 };

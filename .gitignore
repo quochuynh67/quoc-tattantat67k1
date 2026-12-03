@@ -40,3 +40,6 @@ supabase/.temp/
 
 # Sinh ra khi deploy
 firebase.deploy.json
+
+# Báo cáo bundle / Lighthouse (`npm run analyze`), không commit
+reports/

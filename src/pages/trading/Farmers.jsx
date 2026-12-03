@@ -12,7 +12,7 @@ const ImageSlot = ({ url, uploading, editable, onPick, onRemove }) => (
     onClick={() => editable && !uploading && onPick()}
   >
     {url ? (
-      <img src={url} alt="" className="w-full h-full object-cover" />
+      <img loading="lazy" decoding="async" src={url} alt="" className="w-full h-full object-cover" />
     ) : uploading ? (
       <div className="flex flex-col items-center justify-center h-full text-green-500">
         <i className="fas fa-circle-notch fa-spin text-lg"></i>
@@ -292,7 +292,7 @@ const Farmers = () => {
                   {[0, 1, 2].map(idx => (
                     viewImages[idx] ? (
                       <a key={idx} href={viewImages[idx]} target="_blank" rel="noopener noreferrer" className="flex-1 aspect-square rounded-lg overflow-hidden border border-gray-200">
-                        <img src={viewImages[idx]} alt="" className="w-full h-full object-cover" />
+                        <img loading="lazy" decoding="async" src={viewImages[idx]} alt="" className="w-full h-full object-cover" />
                       </a>
                     ) : (
                       <div key={idx} className="flex-1 aspect-square rounded-lg border border-gray-200 bg-gray-50 flex items-center justify-center text-gray-300">
@@ -599,7 +599,7 @@ const Farmers = () => {
               <div className="flex items-center justify-between mb-1">
                 <div className="flex items-center gap-2">
                   {farmer.images?.[0] && (
-                    <img src={farmer.images[0]} alt="" className="w-9 h-9 rounded-full object-cover border border-gray-200 flex-shrink-0" />
+                    <img loading="lazy" decoding="async" src={farmer.images[0]} alt="" className="w-9 h-9 rounded-full object-cover border border-gray-200 flex-shrink-0" />
                   )}
                   <div className="font-medium text-gray-800">{farmer.name}</div>
                 </div>

@@ -1,0 +1,3 @@
+/* Tailwind utilities built at compile time (preflight is off in tailwind.config.js to keep MUI's base styles). */
+@tailwind components;
+@tailwind utilities;
