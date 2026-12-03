@@ -11,7 +11,7 @@
     "rewrites": [
       {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "/app.html"
       }
     ],
     "headers": [
@@ -54,7 +54,7 @@
         ]
       },
       {
-        "source": "/index.html",
+        "source": "/@(index|app).html",
         "headers": [
           {
             "key": "Cache-Control",
