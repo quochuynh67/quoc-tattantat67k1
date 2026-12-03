@@ -23,7 +23,7 @@ import {
   createSection,
   updateSection,
   deleteSection,
-  getPostsBySection,
+  getAdminPosts,
   createPost,
   updatePost,
   deletePost,
@@ -97,7 +97,7 @@ export default function AdminDashboard() {
   const fetchPosts = async () => {
     try {
       // Passing empty string returns all posts
-      const data = await getPostsBySection("");
+      const data = await getAdminPosts();
       setPosts(data);
     } catch (e) {
       console.error(e);

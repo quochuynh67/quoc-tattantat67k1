@@ -9,7 +9,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import AddIcon from "@mui/icons-material/Add";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import VisibilityIcon from "@mui/icons-material/Visibility";
-import { getVlogs, createVlog, updateVlog, deleteVlog, getSections, uploadVlogFile, uploadHlsFolder, uploadHlsFromExtracted, uploadTimelineImage, moveGuestFileToMain, deleteGuestFile, supabase, getVlogCategories, createVlogCategory, updateVlogCategory, deleteVlogCategory } from "../../lib/supabaseClient";
+import { getAdminVlogs, createVlog, updateVlog, deleteVlog, getSections, uploadVlogFile, uploadHlsFolder, uploadHlsFromExtracted, uploadTimelineImage, moveGuestFileToMain, deleteGuestFile, supabase, getVlogCategories, createVlogCategory, updateVlogCategory, deleteVlogCategory } from "../../lib/supabaseClient";
 import { convertVideoToHls, extractTarGz } from "../../lib/hlsApi";
 import { clearVlogCache } from "../../lib/phuTanApi";
 import { useVlogCache } from "../../contexts/VlogCacheContext";
@@ -124,7 +124,7 @@ export default function AdminVlogs() {
           is_published: false,
           display_order: 0,
         })
-        .select()
+        .select("id")
         .single();
       if (insertErr) throw insertErr;
 
@@ -181,7 +181,7 @@ export default function AdminVlogs() {
 
   const fetchVlogs = async () => {
     try {
-      const data = await getVlogs();
+      const data = await getAdminVlogs();
       setVlogs(data || []);
     } catch (e) {
       console.error(e);

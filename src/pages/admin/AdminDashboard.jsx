@@ -33,7 +33,7 @@ import {
   Cell,
 } from "recharts";
 import ReportsPanel from "../../components/admin/ReportsPanel";
-import { getSections, getPostsBySection, getVlogs, supabase } from "../../lib/supabaseClient";
+import { getSections, getAdminPosts, getAdminVlogs, supabase } from "../../lib/supabaseClient";
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -223,9 +223,9 @@ async function fetchContributors() {
     { data: vlogs },
     { data: vlogsGuest },
   ] = await Promise.all([
-    supabase.from("content_items").select("uploader_phone, created_at").not("uploader_phone", "is", null),
+    supabase.rpc("admin_content_items").select("uploader_phone, created_at").not("uploader_phone", "is", null),
     supabase.from("content_items_guest").select("uploader_phone, submitted_at").not("uploader_phone", "is", null),
-    supabase.from("vlog_reviews").select("uploader_phone, created_at").not("uploader_phone", "is", null),
+    supabase.rpc("admin_vlog_reviews").select("uploader_phone, created_at").not("uploader_phone", "is", null),
     supabase.from("vlog_reviews_guest").select("uploader_phone, submitted_at").not("uploader_phone", "is", null),
   ]);
 
@@ -267,7 +267,7 @@ export default function AdminDashboard() {
   const [contributors, setContributors] = useState([]);
 
   useEffect(() => {
-    Promise.all([getSections(), getPostsBySection(""), getVlogs(), fetchContributors()])
+    Promise.all([getSections(), getAdminPosts(), getAdminVlogs(), fetchContributors()])
       .then(([sec, pst, vlg, contrib]) => {
         setSections(sec || []);
         setAllPosts(pst || []);

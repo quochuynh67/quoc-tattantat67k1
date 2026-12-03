@@ -172,14 +172,33 @@ export const deleteAiAgent = async (id: string) => {
 };
 
 // Post helper functions (now using content_items)
-// Anon phải truyền columns: select('*') gồm uploader_phone, chỉ tài khoản đăng nhập đọc được
-export const getPostsBySection = async (sectionSlug, columns = '*') => {
+// Phải truyền columns: uploader_phone chỉ admin đọc được, qua getAdminPosts / getAdminVlogs
+export const getPostsBySection = async (sectionSlug, columns) => {
   const query = sectionSlug
     ? supabase.from('content_items').select(columns).eq('section_slug', sectionSlug)
     : supabase.from('content_items').select(columns);
   const { data, error } = await query;
   if (error) throw error;
   return data;
+};
+
+// Chỉ admin: đủ cột kể cả uploader_phone (RPC security definer, kiểm is_admin())
+export const getAdminPosts = async () => {
+  const { data, error } = await supabase
+    .rpc('admin_content_items')
+    .select('*')
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
+};
+
+export const getAdminVlogs = async () => {
+  const { data, error } = await supabase
+    .rpc('admin_vlog_reviews')
+    .select('*, vlog_locations(*)')
+    .order('updated_at', { ascending: false });
+  if (error) throw error;
+  return data || [];
 };
 
 export const createPost = async (post) => {
@@ -191,11 +210,13 @@ export const createPost = async (post) => {
 
 export const updatePost = async (id, updates) => {
   // Use upsert to replace the entire row (PUT semantics)
+  // updates không được chứa uploader_phone: upsert đọc EXCLUDED.uploader_phone cần quyền SELECT
+  // cột mà authenticated không có (42501). Đổi SĐT thì dùng .update().
   const payload = { id, ...updates };
   const { data, error } = await supabase
     .from('content_items')
     .upsert([payload], { returning: 'representation', onConflict: 'id' })
-    .select()
+    .select('id')
     .maybeSingle();
   if (error) {
     if (error.code === 'PGRST116') {
@@ -215,7 +236,7 @@ export const deletePost = async (id) => {
 
 export const getVlogByPost = async (postId) => {
   const { data, error } = await supabase
-    .from('vlog_reviews')
+    .rpc('admin_vlog_reviews')
     .select('*, vlog_locations(*)')
     .eq('content_item_id', postId)
     .maybeSingle();
@@ -273,7 +294,7 @@ export const deleteVlogCategory = async (id: number) => {
 };
 
 // Vlog helper functions
-export const getVlogs = async (columns = '*, vlog_locations(*)') => {
+export const getVlogs = async (columns) => {
   const { data, error } = await supabase
     .from('vlog_reviews')
     .select(columns)
@@ -286,7 +307,7 @@ export const createVlog = async (vlog, locations = []) => {
   const { data, error } = await supabase
     .from('vlog_reviews')
     .insert(vlog)
-    .select()
+    .select('id')
     .single();
   if (error) throw error;
 
@@ -312,11 +333,12 @@ export const createVlog = async (vlog, locations = []) => {
 
 export const updateVlog = async (id, updates, locations = []) => {
   // Use upsert to replace the entire vlog row (PUT semantics)
+  // updates không được chứa uploader_phone (xem updatePost)
   const payload = { id, ...updates };
   const { data, error } = await supabase
     .from('vlog_reviews')
     .upsert([payload], { returning: 'representation', onConflict: 'id' })
-    .select()
+    .select('id')
     .maybeSingle();
   if (error) {
     if (error.code === 'PGRST116') {

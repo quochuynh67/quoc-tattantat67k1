@@ -24,7 +24,7 @@ Run these files in Supabase SQL Editor:
 7. `supabase/requests_admin_lockdown_migration.sql` (after `roles_rls_migration.sql`, which defines `public.is_admin()`; re-run after every `schema.sql` run)
 8. `supabase/galaxy_private_migration.sql` (after `roles_rls_migration.sql`; the `galaxy` row of `site_settings` and the `galaxy-feature-assets` bucket become admin only)
 9. `supabase/public_contributors_migration.sql` (after `guest_submit_migration.sql`; masked contributor list)
-10. `supabase/content_privacy_migration.sql` (after `roles_rls_migration.sql` and after the frontend that stops using `select *` is live; hides `uploader_phone` and unpublished rows from anon. Re-run after adding a column to `content_items` or `vlog_reviews`)
+10. `supabase/content_privacy_migration.sql` (after `roles_rls_migration.sql` and after the frontend that stops using `select *` is live; hides `uploader_phone` and unpublished rows from anon. Re-run, then 21, after adding a column to `content_items` or `vlog_reviews`)
 11. `supabase/wish_usage_lockdown_migration.sql` (locks `wish_usage`, adds the per-IP limiter in schema `private`)
 12. `supabase/storage_lockdown_migration.sql` (after `roles_rls_migration.sql`; re-run after `guest_bucket_migration.sql` or `guest_submit_migration.sql`)
 13. `supabase/settings_admin_write_migration.sql` (after `roles_rls_migration.sql`; re-run after `public_tables_rls_migration.sql`)
@@ -34,6 +34,8 @@ Run these files in Supabase SQL Editor:
 17. `supabase/farm_diary_migration.sql` (after `roles_rls_migration.sql`; Sổ mùa vụ `farm_seasons`/`farm_entries` private per user, public `agri_alerts` managed by role `admin` or `extension`. Needs Phone (SMS) and/or Google enabled in Auth > Providers, and `https://tattantat67k1.web.app/mua-vu` in Auth > URL Configuration > Redirect URLs)
 18. `supabase/tourism_migration.sql` (after 15; Du lịch & ẩm thực: public `places`, moderated `place_reviews`, private `place_submissions` with the contact phone; admin manages in `/admin/places`. Redeploy `submit-form` so it accepts `place_review` / `place_submission`)
 19. `supabase/phu_tan_today_migration.sql` (after `roles_rls_migration.sql`; "Phú Tân hôm nay": `commodity_prices`, `gov_notices`, `local_events`. Public reads published rows, only role `admin` writes (via /admin/phu-tan-hom-nay). Seeds rows flagged `is_sample = true`, shown as "Dữ liệu mẫu" in the UI)
+20. `supabase/content_admin_read_migration.sql` (after `roles_rls_migration.sql`, BEFORE deploying the frontend that reads posts/vlogs in /admin through `admin_content_items()` / `admin_vlog_reviews()`)
+21. `supabase/content_phone_admin_only_migration.sql` (after 20 and after that frontend is live; `authenticated` (trader, user) can no longer read `uploader_phone`, admin reads it through the RPCs. Re-run with 10 after adding a column to `content_items` or `vlog_reviews`)
 
 Turnstile captcha (off until keys exist): `supabase secrets set TURNSTILE_SECRET_KEY=...`, `supabase functions deploy submit-form`, build with `VITE_TURNSTILE_SITE_KEY`, deploy the frontend, then run `UPDATE private.app_flags SET enabled = true WHERE name = 'captcha_required';`
 

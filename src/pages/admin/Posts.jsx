@@ -14,7 +14,7 @@ import MyLocationIcon from "@mui/icons-material/MyLocation";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import CircularProgress from "@mui/material/CircularProgress";
 import { sanitizeHtml } from "../../lib/sanitizeHtml";
-import { getPostsBySection, createPost, updatePost, deletePost, getSections, uploadPostImage, getVlogByPost, supabase } from "../../lib/supabaseClient";
+import { getAdminPosts, createPost, updatePost, deletePost, getSections, uploadPostImage, getVlogByPost, supabase } from "../../lib/supabaseClient";
 
 export default function AdminPosts() {
   const [posts, setPosts] = useState([]);
@@ -159,12 +159,7 @@ export default function AdminPosts() {
 
   const fetchPosts = async () => {
     try {
-      const { data, error } = await supabase
-        .from('content_items')
-        .select('*')
-        .order('updated_at', { ascending: false });
-      if (error) throw error;
-      setPosts(data || []);
+      setPosts(await getAdminPosts());
     } catch (e) {
       console.error(e);
     }
