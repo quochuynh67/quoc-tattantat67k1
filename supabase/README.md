@@ -30,6 +30,7 @@ Run these files in Supabase SQL Editor:
 13. `supabase/settings_admin_write_migration.sql` (after `roles_rls_migration.sql`; re-run after `public_tables_rls_migration.sql`)
 14. `supabase/volunteers_lockdown_migration.sql` (after `roles_rls_migration.sql`; re-run after every `schema.sql` run and right after creating `volunteers`)
 15. `supabase/public_forms_guard_migration.sql` (after 6, 7 and 11; re-run after creating `volunteers` or `request-photos`)
+16. `supabase/request_photos_cleanup_migration.sql` (drops hand-made anon policies on `request-photos`)
 
 Turnstile captcha (off until keys exist): `supabase secrets set TURNSTILE_SECRET_KEY=...`, `supabase functions deploy submit-form`, build with `VITE_TURNSTILE_SITE_KEY`, deploy the frontend, then run `UPDATE private.app_flags SET enabled = true WHERE name = 'captcha_required';`
 
