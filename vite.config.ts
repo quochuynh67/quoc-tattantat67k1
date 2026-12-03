@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
+import homeBoot from './scripts/build/homeBoot.mjs';
 
 const appVersion = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -42,6 +43,7 @@ export default defineConfig({
   plugins: [
     react(),
     versionFile(),
+    homeBoot(),
     // `npm run analyze` → reports/bundle.html (treemap kèm kích thước gzip/brotli)
     process.env.ANALYZE && visualizer({ filename: process.env.ANALYZE === 'json' ? 'reports/bundle.json' : 'reports/bundle.html', template: process.env.ANALYZE === 'json' ? 'raw-data' : 'treemap', gzipSize: true, brotliSize: true }),
   ],

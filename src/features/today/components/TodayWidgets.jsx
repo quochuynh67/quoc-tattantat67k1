@@ -53,6 +53,8 @@ export function WeatherWidget({ weather, warnings, onRetry, compact = false }) {
   return (
     <TodayCard title="Thời tiết Phú Tân" icon="🌦️"
       action={savedAt && <Typography sx={{ fontSize: "var(--text-caption)", color: "var(--color-text-subtle)" }}>{stale ? "Bản cũ · " : ""}{fmtTime(savedAt)}</Typography>}>
+      {/* Giữ chỗ bằng chiều cao thẻ khi đã có dữ liệu: khung chờ thấp hơn làm cả lưới nhảy (CLS) khi dự báo về */}
+      <Box sx={{ minHeight: compact ? 160 : 300 }}>
       {loading && !data ? <Loading rows={2} /> : error && !data ? <ErrorBox message={error} onRetry={onRetry} /> : (
         <>
           {cur && (
@@ -101,6 +103,7 @@ export function WeatherWidget({ weather, warnings, onRetry, compact = false }) {
           )}
         </>
       )}
+      </Box>
     </TodayCard>
   );
 }

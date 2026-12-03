@@ -2,7 +2,8 @@
 // (localStorage chỉ là bộ đệm tăng tốc, nguồn dữ liệu là API).
 import { PHU_TAN_COORDS, WEATHER_CACHE_MS, isFresh } from "./todayLogic.js";
 
-const CACHE_KEY = "pt-weather-v1";
+export const WEATHER_CACHE_KEY = "pt-weather-v1";
+const CACHE_KEY = WEATHER_CACHE_KEY;
 let memory = null; // { savedAt, data }
 let inflight = null;
 
@@ -25,6 +26,14 @@ export function buildWeatherUrl({ latitude, longitude } = PHU_TAN_COORDS) {
   return `https://api.open-meteo.com/v1/forecast?${p}`;
 }
 
+/** Promise dự báo do script trong index.html gửi sớm; chỉ dùng một lần. */
+export function takeEarlyWeather(scope = globalThis) {
+  const early = scope?.__ptWeatherEarly;
+  if (!early) return null;
+  scope.__ptWeatherEarly = undefined;
+  return early;
+}
+
 /** Trả về { savedAt, data, stale }. Lỗi mạng mà còn bản cũ → trả bản cũ với stale=true. */
 export async function fetchWeather({ force = false } = {}) {
   const cached = readCache();
@@ -34,9 +43,13 @@ export async function fetchWeather({ force = false } = {}) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 8000);
       try {
-        const res = await fetch(buildWeatherUrl(), { signal: ctrl.signal });
-        if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
-        const data = await res.json();
+        // index.html (scripts/build/homeBoot.mjs) có thể đã gửi request này từ trước khi JS tải xong
+        const early = !force ? takeEarlyWeather() : null;
+        const data = early ? await early : await (async () => {
+          const res = await fetch(buildWeatherUrl(), { signal: ctrl.signal });
+          if (!res.ok) throw new Error(`Open-Meteo ${res.status}`);
+          return res.json();
+        })();
         memory = { savedAt: Date.now(), data };
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(memory)); } catch { /* bộ nhớ đầy / chế độ riêng tư */ }
         return { ...memory, stale: false };
