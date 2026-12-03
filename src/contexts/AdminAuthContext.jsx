@@ -108,7 +108,7 @@ export const AdminAuthProvider = ({ children }) => {
   };
 
   return (
-    <AdminAuthContext.Provider value={{ user, loading: loading || roleLoading, error, login, logout, isLoggedIn: !!user, isAdmin, isTrader }}>
+    <AdminAuthContext.Provider value={{ user, role, loading: loading || roleLoading, error, login, logout, isLoggedIn: !!user, isAdmin, isTrader }}>
       {children}
     </AdminAuthContext.Provider>
   );

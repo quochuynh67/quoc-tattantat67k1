@@ -50,6 +50,16 @@ test("menu dùng v1beta, không stream", async () => {
   assert.equal(calls[1].url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent");
 });
 
+test("agri: nhiều lượt, stream, cấu hình riêng", async () => {
+  const { fn, calls } = mockFetch("ok");
+  const res = await handle(post({ ...valid, task: "agri", contents: [user("lúa"), { role: "model", parts: [{ text: "dạ" }] }, user("bón phân?")] }), cfg, fn);
+  assert.equal(res.status, 200);
+  assert.equal(calls[1].url, "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:streamGenerateContent?alt=sse");
+  const sent = JSON.parse(calls[1].init.body as string);
+  assert.equal(sent.contents.length, 3);
+  assert.equal(sent.generationConfig.maxOutputTokens, 1200);
+});
+
 test("input xấu bị chặn trước khi tốn hạn mức", async () => {
   const cases: [unknown, number][] = [
     [{ ...valid, task: "toString" }, 400],

@@ -33,6 +33,7 @@ const MuaNuocNoi    = lazy(() => import("./pages/MuaNuocNoi"));
 const MuaNuocNoiEditor = lazy(() => import("./pages/MuaNuocNoiEditor"));
 const CommunityHub = lazy(() => import("./pages/CommunityHub"));
 const AgriWorld3D = lazy(() => import("./pages/AgriWorld3D"));
+const MuaVu         = lazy(() => import("./pages/MuaVu"));
 
 // Admin — separate chunk, rarely visited
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -125,6 +126,7 @@ const AppLayout = () => {
             <Route path="/mua-nuoc-noi" element={<MuaNuocNoi />} />
             <Route path="/mua-nuoc-noi/editor" element={<MuaNuocNoiEditor />} />
             <Route path="/nong-nghiep-3d" element={<AgriWorld3D />} />
+            <Route path="/mua-vu" element={<MuaVu />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout /></ProtectedAdminRoute>}>
               <Route index element={<AdminDashboard />} />

@@ -18,6 +18,7 @@ const TASKS: Record<string, { stream: boolean; api: "v1" | "v1beta"; multiTurn: 
   wish:      { stream: true,  api: "v1",     multiTurn: false, generationConfig: { maxOutputTokens: 1200, temperature: 0.85 } },
   newspaper: { stream: false, api: "v1",     multiTurn: false, generationConfig: { maxOutputTokens: 4096, temperature: 0.7 } },
   kids:      { stream: false, api: "v1",     multiTurn: false, generationConfig: { maxOutputTokens: 1024, temperature: 0.75 } },
+  agri:      { stream: true,  api: "v1",     multiTurn: true,  generationConfig: { maxOutputTokens: 1200, temperature: 0.4 } },
   menu:      { stream: false, api: "v1beta", multiTurn: false, generationConfig: { maxOutputTokens: 1200, temperature: 0.8, responseMimeType: "application/json" } },
 };
 

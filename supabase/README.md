@@ -31,6 +31,7 @@ Run these files in Supabase SQL Editor:
 14. `supabase/volunteers_lockdown_migration.sql` (after `roles_rls_migration.sql`; re-run after every `schema.sql` run and right after creating `volunteers`)
 15. `supabase/public_forms_guard_migration.sql` (after 6, 7 and 11; re-run after creating `volunteers` or `request-photos`)
 16. `supabase/request_photos_cleanup_migration.sql` (drops hand-made anon policies on `request-photos`)
+17. `supabase/farm_diary_migration.sql` (after `roles_rls_migration.sql`; Sổ mùa vụ `farm_seasons`/`farm_entries` private per user, public `agri_alerts` managed by role `admin` or `extension`. Needs Phone (SMS) and/or Google enabled in Auth > Providers, and `https://tattantat67k1.web.app/mua-vu` in Auth > URL Configuration > Redirect URLs)
 
 Turnstile captcha (off until keys exist): `supabase secrets set TURNSTILE_SECRET_KEY=...`, `supabase functions deploy submit-form`, build with `VITE_TURNSTILE_SITE_KEY`, deploy the frontend, then run `UPDATE private.app_flags SET enabled = true WHERE name = 'captcha_required';`
 

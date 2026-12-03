@@ -28,7 +28,7 @@ let _blockedUntil = 0;
 
 // ── Proxy: khóa Gemini chỉ nằm ở Edge Function (supabase/functions/gemini-proxy) ──
 
-export type AiTask = "chat" | "wish" | "newspaper" | "kids" | "menu";
+export type AiTask = "chat" | "wish" | "newspaper" | "kids" | "menu" | "agri";
 
 export interface GeminiContent {
   role: string;

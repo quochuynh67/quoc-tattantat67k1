@@ -71,6 +71,14 @@ export const TOOL_SECTIONS = [
         gradient: "linear-gradient(135deg, #11998E 0%, #38EF7D 100%)",
       },
       {
+        id: "muavu",
+        label: "Sổ mùa vụ & hỏi AI",
+        icon: "📒",
+        url: "/mua-vu",
+        tagline: "Chi thu, lịch thời vụ, cảnh báo sâu bệnh",
+        gradient: "linear-gradient(135deg, #2E7D32 0%, #00695C 100%)",
+      },
+      {
         id: "agristats",
         label: "Biến động nông thuỷ sản",
         icon: "📈",
