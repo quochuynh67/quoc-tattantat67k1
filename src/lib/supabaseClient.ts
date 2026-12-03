@@ -1,6 +1,7 @@
 // src/lib/supabaseClient.ts – singleton Supabase client
 import { createClient } from "@supabase/supabase-js";
-import { imageToWebp } from "../utils/imageToWebp.js";
+// Chỉ cần lúc tải ảnh lên: nạp động để không nằm trong JS ban đầu của mọi trang
+const imageToWebp = async (file: File): Promise<File> => (await import("../utils/imageToWebp.js")).imageToWebp(file);
 
 export const SUPABASE_URL =
   (import.meta.env.VITE_SUPABASE_URL as string) || "";

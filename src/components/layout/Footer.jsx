@@ -1,8 +1,11 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
-import FooterStats from "./FooterStats";
 import VersionBadge from "./VersionBadge";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
+
+// Thống kê cuối trang: chunk riêng, vẫn nạp ngay khi mở trang (để đếm lượt truy cập như cũ)
+// nhưng không nằm trong JS ban đầu
+const FooterStats = lazy(() => import("./FooterStats"));
 
 const SECTION_NAV = [
   { slug: "news",         to: "/news",          label: "Tin tức" },
@@ -18,7 +21,9 @@ const Footer = () => {
 
   return (
     <footer style={{ background: "var(--color-surface)" }}>
-      <FooterStats />
+      <Suspense fallback={null}>
+        <FooterStats />
+      </Suspense>
 
       <div
         style={{

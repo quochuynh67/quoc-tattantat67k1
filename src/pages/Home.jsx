@@ -9,11 +9,9 @@ import FoodSection from "../components/sections/FoodSection";
 import BeautyHealthSection from "../components/sections/BeautyHealthSection";
 import AgricultureSection from "../components/sections/AgricultureSection";
 import HealthSection from "../components/sections/HealthSection";
-import ContributorsSection from "../components/sections/ContributorsSection";
 import NewsletterCTA from "../components/sections/NewsletterCTA";
 import SEOIntroSection from "../components/sections/SEOIntroSection";
 import GenericSection from "../components/sections/GenericSection";
-import ToolsSection from "../components/sections/ToolsSection";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
 import { TodayHomeBlock } from "../features/today/components/TodayBoard";
 import LazyWhenVisible from "../components/LazyWhenVisible";
@@ -22,6 +20,9 @@ import LazyWhenVisible from "../components/LazyWhenVisible";
 const VlogsMapSection = lazy(() => import("../components/sections/VlogsMapSection"));
 // Banner lời chúc dùng phông trang trí ~150KB: chỉ tải khi cuộn tới
 const WishBannerSection = lazy(() => import("../components/sections/WishBannerSection"));
+// Khối cuối trang: chỉ tải khi cuộn gần tới
+const ToolsSection = lazy(() => import("../components/sections/ToolsSection"));
+const ContributorsSection = lazy(() => import("../components/sections/ContributorsSection"));
 // Widget nổi (chat AI, voice): không cần cho lần vẽ đầu, tải sau trong chunk riêng
 const AgentChatDashboard = lazy(() => import("../components/AgentChatDashboard"));
 const VoiceChat = lazy(() => import("../components/VoiceChat"));
@@ -67,8 +68,8 @@ const Home = () => {
 
       <LazyWhenVisible component={WishBannerSection} minHeight={320} />
       <LazyWhenVisible component={VlogsMapSection} minHeight={520} />
-      {showOtherTab && <ToolsSection />}
-      <ContributorsSection />
+      {showOtherTab && <LazyWhenVisible component={ToolsSection} minHeight={360} />}
+      <LazyWhenVisible component={ContributorsSection} minHeight={360} />
       <SEOIntroSection />
       {/* <NewsletterCTA /> */}
       <Suspense fallback={null}>
