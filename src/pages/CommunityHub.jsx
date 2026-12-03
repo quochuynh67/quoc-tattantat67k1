@@ -5,19 +5,12 @@ import { TodayBoard } from "../features/today/components/TodayBoard";
 
 // Phản ánh lưu trên server (supabase/citizen_reports_migration.sql), tải riêng vì kèm bản đồ
 const PhanAnhPanel = lazy(() => import("../features/phanAnh/components/PhanAnhPanel"));
+// Danh bạ xã lưu trên server (supabase/directory_migration.sql)
+const DirectoryPanel = lazy(() => import("../features/danhBa/components/DirectoryPanel"));
 
 const TABS = [
   ["today", "☀️", "Hôm nay"], ["directory", "☎️", "Danh bạ"],
   ["market", "🧺", "Chợ quê"], ["report", "📍", "Phản ánh"], ["farm", "🌾", "Sổ mùa vụ"],
-];
-
-const DIRECTORY = [
-  { group: "Khẩn cấp", name: "Công an", phone: "113", note: "An ninh, trật tự" },
-  { group: "Khẩn cấp", name: "Cứu hỏa", phone: "114", note: "Cháy nổ, cứu hộ" },
-  { group: "Khẩn cấp", name: "Cấp cứu", phone: "115", note: "Hỗ trợ y tế" },
-  { group: "Hỗ trợ", name: "Tổng đài bảo vệ trẻ em", phone: "111", note: "Miễn phí 24/7" },
-  { group: "Hỗ trợ", name: "Điện lực miền Nam", phone: "19001006", note: "Báo mất điện, sự cố điện" },
-  { group: "Hỗ trợ", name: "Tổng đài hành chính công", phone: "1022", note: "Hỏi thủ tục hành chính" },
 ];
 
 const DEFAULT_MARKET = [
@@ -33,14 +26,12 @@ const readLocal = (key, fallback) => {
 
 const CommunityHub = () => {
   const [tab, setTab] = useState("today");
-  const [query, setQuery] = useState("");
   const [market, setMarket] = useState(() => readLocal("pt-market", DEFAULT_MARKET));
   const [farmRows, setFarmRows] = useState(() => readLocal("pt-farm-log", []));
   const [toast, setToast] = useState("");
   const today = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
 
   const save = (key, value, setter) => { localStorage.setItem(key, JSON.stringify(value)); setter(value); setToast("Đã lưu an toàn trên thiết bị này"); setTimeout(() => setToast(""), 2500); };
-  const filteredDirectory = DIRECTORY.filter((x) => `${x.name} ${x.note}`.toLowerCase().includes(query.toLowerCase()));
   const totals = useMemo(() => farmRows.reduce((a, x) => ({ income: a.income + Number(x.income || 0), cost: a.cost + Number(x.cost || 0) }), { income: 0, cost: 0 }), [farmRows]);
 
   const submitMarket = (e) => {
@@ -75,8 +66,8 @@ const CommunityHub = () => {
       </section>}
 
       {tab === "directory" && <section className="hub-panel">
-        <div className="hub-heading"><div><span className="eyebrow">GỌI NHANH</span><h2>Danh bạ thiết yếu</h2></div><input className="hub-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm điện lực, cấp cứu…" /></div>
-        <div className="directory-grid">{filteredDirectory.map((x) => <article key={x.phone}><div className="directory-icon">{x.group === "Khẩn cấp" ? "🆘" : "☎️"}</div><div><small>{x.group}</small><h3>{x.name}</h3><p>{x.note}</p></div><a href={`tel:${x.phone}`}>Gọi {x.phone}</a></article>)}</div>
+        <div className="hub-heading"><div><span className="eyebrow">GỌI NHANH</span><h2>Danh bạ xã</h2><p>UBND, trạm y tế, trường học, ấp/khóm và đường dây nóng. Bấm để gọi, nhắn Zalo hoặc chỉ đường.</p></div><a className="listen-button" href="/danh-ba">Mở trang riêng ↗</a></div>
+        <Suspense fallback={<div className="empty-state">Đang tải…</div>}><DirectoryPanel /></Suspense>
       </section>}
 
       {tab === "market" && <section className="hub-panel">

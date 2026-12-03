@@ -22,7 +22,7 @@ export default function EmptyState({ children, title, description, icon = "📭"
     );
   }
   return (
-    <Stack role="status" alignItems="center" spacing={1} sx={{ textAlign: "center", py: 4, px: 2, ...sx }}>
+    <Stack role="status" spacing={1} sx={{ alignItems: "center", textAlign: "center", py: 4, px: 2, ...sx }}>
       <Box aria-hidden sx={{ fontSize: 40, lineHeight: 1 }}>{icon}</Box>
       {title && <Typography component="p" sx={{ fontWeight: 700, fontSize: "var(--text-lead)", color: "var(--color-text)" }}>{title}</Typography>}
       {(description || children) && (
