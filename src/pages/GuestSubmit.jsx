@@ -1,5 +1,5 @@
 // src/pages/GuestSubmit.jsx – Public page for guest post/vlog submission
-import React, { useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState, useRef } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import {
@@ -16,8 +16,7 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteIcon from "@mui/icons-material/Delete";
 import MyLocationIcon from "@mui/icons-material/MyLocation";
 import {
-  getSections, uploadGuestPostImage, uploadGuestPosterImage,
-  uploadGuestHlsFolder, uploadGuestHlsFromExtracted, uploadGuestTimelineImage, supabase, getVlogCategories,
+  getSections, prepareGuestImage, prepareGuestHls, uploadGuestBatch, supabase, getVlogCategories,
 } from "../lib/supabaseClient";
 import Turnstile from "../components/Turnstile";
 import { submitPublicForm, TURNSTILE_SITE_KEY } from "../lib/publicForms";
@@ -93,6 +92,26 @@ export default function GuestSubmit() {
   const [error, setError] = useState("");
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaKey, setCaptchaKey] = useState(0);
+  const captchaWaiter = useRef(null);
+
+  const handleCaptchaToken = useCallback((token) => {
+    setCaptchaToken(token);
+    if (token && captchaWaiter.current) {
+      const resolve = captchaWaiter.current;
+      captchaWaiter.current = null;
+      resolve(token);
+    }
+  }, []);
+
+  // Token Turnstile chỉ dùng một lần: lô upload đã dùng token đầu, lấy token mới để gửi form.
+  const freshCaptcha = () => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      captchaWaiter.current = null;
+      reject(new Error("Chưa hoàn tất xác minh chống spam lần 2, vui lòng xác minh rồi bấm gửi lại."));
+    }, 120_000);
+    captchaWaiter.current = (token) => { clearTimeout(timer); resolve(token); };
+    setCaptchaKey((k) => k + 1);
+  });
 
   useEffect(() => {
     getSections().then((data) => setSections(data || [])).catch(() => {});
@@ -118,9 +137,10 @@ export default function GuestSubmit() {
     setError("");
     try {
       let finalImageUrl = postForm.image_url.trim() || null;
+      let token = captchaToken;
       if (pendingImageFile) {
-        finalImageUrl = await uploadGuestPostImage(pendingImageFile);
-        setPendingImageFile(null);
+        [finalImageUrl] = await uploadGuestBatch([await prepareGuestImage(pendingImageFile, "post")], captchaToken);
+        if (TURNSTILE_SITE_KEY) token = await freshCaptcha();
       }
       const { error: dbErr } = await submitPublicForm("guest_post", {
         title: postForm.title.trim(),
@@ -133,14 +153,15 @@ export default function GuestSubmit() {
         latitude: postForm.latitude !== "" && postForm.latitude !== null ? Number(postForm.latitude) : null,
         longitude: postForm.longitude !== "" && postForm.longitude !== null ? Number(postForm.longitude) : null,
         severity: postForm.severity || null,
-      }, captchaToken);
-      setCaptchaKey((k) => k + 1);
+      }, token);
       if (dbErr) throw dbErr;
       setSuccess(true);
       setPostForm(EMPTY_POST);
+      setPendingImageFile(null);
     } catch (e) {
       setError("Đã xảy ra lỗi khi gửi bài: " + e.message);
     } finally {
+      setCaptchaKey((k) => k + 1);
       setLoading(false);
     }
   };
@@ -160,42 +181,49 @@ export default function GuestSubmit() {
     setError("");
     try {
       let finalVideoUrl = vlogForm.video_url.trim();
-
+      // Gom mọi file (HLS, poster, ảnh mốc) thành một lô: một lần captcha cho cả lô
+      const items = [];
       if (pendingMp4File) {
         setUploadProgress(0);
         setConvertStatus("Đang gửi video lên server convert...");
-        const { blob } = await convertVideoToHls(pendingMp4File, { maxSizeMb: 10, width: 1280 }, (phase) => {
+        // Segment ≤ 4MB để lọt giới hạn 5MB/file của bucket khách
+        const { blob } = await convertVideoToHls(pendingMp4File, { maxSizeMb: 4, width: 1280 }, (phase) => {
           if (phase === "converting") setConvertStatus("Đang convert sang HLS, vui lòng đợi...");
         });
         setConvertStatus("Đang giải nén file HLS...");
-        const extractedFiles = await extractTarGz(blob);
-        setConvertStatus(`Đang upload HLS (${extractedFiles.length} files)...`);
-        const folderName = `hls-${Date.now()}`;
-        finalVideoUrl = await uploadGuestHlsFromExtracted(extractedFiles, folderName, (uploaded, total) => {
-          setUploadProgress(Math.round((uploaded / total) * 100));
-        });
-        setPendingMp4File(null);
-        setConvertStatus("");
+        items.push(...prepareGuestHls(await extractTarGz(blob)));
       } else if (pendingFolderFiles) {
         setUploadProgress(0);
-        finalVideoUrl = await uploadGuestHlsFolder(pendingFolderFiles, (uploaded, total) => {
-          setUploadProgress(Math.round((uploaded / total) * 100));
-        });
-        setPendingFolderFiles(null);
+        items.push(...prepareGuestHls(Array.from(pendingFolderFiles)));
       }
+      const playlists = items.filter((it) => it.name.toLowerCase().endsWith(".m3u8"));
+      const playlistIdx = items.indexOf(playlists.find((it) => /^(master|index)\.m3u8$/i.test(it.name)) || playlists[0]);
 
-      let finalPosterUrl = vlogForm.poster_url.trim() || null;
-      if (pendingPosterFile) {
-        finalPosterUrl = await uploadGuestPosterImage(pendingPosterFile);
-        setPendingPosterFile(null);
-      }
+      const posterIdx = pendingPosterFile ? items.push(await prepareGuestImage(pendingPosterFile, "poster")) - 1 : -1;
 
       const sortedLocations = [...locations].sort((a, b) => Number(a.time_seconds) - Number(b.time_seconds));
+      const locationIdx = [];
       for (let i = 0; i < sortedLocations.length; i++) {
         if (sortedLocations[i].pending_image_file) {
-          sortedLocations[i].image_url = await uploadGuestTimelineImage(sortedLocations[i].pending_image_file);
-          delete sortedLocations[i].pending_image_file;
+          locationIdx[i] = items.push(await prepareGuestImage(sortedLocations[i].pending_image_file, "timeline", i)) - 1;
         }
+      }
+
+      let token = captchaToken;
+      let finalPosterUrl = vlogForm.poster_url.trim() || null;
+      if (items.length) {
+        setConvertStatus(`Đang upload ${items.length} file...`);
+        const urls = await uploadGuestBatch(items, captchaToken, (uploaded, total) => {
+          setUploadProgress(Math.round((uploaded / total) * 100));
+        });
+        if (playlistIdx >= 0) finalVideoUrl = urls[playlistIdx];
+        if (posterIdx >= 0) finalPosterUrl = urls[posterIdx];
+        sortedLocations.forEach((loc, i) => { if (locationIdx[i] !== undefined) loc.image_url = urls[locationIdx[i]]; });
+        if (TURNSTILE_SITE_KEY) {
+          setConvertStatus("Đang xác minh chống spam để gửi...");
+          token = await freshCaptcha();
+        }
+        setConvertStatus("");
       }
 
       const { error: dbErr } = await submitPublicForm("guest_vlog", {
@@ -209,8 +237,7 @@ export default function GuestSubmit() {
         category_slug: vlogForm.category_slug || null,
         uploader_phone: phone.trim(),
         locations_json: sortedLocations.map(({ pending_image_file, ...loc }) => loc),
-      }, captchaToken);
-      setCaptchaKey((k) => k + 1);
+      }, token);
       if (dbErr) throw dbErr;
 
       setSuccess(true);
@@ -218,12 +245,14 @@ export default function GuestSubmit() {
       setLocations([]);
       setPendingPosterFile(null);
       setPendingMp4File(null);
+      setPendingFolderFiles(null);
       setPosterSourceMode("url");
       setVideoSourceMode("url");
     } catch (e) {
       setError("Đã xảy ra lỗi khi gửi video: " + e.message);
       setConvertStatus("");
     } finally {
+      setCaptchaKey((k) => k + 1);
       setLoading(false);
       setUploadingPoster(false);
     }
@@ -303,7 +332,7 @@ export default function GuestSubmit() {
           }}
         />
         <Box sx={{ mt: 2 }}>
-          <Turnstile onToken={setCaptchaToken} resetKey={captchaKey} />
+          <Turnstile onToken={handleCaptchaToken} resetKey={captchaKey} />
         </Box>
       </Paper>
 

@@ -42,6 +42,10 @@ Run these files in Supabase SQL Editor:
 
 Turnstile captcha (off until keys exist): `supabase secrets set TURNSTILE_SECRET_KEY=...`, `supabase functions deploy submit-form`, build with `VITE_TURNSTILE_SITE_KEY`, deploy the frontend, then run `UPDATE private.app_flags SET enabled = true WHERE name = 'captcha_required';`
 
+25. `supabase/guest_upload_lockdown_migration.sql` (LAST step of the Turnstile rollout below; re-run after 15, which sets `vlogs-posts-guest` back to 10 MB). Guests can no longer INSERT into `vlogs-posts-guest` or `request-photos`; uploads go through the Edge Function `guest-upload` (Turnstile once per batch, at most 300 files/hour/IP, 5 MB/file enforced by the bucket, server-chosen paths, signed upload tokens). Check with the anon key: a direct `POST $URL/storage/v1/object/vlogs-posts-guest/x.webp` must be refused; the /submit form (post with image, vlog with MP4 and with an HLS folder) must still work.
+
+Guest uploads rollout, in this order: `supabase secrets set TURNSTILE_SECRET_KEY=...` → `supabase functions deploy guest-upload submit-form` → build with `VITE_TURNSTILE_SITE_KEY` and deploy the frontend → smoke test the form → run 25. Without the site key the frontend still uploads directly, so running 25 first breaks guest uploads.
+
 `schema.sql` creates:
 
 - `site_settings`
