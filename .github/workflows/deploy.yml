@@ -1,0 +1,120 @@
+# Build và deploy một commit vào một môi trường. Chỉ được gọi từ ci.yml.
+name: Deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      channel:
+        description: '"live" hoặc tên preview channel'
+        required: true
+        type: string
+      ref:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    name: Deploy ${{ inputs.channel }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # production có required reviewers: job dừng ở đây cho tới khi được phê duyệt
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.deploy.outputs.url }}
+    concurrency:
+      group: hosting-${{ inputs.environment }}-${{ inputs.channel }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    env:
+      DEPLOY_ENV: ${{ inputs.environment }}
+      CHANNEL: ${{ inputs.channel }}
+      REF: ${{ inputs.ref }}
+      FIREBASE_TOOLS: firebase-tools@14.15.2
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+      FIREBASE_SITE: ${{ vars.FIREBASE_SITE }}
+      ALLOW_SHARED_SUPABASE: ${{ vars.ALLOW_SHARED_SUPABASE }}
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
+      VITE_AI_PROXY_URL: ${{ vars.VITE_AI_PROXY_URL }}
+      VITE_ELEVENLABS_HERO_AGENT_ID: ${{ vars.VITE_ELEVENLABS_HERO_AGENT_ID }}
+      VITE_ELEVENLABS_ANH_PHU_AGENT_ID: ${{ vars.VITE_ELEVENLABS_ANH_PHU_AGENT_ID }}
+      VITE_ELEVENLABS_CHI_TAN_AGENT_ID: ${{ vars.VITE_ELEVENLABS_CHI_TAN_AGENT_ID }}
+      VITE_ZALO_MINI_APP_ID: ${{ vars.VITE_ZALO_MINI_APP_ID }}
+    steps:
+      # Checkout bằng git (không dùng archive) để badge lấy được mã commit
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Từ chối deploy production bản cũ hơn main
+        if: inputs.environment == 'production'
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          [ "$head" = "$REF" ] || { echo "::error::main đã tiến tới $head; hãy duyệt run mới nhất"; exit 1; }
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Build
+        run: |
+          # Biến để trống trong GitHub thì bỏ hẳn, để giá trị mặc định trong code có hiệu lực
+          for name in $(compgen -e | grep '^VITE_'); do [ -n "${!name}" ] || unset "$name"; done
+          npm run build
+
+      - name: Kiểm badge phiên bản, môi trường và secret trong bundle
+        run: EXPECTED_SHA="$REF" npm run verify:build
+
+      - run: node scripts/ci/firebase-config.mjs
+
+      - name: Cài Firebase CLI
+        run: npm install -g "$FIREBASE_TOOLS" --no-audit --no-fund
+
+      # Không có khóa dài hạn: đổi token OIDC của GitHub lấy quyền Hosting
+      - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Deploy
+        id: deploy
+        run: |
+          if [ "$CHANNEL" = live ]; then
+            firebase deploy --only hosting --config firebase.deploy.json --project "$FIREBASE_PROJECT_ID" \
+              --message "$(git log -1 --format='%h %s' | cut -c1-200)" --non-interactive
+            url="https://$FIREBASE_SITE.web.app"
+          else
+            firebase hosting:channel:deploy "$CHANNEL" --expires 7d --config firebase.deploy.json \
+              --project "$FIREBASE_PROJECT_ID" --non-interactive --json > "$RUNNER_TEMP/deploy.json" \
+              || { cat "$RUNNER_TEMP/deploy.json"; exit 1; }
+            url=$(jq -er '.result | to_entries[0].value.url' "$RUNNER_TEMP/deploy.json")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Kiểm site đang chạy đúng bản vừa deploy
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          node scripts/ci/verify-live.mjs "$URL"
+          echo "Đã deploy \`$(cat dist/version.json)\` lên $URL" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Ghi link preview vào PR
+        if: inputs.channel != 'live'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Preview (staging, hết hạn sau 7 ngày): $URL · commit $REF"

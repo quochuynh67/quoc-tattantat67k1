@@ -4,10 +4,10 @@ Use the same Supabase project config followed from `phu-tan-help.html`.
 
 ## Environment
 
-Create `.env.local` for local development if you want to override the built-in fallback config:
+There are two projects, staging and production (see "CI/CD" in the root README). Copy `.env.example` to `.env.local` and point it at staging:
 
 ```bash
-VITE_SUPABASE_URL=https://qwgqgqdtgwkqcbosyqtl.supabase.co
+VITE_SUPABASE_URL=https://<staging-ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=your-public-anon-key
 ```
 
