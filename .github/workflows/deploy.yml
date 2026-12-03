@@ -116,4 +116,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.deploy.outputs.url }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Preview (staging, hết hạn sau 7 ngày): $URL · commit $REF"
+        run: |
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body "Preview (staging, hết hạn sau 7 ngày): $URL · commit $REF"
