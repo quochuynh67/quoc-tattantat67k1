@@ -1,5 +1,5 @@
 // src/pages/Home.jsx – homepage with dynamic section visibility from SiteSettingsContext
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useLayoutEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import HeroSection from "../components/sections/HeroSection";
 import HeroAskSection from "../components/sections/HeroAskSection";
@@ -8,6 +8,7 @@ import SEOIntroSection from "../components/sections/SEOIntroSection";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
 import { TodayHomeBlock } from "../features/today/components/TodayBoard";
 import LazyWhenVisible from "../components/LazyWhenVisible";
+import { removePrerenderShell } from "../prerender/shell";
 
 // Bản đồ Leaflet nằm dưới màn hình đầu: chỉ tải JS/CSS khi người dùng cuộn gần tới
 const VlogsMapSection = lazy(() => import("../components/sections/VlogsMapSection"));
@@ -45,6 +46,8 @@ const SECTION_MIN_HEIGHT = 640;
 
 const Home = () => {
   const { canChatWithAi, showOtherTab, orderedSections } = useSiteSettings();
+  // Home is on screen: swap out the pre-rendered frame before the browser paints (no blank, no jump)
+  useLayoutEffect(() => { removePrerenderShell(); }, []);
 
   // While loading, show all built-in sections in default order
   const sectionsToRender = orderedSections

@@ -135,6 +135,14 @@
   </script>
   <link rel="preconnect" href="%VITE_SUPABASE_URL%" crossorigin />
   <link rel="dns-prefetch" href="%VITE_SUPABASE_URL%" />
+  <script>
+    // Dark mode before first paint (useTheme also toggles html.dark later)
+    try { if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) document.documentElement.classList.add("dark"); } catch (e) {}
+  </script>
+  <style>
+    /* Pre-rendered home frame (scripts/build/prerender.mjs): React mounts hidden, then removes the frame */
+    #prerender-shell ~ #root { display: none; }
+  </style>
   <!-- Phông thương hiệu tự host (public/fonts, OFL): đúng các file của Be Vietnam Pro và Lora,
        cắt còn Latin + tiếng Việt, mỗi độ đậm một WOFF2. Không còn 2 tên miền Google và ~20 file nhỏ.
        font-display: optional = không nhảy chữ (CLS); không preload (đo thực tế: preload tranh băng thông với JS, LCP chậm hơn). -->

@@ -8,6 +8,9 @@ import App from "./App";
 import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import muiTheme from "./theme/muiTheme";
+import { initPrerenderShell } from "./prerender/shell";
+
+initPrerenderShell();
 
 const container = document.getElementById("root");
 if (!container) {
