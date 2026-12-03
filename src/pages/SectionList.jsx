@@ -1,31 +1,16 @@
-// src/pages/SectionList.jsx
-import React, { useEffect, useMemo, useState } from "react";
-import { Link as RouterLink, useParams, useNavigate } from "react-router-dom";
-import {
-  Alert,
-  AlertTitle,
-  Box,
-  Button,
-  Card,
-  CardContent,
-  CardMedia,
-  Container,
-  Rating,
-  Snackbar,
-  Alert as MuiAlert,
-  Typography,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-} from "@mui/material";
+// src/pages/SectionList.jsx – danh sách bài của một mục (/news, /places, /food, /beauty-health, /agriculture, /health).
+// Dùng thành phần chung (#37): SectionHeader, ContentCard (qua PostCard), EmptyState, ErrorState, AppButton.
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link as RouterLink, useParams } from "react-router-dom";
+import { Alert, Box, Container, MenuItem, TextField, Typography } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { getSectionItems, getSectionItemsSync } from "../lib/phuTanApi";
+import { fetchSectionItems, getSectionItemsSync } from "../lib/phuTanApi";
 import { stripHtml } from "../utils/stripHtml";
-import { CardSkeletonGrid } from "../components/CardSkeleton";
 import AgentChat from "../components/AgentChat";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
-import { cardImageProps } from "../utils/imageUrl";
+import { AppButton, EmptyState, ErrorState, SectionHeader } from "../components/ui";
+import PostCard, { PostCardSkeleton } from "../components/posts/PostCard";
+import { DATE_RANGES, filterByDateRange, sortItems, sortOptionsFor } from "../features/posts/postLogic";
 
 const sectionConfig = {
   news: {
@@ -60,183 +45,137 @@ const sectionConfig = {
   },
 };
 
-const getTitle = (item, kind) => {
-  if (kind === "place" || kind === "food" || kind === "beautyHealth") return item.name;
-  return item.title;
+const describe = (item, kind) => {
+  if (kind === "news") return stripHtml(item.excerpt || item.description);
+  if (kind === "health") return stripHtml(item.content || item.description);
+  return stripHtml(item.description);
 };
 
-const getDescription = (item, kind) => {
-  if (kind === "news") return stripHtml(item.excerpt);
-  if (kind === "health") return stripHtml(item.content);
-  return stripHtml(item.description);
+const selectSx = {
+  minWidth: 0,
+  "& .MuiInputBase-root": { minHeight: "var(--touch-target)", fontSize: "var(--text-body)", bgcolor: "var(--color-surface)" },
 };
 
 const SectionList = ({ sectionKey }) => {
   const params = useParams();
-  const navigate = useNavigate();
   const key = sectionKey || params.section;
   const { canChatWithAi } = useSiteSettings();
   const section = sectionConfig[key];
-  const [items, setItems] = useState(() => getSectionItemsSync(key) ?? []);
-  const [loading, setLoading] = useState(() => getSectionItemsSync(key) === null);
-  const [toastOpen, setToastOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
+
+  const [items, setItems] = useState(() => getSectionItemsSync(key));
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [sortBy, setSortBy] = useState("newest");
+  const [range, setRange] = useState("all");
 
   useEffect(() => {
-    if (!section) return;
-    let isMounted = true;
+    if (!section) return undefined;
+    let alive = true;
+    setError(null);
+    fetchSectionItems(key)
+      .then((data) => { if (alive) setItems(data); })
+      .catch((err) => {
+        console.error("SectionList:", err);
+        if (alive) setError(err);
+      });
+    return () => { alive = false; };
+  }, [key, section, reloadKey]);
 
-    getSectionItems(key).then((data) => {
-      if (isMounted) { setItems(data); setLoading(false); }
-    });
+  // Đổi mục (vd. /news → /food trên cùng một component) thì về lại mặc định
+  useEffect(() => { setSortBy("newest"); setRange("all"); setItems(getSectionItemsSync(key)); }, [key]);
 
-    return () => {
-      isMounted = false;
-    };
-  }, [key, section]);
+  const sortOptions = useMemo(() => sortOptionsFor(section?.kind), [section]);
+  const visible = useMemo(
+    () => (items ? sortItems(filterByDateRange(items, range), sortBy) : []),
+    [items, range, sortBy],
+  );
 
-  const pageSection = useMemo(() => {
-    if (!section) return section;
-    const sortedItems = [...items].sort((a, b) => {
-      // Featured items always float to the top (same as Supabase order)
-      if (sortBy !== "featured_first") {
-        const featuredDiff = (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
-        if (featuredDiff !== 0) return featuredDiff;
-      }
-      if (sortBy === "newest") {
-        return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
-      }
-      if (sortBy === "oldest") {
-        return new Date(a.date || 0).getTime() - new Date(b.date || 0).getTime();
-      }
-      if (sortBy === "views_desc") {
-        return (b.views || 0) - (a.views || 0);
-      }
-      if (sortBy === "rating_desc") {
-        return (b.rating || 0) - (a.rating || 0);
-      }
-      if (sortBy === "severity_desc") {
-        const sevOrder = { urgent: 3, warning: 2, normal: 1 };
-        const sevA = sevOrder[a.severity] || 0;
-        const sevB = sevOrder[b.severity] || 0;
-        return sevB - sevA;
-      }
-      if (sortBy === "featured_first") {
-        const featuredDiff = (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0);
-        if (featuredDiff !== 0) return featuredDiff;
-        return new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime();
-      }
-      return 0;
-    });
-    return { ...section, items: sortedItems };
-  }, [section, items, sortBy]);
-
-  if (!pageSection) {
+  if (!section) {
     return (
-      <Container maxWidth={false} className="section-container list-page">
-        <Typography variant="h4" component="h1" sx={{ fontFamily: "var(--font-display)", color: "var(--color-text)", mb: 2 }}>
-          Chưa có dữ liệu
-        </Typography>
-        <Button component={RouterLink} to="/" startIcon={<ArrowBackIcon />} variant="contained">
-          Quay lại trang chủ
-        </Button>
-      </Container>
+      <div className="list-page">
+        <Container maxWidth="md">
+          <EmptyState compact={false} icon="🧭" title="Không có mục này"
+            description="Đường dẫn có thể đã cũ. Bạn quay về trang chủ để chọn mục khác."
+            action={<AppButton component={RouterLink} to="/" variant="contained" startIcon={<ArrowBackIcon />}>Về trang chủ</AppButton>} />
+        </Container>
+      </div>
+    );
+  }
+
+  const loading = items === null && !error;
+  const showRating = section.kind === "food" || section.kind === "beautyHealth";
+
+  let body;
+  if (error && !items) {
+    body = <ErrorState message="Không tải được danh sách bài. Bạn kiểm tra mạng rồi bấm Thử lại." onRetry={() => setReloadKey((k) => k + 1)} />;
+  } else if (loading) {
+    body = (
+      <Box className="post-grid" role="status" aria-busy="true" aria-label="Đang tải danh sách bài">
+        {Array.from({ length: 6 }, (_, i) => <PostCardSkeleton key={i} />)}
+      </Box>
+    );
+  } else if (items.length === 0) {
+    body = (
+      <EmptyState compact={false} title="Mục này chưa có bài nào"
+        description="Ban biên tập sẽ cập nhật sớm. Bạn có thể xem các mục khác ở trang chủ."
+        action={<AppButton component={RouterLink} to="/" variant="outlined">Về trang chủ</AppButton>} />
+    );
+  } else if (visible.length === 0) {
+    body = (
+      <EmptyState compact={false} icon="🗓️" title="Không có bài trong khoảng thời gian này"
+        description="Thử chọn khoảng thời gian rộng hơn."
+        action={<AppButton variant="outlined" onClick={() => setRange("all")}>Xem mọi lúc</AppButton>} />
+    );
+  } else {
+    body = (
+      <Box component="ul" className="post-grid" sx={{ listStyle: "none", p: 0, m: 0 }}>
+        {visible.map((item) => (
+          <Box component="li" key={item.id} sx={{ minWidth: 0 }}>
+            <PostCard item={item} to={`/post-detail/${item.id}`} description={describe(item, section.kind)} showRating={showRating} />
+          </Box>
+        ))}
+      </Box>
     );
   }
 
   return (
-    <main className="list-page">
+    <div className="list-page">
       <Container maxWidth={false} className="section-container">
-        <Button onClick={() => navigate(-1)} startIcon={<ArrowBackIcon />} className="list-back-link">
+        <AppButton component={RouterLink} to="/" startIcon={<ArrowBackIcon />} sx={{ mb: 1, ml: -1, color: "var(--color-primary)" }}>
           Trang chủ
-        </Button>
-        <Typography variant="h3" component="h1" className="list-page-title" sx={{ mb: pageSection.description ? undefined : 4 }}>
-          {pageSection.title}
-        </Typography>
-        <Typography className="list-page-description">
-          {pageSection.description}
-        </Typography>
+        </AppButton>
+        <SectionHeader level="h1" layout="stacked" title={section.title} subtitle={section.description} sx={{ mb: 2.5 }} />
+
         {(key === "places" || key === "food") && (
-          <Alert severity="info" sx={{ mb: 3 }} action={<Button component={RouterLink} to="/du-lich" size="small">Mở bản đồ</Button>}>
+          <Alert severity="info" sx={{ mb: 2.5, fontSize: "var(--text-body)" }}
+            action={<AppButton component={RouterLink} to="/du-lich" size="small" color="inherit" sx={{ whiteSpace: "nowrap" }}>Mở bản đồ</AppButton>}>
             Xem bản đồ địa điểm, giờ mở cửa, giá, đánh giá và lộ trình 1 ngày ở Phú Tân.
           </Alert>
         )}
 
-        {!loading && items.length > 0 && (
-          <Box sx={{ mb: 3, display: "flex", justifyContent: "flex-end" }}>
-            <FormControl size="small" variant="outlined" sx={{ minWidth: 200, bgcolor: "background.paper", borderRadius: 1 }}>
-              <InputLabel>Sắp xếp theo</InputLabel>
-              <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} label="Sắp xếp theo">
-                <MenuItem value="newest">Mới nhất</MenuItem>
-                <MenuItem value="oldest">Cũ nhất</MenuItem>
-                <MenuItem value="featured_first">★ Nổi bật trước</MenuItem>
-                <MenuItem value="views_desc">Lượt xem cao</MenuItem>
-                <MenuItem value="rating_desc">Đánh giá cao</MenuItem>
-                <MenuItem value="severity_desc">Mức độ khẩn cấp</MenuItem>
-              </Select>
-            </FormControl>
+        {items && items.length > 0 && (
+          <Box component="form" role="search" aria-label="Lọc và sắp xếp bài" onSubmit={(e) => e.preventDefault()}
+            sx={{ display: "grid", gap: 1.5, mb: 2.5, alignItems: "center",
+              gridTemplateColumns: { xs: "1fr 1fr", sm: "auto 200px 200px" } }}>
+            <Typography aria-live="polite" sx={{ gridColumn: { xs: "1 / -1", sm: "auto" }, color: "var(--color-text-subtle)", fontSize: "var(--text-body)" }}>
+              {visible.length === items.length ? `${items.length} bài` : `${visible.length} / ${items.length} bài`}
+            </Typography>
+            <TextField select size="small" label="Thời gian" value={range} onChange={(e) => setRange(e.target.value)} sx={selectSx}>
+              {DATE_RANGES.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+            </TextField>
+            <TextField select size="small" label="Sắp xếp" value={sortBy} onChange={(e) => setSortBy(e.target.value)} sx={selectSx}>
+              {sortOptions.map((o) => <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>)}
+            </TextField>
           </Box>
         )}
 
-        {loading ? (
-          <CardSkeletonGrid count={6} hasRating={pageSection.kind === "food" || pageSection.kind === "beautyHealth"} hasChip={pageSection.kind === "beautyHealth" || pageSection.kind === "health"} />
-        ) : (
-          <Box className="list-card-grid">
-            {pageSection.items.map((item) => (
-              <Card key={item.id} className="list-card" elevation={2} component={RouterLink} to={`/post-detail/${item.id}`} sx={{ cursor: 'pointer', textDecoration: 'none' }}>
-                <CardMedia
-                  component="img" loading="lazy"
-                  {...cardImageProps(item.image)}
-                  alt={getTitle(item, pageSection.kind)}
-                  className="list-card-media"
-                />
-                <CardContent className="list-card-content">
-                  {(item.isFeatured || item.severity) && (
-                    <Box sx={{ mb: 1, display: "flex", gap: 0.5, flexWrap: "wrap" }}>
-                      {item.isFeatured && <span className="featured-badge">★ Nổi bật</span>}
-                      {item.severity === "urgent" && <span className="severity-badge urgent">Khẩn cấp</span>}
-                      {item.severity === "warning" && <span className="severity-badge warning">Quan trọng</span>}
-                      {item.severity === "normal" && <span className="severity-badge normal">Bình thường</span>}
-                    </Box>
-                  )}
-                  <Typography variant="h6" component="h2" className="list-card-title">
-                    {getTitle(item, pageSection.kind)}
-                  </Typography>
-                  <Typography className="list-card-description">
-                    {getDescription(item, pageSection.kind)}
-                  </Typography>
-                  {pageSection.kind === "beautyHealth" && (
-                    <Typography variant="caption" sx={{ color: "var(--color-primary)", fontWeight: 800, mt: "auto" }}>
-                      {item.category} · {item.address}
-                    </Typography>
-                  )}
-                  {(pageSection.kind === "food" || pageSection.kind === "beautyHealth") && (
-                    <Box sx={{ display: "flex", alignItems: "center", mt: "auto" }}>
-                      <Rating value={item.rating || 0} precision={0.5} readOnly size="small" />
-                      <Typography variant="body2" sx={{ ml: 1, color: "var(--color-primary)", fontWeight: 800 }}>
-                        {item.rating || 0}
-                      </Typography>
-                    </Box>
-                  )}
-                  {pageSection.kind === "news" && (
-                    <Typography variant="caption" sx={{ color: "var(--color-text-subtle)", mt: "auto" }}>
-                      {new Date(item.date).toLocaleDateString("vi-VN")}
-                    </Typography>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </Box>
+        {error && items && (
+          <ErrorState sx={{ mb: 2 }} message="Không cập nhật được danh sách mới nhất, đang hiện bản đã lưu." onRetry={() => setReloadKey((k) => k + 1)} />
         )}
+        {body}
       </Container>
-      <Snackbar open={toastOpen} autoHideDuration={3000} onClose={() => setToastOpen(false)}>
-        <MuiAlert severity="error" sx={{ width: '100%' }} onClose={() => setToastOpen(false)}>
-          {toastMessage}
-        </MuiAlert>
-      </Snackbar>
       {canChatWithAi && <AgentChat section={key} />}
-    </main>
+    </div>
   );
 };
 

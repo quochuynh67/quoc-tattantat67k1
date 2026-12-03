@@ -146,6 +146,15 @@ export async function upsertSiteSetting(rowKey: string, value: Record<string, an
 }
 
 export async function getSectionItems(section: string, limit?: number) {
+  try {
+    return await fetchSectionItems(section, limit);
+  } catch {
+    return [];
+  }
+}
+
+/** Như getSectionItems nhưng NÉM lỗi khi truy vấn hỏng, để trang hiện trạng thái lỗi + "Thử lại". */
+export async function fetchSectionItems(section: string, limit?: number) {
   if (!isSupabaseConfigured) return [];
 
   const cacheKey = `${section}:${limit ?? "all"}`;
@@ -164,11 +173,32 @@ export async function getSectionItems(section: string, limit?: number) {
   if (limit) query = query.limit(limit);
 
   const { data, error } = await query;
-  if (error || !data || data.length === 0) return [];
+  if (error) throw error;
+  if (!data || data.length === 0) return [];
 
   const result = data.map(fromContentItem);
   _setCache(cacheKey, result);
   return result;
+}
+
+/**
+ * Một bài (content_items) theo id, đã chuẩn hóa như các thẻ danh sách.
+ * Trả về null khi không có bài; NÉM lỗi khi mạng / truy vấn hỏng.
+ */
+export async function fetchPostById(id: string) {
+  if (!isSupabaseConfigured) return null;
+  const { data, error } = await supabase
+    .from("content_items")
+    .select(CONTENT_ITEM_PUBLIC_COLUMNS)
+    .eq("id", id)
+    .maybeSingle();
+  if (error) {
+    // id không phải UUID hợp lệ → Postgres báo 22P02: coi như "không tìm thấy", không phải lỗi mạng
+    if ((error as any).code === "22P02") return null;
+    throw error;
+  }
+  if (!data) return null;
+  return { ...fromContentItem(data), section: data.section_slug };
 }
 
 export async function getSectionCount(section: string) {

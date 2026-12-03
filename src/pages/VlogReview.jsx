@@ -2,53 +2,27 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link as RouterLink, useParams, useNavigate } from "react-router-dom";
-import { Alert, Box, Button, Container, Rating, Tooltip, Typography } from "@mui/material";
+import { Box, Button, Container, Tooltip, Typography } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import GridViewIcon from "@mui/icons-material/GridView";
 import ViewDayIcon from "@mui/icons-material/ViewDay";
 import PlaceIcon from "@mui/icons-material/Place";
 import PlayCircleIcon from "@mui/icons-material/PlayCircle";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import CalendarTodayIcon from "@mui/icons-material/CalendarToday";
 import MapIcon from "@mui/icons-material/Map";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { MapContainer, TileLayer, Polyline, CircleMarker, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-import { CONTENT_ITEM_PUBLIC_COLUMNS, getSectionItems, getVlogReviewForPost } from "../lib/phuTanApi";
-import { supabase } from "../lib/supabaseClient";
-import { sanitizeHtml } from "../lib/sanitizeHtml";
-import ReportButton from "../components/ReportButton";
+import { fetchPostById, getSectionItems, getVlogReviewForPost } from "../lib/phuTanApi";
 import { DetailSkeleton } from "../components/CardSkeleton";
+import { AppButton, EmptyState, ErrorState } from "../components/ui";
+import PostArticle from "../components/posts/PostArticle";
+import RelatedPosts from "../components/posts/RelatedPosts";
 import AgentChat from "../components/AgentChat";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
 
 const SHEET_COLLAPSED = 120;
 const SHEET_EXPANDED = 380;
-
-const isHtmlContent = (str) => str && /<[a-zA-Z][^>]*>/.test(str);
-
-const RichContent = ({ html, className = "", sx = {} }) => {
-  if (!html) return null;
-  if (isHtmlContent(html)) {
-    return (
-      <Box
-        className={`quill-content${className ? ` ${className}` : ""}`}
-        sx={sx}
-        dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }}
-      />
-    );
-  }
-  return (
-    <Box
-      component="p"
-      className={`plain-content${className ? ` ${className}` : ""}`}
-      sx={sx}
-    >
-      {html}
-    </Box>
-  );
-};
 
 const formatTime = (seconds) => {
   const m = Math.floor(seconds / 60).toString().padStart(2, "0");
@@ -237,48 +211,33 @@ const VlogReview = () => {
   const [newsItems, setNewsItems] = useState([]);
   const [post, setPost] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [viewMode, setViewMode] = useState("tab"); // "tab" | "scroll"
 
   useEffect(() => {
     let isMounted = true;
 
-    const fetchPost = async () => {
-      const { data, error } = await supabase
-        .from("content_items")
-        .select(CONTENT_ITEM_PUBLIC_COLUMNS)
-        .eq("id", id)
-        .maybeSingle();
-      if (error) { console.error("fetchPost error:", error); return null; }
-      if (!data) return null;
-      return {
-        uuid: data.id,
-        title: data.title,
-        excerpt: data.excerpt,
-        description: data.description || data.excerpt,
-        content: data.content,
-        image: data.image_url,
-        category: data.category,
-        address: data.address,
-        rating: data.rating ? Number(data.rating) : undefined,
-        severity: data.severity,
-        date: data.published_date,
-        section: data.section_slug,
-      };
-    };
+    setLoading(true);
+    setLoadError(false);
 
-    Promise.all([fetchPost(), getSectionItems("news"), getVlogReviewForPost(id)]).then(
-      ([postData, newsData, vlogsData]) => {
-        if (!isMounted) return;
-        setPost(postData);
-        setNewsItems(newsData);
-        setVlogsState(vlogsData);
-        setActiveVlogIdx(0);
-        setLoading(false);
-      }
-    );
+    // Bài (content_items) lỗi mạng thì báo lỗi + Thử lại; vlog / tin liên kết chỉ là phần thêm, lỗi thì bỏ qua
+    Promise.all([
+      fetchPostById(id).then((p) => ({ post: p, failed: false }), (err) => { console.error("fetchPost error:", err); return { post: null, failed: true }; }),
+      getSectionItems("news"),
+      getVlogReviewForPost(id).catch(() => []),
+    ]).then(([{ post: postData, failed }, newsData, vlogsData]) => {
+      if (!isMounted) return;
+      setPost(postData);
+      setLoadError(failed);
+      setNewsItems(newsData);
+      setVlogsState(vlogsData || []);
+      setActiveVlogIdx(0);
+      setLoading(false);
+    });
 
     return () => { isMounted = false; };
-  }, [id]);
+  }, [id, reloadKey]);
 
   // Auto-play/pause scroll slides after first user interaction
   useEffect(() => {
@@ -406,25 +365,30 @@ const VlogReview = () => {
 
   if (loading) return <DetailSkeleton />;
 
+  // Mở từ link chia sẻ (Zalo…) thì không có trang trước trong app: "Quay lại" về trang chủ thay vì rời web
+  const goBack = () => {
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1);
+    else navigate("/");
+  };
+
   if (!post && vlogs.length === 0) {
     return (
-      <Container maxWidth={false} className="section-container vlog-review-empty">
-        <Typography variant="h4" component="h1" sx={{ fontFamily: "var(--font-display)", color: "var(--color-text)", mb: 2 }}>
-          Không tìm thấy nội dung
-        </Typography>
-        <Typography sx={{ color: "var(--color-text-subtle)", mb: 3 }}>
-          Nội dung bạn đang tìm kiếm không tồn tại hoặc đã bị xóa.
-        </Typography>
-        <Button component={RouterLink} to="/" startIcon={<ArrowBackIcon />} variant="contained">
-          Quay lại trang chủ
-        </Button>
-      </Container>
+      <div className="list-page">
+        <Container maxWidth={false} sx={{ maxWidth: 800, px: { xs: 2, sm: 3 } }}>
+          {loadError ? (
+            <ErrorState message="Không tải được bài viết. Bạn kiểm tra mạng rồi bấm Thử lại." onRetry={() => setReloadKey((k) => k + 1)} />
+          ) : (
+            <EmptyState compact={false} icon="🔎" title="Không tìm thấy nội dung"
+              description="Bài có thể đã bị gỡ hoặc đường dẫn không đúng."
+              action={<AppButton component={RouterLink} to="/" startIcon={<ArrowBackIcon />} variant="contained">Về trang chủ</AppButton>} />
+          )}
+        </Container>
+      </div>
     );
   }
 
   // No vlogs — content-only detail
   if (vlogs.length === 0 && post) {
-    const isHealth = post.section === "health";
     const contentSchema = {
       "@context": "https://schema.org",
       "@type": "Article",
@@ -445,59 +409,19 @@ const VlogReview = () => {
       } : {}),
     };
     return (
-      <main className="vlog-review-page">
+      <div className="list-page">
         <Helmet>
           <script type="application/ld+json">{JSON.stringify(contentSchema)}</script>
         </Helmet>
-        <Container maxWidth="md" className="section-container">
-          <Button onClick={() => navigate(-1)} startIcon={<ArrowBackIcon />} className="vlog-back-link">
+        <Container maxWidth={false} sx={{ maxWidth: 800, px: { xs: 2, sm: 3 } }}>
+          <AppButton onClick={goBack} startIcon={<ArrowBackIcon />} sx={{ mb: 1, ml: -1, color: "var(--color-primary)" }}>
             Quay lại
-          </Button>
-          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, mt: 2, width: "100%", overflowX: "hidden" }}>
-            {isHealth ? (
-              <Box sx={{ width: "100%" }}>
-                <Alert severity={post.severity || "info"} sx={{ fontSize: "1rem", borderRadius: 2 }}>{post.title}</Alert>
-              </Box>
-            ) : post.image ? (
-              <Box sx={{ width: "100%" }}>
-                <img loading="lazy" decoding="async" src={post.image} alt={post.title} style={{ width: "100%", maxWidth: "100%", height: "auto", objectFit: "contain", display: "block", borderRadius: 8 }} />
-              </Box>
-            ) : null}
-            <Box sx={{ width: "100%", maxWidth: "100%", overflowX: "hidden" }}>
-              <Typography variant="overline" className="vlog-kicker">{post.category || "Chi tiết"}</Typography>
-              <Typography variant="h3" component="h1" className="vlog-title">{post.title}</Typography>
-              {post.description ? (
-                <RichContent html={post.description} className="vlog-subtitle" sx={{ maxWidth: "100%", overflowX: "hidden" }} />
-              ) : post.excerpt ? (
-                <Typography className="vlog-subtitle">{post.excerpt}</Typography>
-              ) : null}
-              {post.content && post.content !== post.description && (
-                <RichContent html={post.content} className="vlog-subtitle" sx={{ mt: 2, maxWidth: "100%", overflowX: "hidden" }} />
-              )}
-              <ReportButton contentType="post" contentId={post.uuid} />
-              {post.address && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 2, color: "var(--color-text-subtle)" }}>
-                  <LocationOnIcon fontSize="small" />
-                  <Typography variant="body2">{post.address}</Typography>
-                </Box>
-              )}
-              {post.rating !== undefined && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 2 }}>
-                  <Rating value={post.rating} precision={0.5} readOnly size="small" />
-                  <Typography variant="body2" sx={{ color: "var(--color-primary)", fontWeight: 700 }}>{post.rating}</Typography>
-                </Box>
-              )}
-              {post.date && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mt: 2, color: "var(--color-text-subtle)" }}>
-                  <CalendarTodayIcon fontSize="small" />
-                  <Typography variant="caption">{new Date(post.date).toLocaleDateString("vi-VN")}</Typography>
-                </Box>
-              )}
-            </Box>
-          </Box>
+          </AppButton>
+          <PostArticle post={post} />
+          <RelatedPosts section={post.section} currentId={post.id} />
         </Container>
         {canChatWithAi && <AgentChat section={post.section} />}
-      </main>
+      </div>
     );
   }
 
@@ -544,9 +468,9 @@ const VlogReview = () => {
   // ── Shared header (back + toggle) ─────────────────────────────────────────
   const PageHeader = () => (
     <Box sx={{ mb: 2 }}>
-      <Button onClick={() => navigate(-1)} startIcon={<ArrowBackIcon />} className="vlog-back-link" sx={{ mb: "0 !important" }}>
+      <AppButton onClick={goBack} startIcon={<ArrowBackIcon />} sx={{ ml: -1, color: "var(--color-primary)" }}>
         Quay lại
-      </Button>
+      </AppButton>
     </Box>
   );
 
@@ -568,7 +492,7 @@ const VlogReview = () => {
     const isScrollExpanded = scrollSheetHeight >= SHEET_EXPANDED;
 
     return (
-      <main className="vlog-scroll-root" style={{ position: "fixed", inset: 0, zIndex: 1300 }}>
+      <div className="vlog-scroll-root" style={{ position: "fixed", inset: 0, zIndex: 1300 }}>
         <Box className="vlog-scroll-shell">
           <Box className="vlog-scroll-header" sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <Button onClick={() => setViewMode("tab")} startIcon={<ArrowBackIcon />} className="vlog-scroll-back">
@@ -769,16 +693,15 @@ const VlogReview = () => {
             </Box>
           )}
         </Box>
-      </main>
+      </div>
     );
   }
 
   // ── TAB MODE ───────────────────────────────────────────────────────────────
   const activeTime = activeSpotByVlog[activeVlog?.id];
-  const isHealth = post?.section === "health";
 
   return (
-    <main className="vlog-review-page">
+    <div className="vlog-review-page">
       {structuredDataGraph.length > 0 && (
         <Helmet>
           <script type="application/ld+json">
@@ -791,45 +714,8 @@ const VlogReview = () => {
 
         {/* POST INFO SECTION */}
         {post && (
-          <Box sx={{ mb: 4, pb: 3, borderBottom: "1px solid var(--color-border)" }}>
-            {isHealth ? (
-              <Alert severity={post.severity || "info"} sx={{ fontSize: "1rem", borderRadius: 2, mb: 2 }}>
-                <Typography variant="h5">{post.title}</Typography>
-              </Alert>
-            ) : post.image ? (
-              <img loading="lazy" decoding="async" src={post.image} alt={post.title} style={{ width: "min(50%, 100%)", maxWidth: "100%", height: "auto", borderRadius: 8, marginBottom: 16 }} />
-            ) : null}
-            <Typography variant="overline" sx={{ color: "var(--color-text-subtle)" }}>{post.category || "Chi tiết"}</Typography>
-            <Typography variant="h4" sx={{ mt: 1, mb: 2, fontFamily: "var(--font-display)" }}>{post.title}</Typography>
-            {post.description ? (
-              <RichContent html={post.description} sx={{ mb: 2, color: "var(--color-text)" }} />
-            ) : post.excerpt ? (
-              <Typography sx={{ mb: 2, color: "var(--color-text)" }}>{post.excerpt}</Typography>
-            ) : null}
-            {post.content && post.content !== post.description && (
-              <RichContent html={post.content} sx={{ mb: 2, color: "var(--color-text)" }} />
-            )}
-            <ReportButton contentType="post" contentId={post.uuid} />
-            <Box sx={{ display: "flex", gap: 3, flexWrap: "wrap" }}>
-              {post.address && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "var(--color-text-subtle)" }}>
-                  <LocationOnIcon fontSize="small" />
-                  <Typography variant="body2">{post.address}</Typography>
-                </Box>
-              )}
-              {post.rating !== undefined && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                  <Rating value={post.rating} precision={0.5} readOnly size="small" />
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>{post.rating}</Typography>
-                </Box>
-              )}
-              {post.date && (
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "var(--color-text-subtle)" }}>
-                  <CalendarTodayIcon fontSize="small" />
-                  <Typography variant="caption">{new Date(post.date).toLocaleDateString("vi-VN")}</Typography>
-                </Box>
-              )}
-            </Box>
+          <Box sx={{ maxWidth: 800, mb: 4, pb: 3, borderBottom: "1px solid var(--color-border)" }}>
+            <PostArticle post={post} />
           </Box>
         )}
 
@@ -1007,7 +893,7 @@ const VlogReview = () => {
           </Box>
 
           <Box className="vlog-info-panel">
-            <Typography variant="h3" component="h1" className="vlog-title">{activeVlog.title}</Typography>
+            <Typography variant="h3" component={post ? "h2" : "h1"} className="vlog-title">{activeVlog.title}</Typography>
             <Typography className="vlog-subtitle">{activeVlog.subtitle}</Typography>
 
             {newsForVlog(activeVlog) && (
@@ -1051,9 +937,15 @@ const VlogReview = () => {
           </Box>
           </>
         )}
+
+        {post && (
+          <Box sx={{ maxWidth: 800 }}>
+            <RelatedPosts section={post.section} currentId={post.id} />
+          </Box>
+        )}
       </Container>
       {canChatWithAi && <AgentChat section={post?.section} />}
-    </main>
+    </div>
   );
 };
 
