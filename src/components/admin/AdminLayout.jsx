@@ -12,6 +12,7 @@ import SmartToyIcon from "@mui/icons-material/SmartToy";
 import AutoAwesomeIcon from "@mui/icons-material/AutoAwesome";
 import PlaceIcon from "@mui/icons-material/Place";
 import WbSunnyIcon from "@mui/icons-material/WbSunny";
+import ReportProblemIcon from "@mui/icons-material/ReportProblem";
 import VersionBadge from "../layout/VersionBadge";
 import { useAdminAuth } from "../../contexts/AdminAuthContext";
 
@@ -21,7 +22,7 @@ const AdminLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const { logout } = useAdminAuth();
+  const { logout, isAdmin } = useAdminAuth();
 
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
@@ -36,6 +37,11 @@ const AdminLayout = () => {
     <div>
       <Toolbar />
       <List>
+        <ListItemButton component={NavLink} to="/admin/phan-anh" selected={location.pathname.startsWith('/admin/phan-anh')}>
+          <ListItemIcon><ReportProblemIcon /></ListItemIcon>
+          <ListItemText primary="Phản ánh" />
+        </ListItemButton>
+        {isAdmin && <>
         <ListItemButton component={NavLink} to="/admin/dashboard" selected={location.pathname === '/admin' || location.pathname.startsWith('/admin/dashboard')}>
           <ListItemIcon><DashboardIcon /></ListItemIcon>
           <ListItemText primary="Dashboard" />
@@ -72,6 +78,7 @@ const AdminLayout = () => {
           <ListItemIcon><AutoAwesomeIcon /></ListItemIcon>
           <ListItemText primary="Galaxy" />
         </ListItemButton>
+        </>}
       </List>
       <Box sx={{ px: 2, py: 1 }}>
         <VersionBadge />
@@ -87,7 +94,7 @@ const AdminLayout = () => {
             <MenuIcon />
           </IconButton>
           <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
-            Admin Dashboard
+            {isAdmin ? "Admin Dashboard" : "Xử lý phản ánh"}
           </Typography>
           <IconButton color="inherit" onClick={handleLogout} title="Đăng xuất">
             <LogoutIcon />

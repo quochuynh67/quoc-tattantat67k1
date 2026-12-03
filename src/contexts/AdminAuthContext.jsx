@@ -67,6 +67,8 @@ export const AdminAuthProvider = ({ children }) => {
   const role = roleLoading ? null : profile.role;
   const isAdmin = !!userId && role === "admin";
   const isTrader = isAdmin || (!!userId && role === "trader");
+  // Cán bộ xử lý phản ánh: chỉ vào được /admin/phan-anh
+  const isReportStaff = isAdmin || (!!userId && role === "officer");
 
   const login = async (email, password) => {
     setError(null);
@@ -108,7 +110,7 @@ export const AdminAuthProvider = ({ children }) => {
   };
 
   return (
-    <AdminAuthContext.Provider value={{ user, role, loading: loading || roleLoading, error, login, logout, isLoggedIn: !!user, isAdmin, isTrader }}>
+    <AdminAuthContext.Provider value={{ user, role, loading: loading || roleLoading, error, login, logout, isLoggedIn: !!user, isAdmin, isTrader, isReportStaff }}>
       {children}
     </AdminAuthContext.Provider>
   );
