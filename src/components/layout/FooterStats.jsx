@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import {
   getSections,
@@ -7,6 +7,7 @@ import {
   getVisitorCount,
   incrementVisitorCount,
 } from "../../lib/supabaseClient";
+import { whenIdle } from "../../utils/whenIdle";
 
 const fmt = (n) =>
   n >= 1000
@@ -59,13 +60,19 @@ const CARDS = [
 export default function FooterStats() {
   const location = useLocation();
   const [stats, setStats] = useState({ visitors: null, vlogs: null, posts: null, sections: null });
-
-  if (location.pathname.startsWith("/admin")) return null;
+  const wrapperRef = useRef(null);
+  const isAdmin = location.pathname.startsWith("/admin");
 
   useEffect(() => {
-    const alreadyCounted = sessionStorage.getItem("_phuTanVisited");
-
+    if (isAdmin) return undefined;
+    // Non-essential (#20): fetch once the page is loaded and idle, or earlier when the footer
+    // comes near the viewport; capped by a timeout so every visit is still counted.
+    let cancelled = false;
+    let started = false;
     const fetchStats = async () => {
+      if (started) return;
+      started = true;
+      const alreadyCounted = sessionStorage.getItem("_phuTanVisited");
       try {
         const [sections, posts, vlogs, visitors] = await Promise.all([
           getSections(),
@@ -75,6 +82,7 @@ export default function FooterStats() {
         ]);
 
         if (!alreadyCounted) sessionStorage.setItem("_phuTanVisited", "1");
+        if (cancelled) return;
 
         setStats({
           visitors,
@@ -87,11 +95,25 @@ export default function FooterStats() {
       }
     };
 
-    fetchStats();
-  }, []);
+    const cancelIdle = whenIdle(fetchStats, { timeoutMs: 6000 });
+    let observer = null;
+    if (typeof IntersectionObserver !== "undefined" && wrapperRef.current) {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) fetchStats();
+      }, { rootMargin: "400px" });
+      observer.observe(wrapperRef.current);
+    }
+    return () => {
+      cancelled = true;
+      cancelIdle();
+      observer?.disconnect();
+    };
+  }, [isAdmin]);
+
+  if (isAdmin) return null;
 
   return (
-    <div style={styles.wrapper} className="footer-stats-wrapper">
+    <div ref={wrapperRef} style={styles.wrapper} className="footer-stats-wrapper">
       <div style={styles.inner}>
         {/* heading */}
         <div style={styles.heading}>

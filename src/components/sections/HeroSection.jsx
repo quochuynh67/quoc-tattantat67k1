@@ -66,9 +66,10 @@ const HeroSection = () => {
         <img
           {...responsiveImageProps(hero.image, "100vw", { width: 828, widths: [640, 828, 1200, 1600] })}
           alt={hero.title}
-          fetchPriority="high"
+          // Below "Phú Tân hôm nay" on phones now: normal priority so it does not
+          // compete with the first screen (#20); still eager, so it is never hidden or late when visible
           loading="eager"
-          decoding="sync"
+          decoding="async"
           style={{
             position: 'absolute',
             inset: 0,

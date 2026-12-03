@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import VersionBadge from "./VersionBadge";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 
-// Thống kê cuối trang: chunk riêng, vẫn nạp ngay khi mở trang (để đếm lượt truy cập như cũ)
-// nhưng không nằm trong JS ban đầu
+// Thống kê cuối trang: chunk riêng, không nằm trong JS ban đầu. Số liệu (kể cả đếm lượt truy cập)
+// tải khi trang rảnh hoặc khi cuộn gần tới, tối đa sau ~6 s (FooterStats)
 const FooterStats = lazy(() => import("./FooterStats"));
 
 const SECTION_NAV = [
