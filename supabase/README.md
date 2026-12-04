@@ -42,6 +42,8 @@ Run these files in Supabase SQL Editor:
 
 Turnstile captcha (off until keys exist): `supabase secrets set TURNSTILE_SECRET_KEY=...`, `supabase functions deploy submit-form`, build with `VITE_TURNSTILE_SITE_KEY`, deploy the frontend, then run `UPDATE private.app_flags SET enabled = true WHERE name = 'captcha_required';`
 
+Galaxy legacy assets: trước khi chạy `galaxy_private_migration.sql`, dùng `VITE_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npm run galaxy:migrate-assets` để dry-run và tạo manifest/hash (mặc định không ghi file Storage). Sau khi review manifest, chạy thêm `--apply` để copy sang `galaxy-feature-assets/legacy/` mà không xóa nguồn; chỉ sau khi kiểm đủ hash/kích thước và signed URL mới chạy lại với `--apply --update-references` để cập nhật `site_settings`. Không xóa nguồn cũ trong cùng bước; giữ manifest để rollback.
+
 `schema.sql` creates:
 
 - `site_settings`

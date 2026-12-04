@@ -11,6 +11,7 @@
     "lint": "eslint .",
     "test": "node --test \"src/**/*.test.js\" \"supabase/functions/**/*.test.ts\" \"scripts/**/*.test.mjs\"",
     "verify:build": "node scripts/ci/verify-build.mjs",
+    "galaxy:migrate-assets": "node scripts/galaxy-migrate-assets.mjs",
     "generate:faq": "node scripts/generate-faq-from-website.mjs"
   },
   "devDependencies": {
