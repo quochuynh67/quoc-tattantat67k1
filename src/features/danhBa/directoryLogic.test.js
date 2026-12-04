@@ -119,3 +119,11 @@ test("lỗi thân thiện", () => {
   assert.match(friendlyDirectoryError({ message: 'relation "public.directory" does not exist' }), /migration/);
   assert.match(friendlyDirectoryError({ message: "duplicate key value violates unique constraint \"directory_category_name_key\"" }), /cùng tên/);
 });
+
+test("CSV thiếu cột: chỉ ghi cột có trong file, không xóa địa chỉ/tọa độ, không bật hiển thị (rủi ro QA 03/12)", () => {
+  const { rows, errors, columns } = csvToEntries("Nhóm,Tên,SĐT\ngovernment,UBND xã Phú Tân,0296 3123 456\n");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(columns.sort(), ["category", "name", "phone"]);
+  assert.deepEqual(Object.keys(rows[0]).sort(), ["category", "name", "phone"]);
+  for (const k of ["address", "latitude", "longitude", "published", "sort_order", "note"]) assert.ok(!(k in rows[0]), k);
+});

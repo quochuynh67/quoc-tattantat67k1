@@ -12,7 +12,7 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import DownloadIcon from "@mui/icons-material/Download";
 import {
-  CATEGORIES, CATEGORY_BY_KEY, filterEntries, sortEntries, validateEntry, csvToEntries, entriesToCsv, CSV_TEMPLATE,
+  CATEGORIES, CATEGORY_BY_KEY, filterEntries, sortEntries, validateEntry, csvToEntries, entriesToCsv, CSV_TEMPLATE, CSV_COLUMNS,
   formatPhone, hasCoords, friendlyDirectoryError,
 } from "../../features/danhBa/directoryLogic.js";
 import { listDirectory, saveEntry, deleteEntry, importEntries, invalidateDirectoryCache } from "../../features/danhBa/directoryApi";
@@ -112,6 +112,9 @@ function ImportDialog({ parsed, existing, onClose, onDone }) {
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <Typography sx={{ mb: 1 }}>
           <b>{parsed.rows.length}</b> dòng hợp lệ: {parsed.rows.length - updates} mục mới, {updates} mục đã có (cùng nhóm và tên) sẽ được cập nhật.
+          {parsed.columns && parsed.columns.length < CSV_COLUMNS.length && (
+            <> Chỉ cập nhật các cột có trong file: <b>{parsed.columns.map((k) => CSV_COLUMNS.find(([c]) => c === k)?.[1] || k).join(", ")}</b>; cột khác giữ nguyên.</>
+          )}
         </Typography>
         {parsed.errors.length > 0 && (
           <Alert severity="warning" sx={{ mb: 1 }}>

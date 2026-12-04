@@ -220,6 +220,9 @@ export function csvToEntries(text) {
   const header = table[0].map((h) => HEADER_TO_KEY[fold(h)] || null);
   const missing = ["category", "name"].filter((k) => !header.includes(k));
   if (missing.length) return { rows: [], errors: [`Thiếu cột: ${missing.map((k) => CSV_COLUMNS.find(([c]) => c === k)[1]).join(", ")}. Hãy dùng file mẫu.`] };
+  // Chỉ ghi các cột CÓ trong file: nhập lại CSV thiếu cột không được xóa địa chỉ/tọa độ hay bật hiển thị
+  // mục đang ẩn (rủi ro QA 03/12). Mục mới thiếu cột thì lấy mặc định của DB.
+  const columns = [...new Set(header.filter(Boolean))];
   const byKey = new Map();
   const errors = [];
   table.slice(1).forEach((cells, i) => {
@@ -227,9 +230,9 @@ export function csvToEntries(text) {
     header.forEach((k, j) => { if (k) obj[k] = cells[j]; });
     const { row, error } = validateEntry(obj);
     if (error) errors.push(`Dòng ${i + 2}: ${error}`);
-    else byKey.set(`${row.category}|${row.name}`, row);
+    else byKey.set(`${row.category}|${row.name}`, Object.fromEntries(columns.filter((k) => k in row).map((k) => [k, row[k]])));
   });
-  return { rows: [...byKey.values()], errors };
+  return { rows: [...byKey.values()], errors, columns };
 }
 
 const csvCell = (v) => {
