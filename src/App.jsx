@@ -9,6 +9,8 @@ import { SiteSettingsProvider, useSiteSettings } from "./contexts/SiteSettingsCo
 import { ToastProvider } from "./contexts/ToastContext";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
+import BottomNav from "./components/layout/BottomNav";
+import { isBottomNavHidden } from "./lib/navigation";
 import ScrollRestoration from "./components/ScrollRestoration";
 import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
 
@@ -96,12 +98,19 @@ const AppLayout = () => {
   const isAgriWorld = location.pathname === "/nong-nghiep-3d";
   const showSubmitFab = !isTrading && !isAdmin && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && canChatWithAi;
 
+  const showBottomNav = !isBottomNavHidden(location.pathname);
+  // Nút nổi (chat AI, đăng bài) và chân trang đọc biến --bottom-nav-offset để không bị thanh dưới che
+  useEffect(() => {
+    document.documentElement.classList.toggle("has-bottom-nav", showBottomNav);
+  }, [showBottomNav]);
+
   if (isJx2Browser) return null;
 
   return (
     <>
       <ScrollRestoration />
-      {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && <Header />}
+      {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && <Header showMobileMenu={!showBottomNav} />}
+      {showBottomNav && <BottomNav />}
       {showSubmitFab && (
         <NavLink to="/submit" className="submit-fab-button" title="Đăng bài / video">
           ✍️

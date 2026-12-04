@@ -1,134 +1,139 @@
 // src/components/layout/Header.jsx
-import React, { useState, useRef, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+// Desktop (≥ 769px): menu gọn một dòng – Trang chủ · Hôm nay · Tin tức · Chuyên mục ▾ · Tiện ích ▾ · Giải trí ▾ (#38).
+// Điện thoại: điều hướng nằm ở BottomNav; nút ☰ trên header chỉ còn ở trang không có thanh dưới (admin…).
+import React, { useState, useRef, useEffect, useCallback } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import ThemeToggle from "../ui/ThemeToggle";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
-import { TOOL_SECTIONS, openTool } from "../../lib/tools";
+import { openTool, toolSectionsFor } from "../../lib/tools";
+import { visibleSections } from "../../lib/navigation";
+import ToolGroupList from "./ToolGroupList";
 import logo96 from "../../assets/logo-67k1-96.webp";
 import logo144 from "../../assets/logo-67k1-144.webp";
 
-// Map from slug → { to, label } for nav rendering
-const SECTION_NAV = [
-  { slug: "news", to: "/news", label: "Tin tức" },
-  { slug: "places", to: "/places", label: "Địa điểm" },
-  { slug: "food", to: "/food", label: "Ẩm thực" },
-  { slug: "beautyHealth", to: "/beauty-health", label: "Làm đẹp" },
-  { slug: "agriculture", to: "/agriculture", label: "Nông nghiệp" },
-  { slug: "health", to: "/health", label: "Sức khỏe" },
-];
+const linkClass = ({ isActive }) => (isActive ? "active" : "");
 
-const Header = () => {
-  const [toolsOpen, setToolsOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const toolsRef = useRef(null);
-  const { showOtherTab, visibleSectionSlugs } = useSiteSettings();
-  const navigate = useNavigate();
-
-  const handleToolClick = (url) => {
-    setToolsOpen(false);
-    setMobileMenuOpen(false);
-    openTool(url, navigate);
-  };
-
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+/** Nút mở bảng thả xuống: Esc / bấm ra ngoài để đóng, trả focus về nút. */
+function NavDropdown({ id, label, active, wide = false, children, openId, setOpenId }) {
+  const open = openId === id;
+  const wrapRef = useRef(null);
+  const triggerRef = useRef(null);
+  const close = useCallback((returnFocus) => {
+    setOpenId(null);
+    if (returnFocus) triggerRef.current?.focus();
+  }, [setOpenId]);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (toolsRef.current && !toolsRef.current.contains(e.target)) {
-        setToolsOpen(false);
-      }
-    };
-    const handleEscape = (e) => {
-      if (e.key === "Escape") setToolsOpen(false);
-    };
-    if (toolsOpen) document.addEventListener("mousedown", handleClickOutside);
-    if (toolsOpen) document.addEventListener("keydown", handleEscape);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [toolsOpen]);
+    if (!open) return undefined;
+    const onDown = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) close(false); };
+    const onKey = (e) => { if (e.key === "Escape") close(true); };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open, close]);
+
+  return (
+    <div ref={wrapRef} className="tools-menu-wrap"
+      onBlur={(e) => { if (open && wrapRef.current && !wrapRef.current.contains(e.relatedTarget) && e.relatedTarget) close(false); }}>
+      <button ref={triggerRef} type="button" onClick={() => setOpenId(open ? null : id)}
+        className={`tools-trigger ${open || active ? "active" : ""}`} aria-expanded={open} aria-controls={`${id}-panel`}>
+        <span>{label}</span><span aria-hidden="true" className="tools-caret">▾</span>
+      </button>
+      {open && (
+        <div id={`${id}-panel`} className={`tools-popover${wide ? "" : " tools-popover-narrow"}`} role="region" aria-label={label}>
+          {children(() => close(false))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Header = ({ showMobileMenu = true }) => {
+  const [openId, setOpenId] = useState(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { showOtherTab, visibleSectionSlugs } = useSiteSettings();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Đổi trang thì đóng mọi bảng
+  useEffect(() => { setOpenId(null); setMobileMenuOpen(false); }, [pathname]);
+
+  const sections = visibleSections(visibleSectionSlugs);
+  const news = sections.find((s) => s.slug === "news");
+  const otherSections = sections.filter((s) => s.slug !== "news");
+  const pick = (url) => { setOpenId(null); setMobileMenuOpen(false); openTool(url, navigate); };
+  const inSections = otherSections.some((s) => pathname === s.to);
+  const toolUrls = (menu) => toolSectionsFor(menu).flatMap((g) => g.tools.map((t) => t.url));
+  const inMenu = (menu) => toolUrls(menu).some((u) => u.startsWith("/") && u !== "/" && pathname.startsWith(u));
 
   return (
     <header className="site-header">
-      <div className="header container">
-      <NavLink to="/" className="brand" onClick={closeMobileMenu} aria-label="Về trang chủ">
-        <span className="brand-mark" aria-hidden="true">
-          <img src={logo96} srcSet={`${logo96} 2x, ${logo144} 3x`} width="48" height="48" alt="" />
-        </span>
-        <span className="brand-copy">
-          <strong>Tất tần tật Phú Tân</strong>
-          <small>An Giang · 67K1</small>
-        </span>
-      </NavLink>
-      <button className="mobile-menu-button" onClick={() => setMobileMenuOpen((value) => !value)} aria-expanded={mobileMenuOpen} aria-label="Mở menu">
-        <span /> <span /> <span />
-      </button>
-      <nav className={`nav ${mobileMenuOpen ? "is-open" : ""}`}>
-        <NavLink to="/" end onClick={closeMobileMenu} className={({ isActive }) => (isActive ? "active" : "")}>Trang chủ</NavLink>
-        <NavLink to="/phu-tan-hom-nay" onClick={closeMobileMenu} aria-label="Phú Tân hôm nay" title="Phú Tân hôm nay" className={({ isActive }) => (isActive ? "active" : "")}>☀️</NavLink>
-        {SECTION_NAV.filter((s) => !visibleSectionSlugs || visibleSectionSlugs.has(s.slug)).map((s) => (
-          <NavLink key={s.slug} to={s.to} onClick={closeMobileMenu} className={({ isActive }) => (isActive ? "active" : "")}>
-            {s.label}
-          </NavLink>
-        ))}
+      <div className={`header container${showMobileMenu ? "" : " no-mobile-menu"}`}>
+        <NavLink to="/" className="brand" aria-label="Về trang chủ">
+          <span className="brand-mark" aria-hidden="true">
+            <img src={logo96} srcSet={`${logo96} 2x, ${logo144} 3x`} width="48" height="48" alt="" />
+          </span>
+          <span className="brand-copy">
+            <strong>Tất tần tật Phú Tân</strong>
+            <small>An Giang · 67K1</small>
+          </span>
+        </NavLink>
 
-        {/* Other Menu */}
-        {showOtherTab && (
-          <div ref={toolsRef} className="tools-menu-wrap">
-            <button
-              onClick={() => setToolsOpen(!toolsOpen)}
-              className={`tools-trigger ${toolsOpen ? "active" : ""}`}
-              aria-expanded={toolsOpen}
-              aria-haspopup="dialog"
-            >
-              <span>Tiện ích</span>
-            </button>
-            {toolsOpen && (
-              <>
-                <div className="tools-backdrop" onClick={() => setToolsOpen(false)} />
-                <div className="tools-popover" role="dialog" aria-label="Kho tiện ích">
-                  <div className="tools-popover-head">
-                    <div><strong>Kho tiện ích</strong><small>Công cụ hữu ích cho bà con</small></div>
-                    <button onClick={() => setToolsOpen(false)} aria-label="Đóng kho tiện ích">✕</button>
-                  </div>
-                  <div className="tools-groups">
-                {TOOL_SECTIONS.map((group) => (
-                  <section key={group.section} className="tools-group">
-                    <h3>{group.section}</h3>
-                    <div className="tools-list">
-                      {group.tools.map((tool) => {
-                        const comingSoon = !tool.url || tool.url === "#";
-                        return (
-                          <button
-                            key={tool.id}
-                            onClick={() => handleToolClick(tool.url)}
-                            disabled={comingSoon}
-                            className="tool-item"
-                          >
-                            <span className="tool-item-icon" style={{ background: tool.gradient }}>
-                              {tool.icon}
-                            </span>
-                            <span className="tool-item-copy">
-                              <strong>{tool.label}</strong>
-                              <small>
-                                {comingSoon ? "Sắp ra mắt" : tool.tagline}
-                              </small>
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </div>
+        {showMobileMenu && (
+          <button type="button" className="mobile-menu-button" onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-expanded={mobileMenuOpen} aria-controls="site-nav" aria-label={mobileMenuOpen ? "Đóng menu" : "Mở menu"}>
+            <span /> <span /> <span />
+          </button>
         )}
-      </nav>
-      <ThemeToggle />
+
+        <nav id="site-nav" aria-label="Menu chính" className={`nav ${mobileMenuOpen ? "is-open" : ""}`}>
+          <NavLink to="/" end className={linkClass}>Trang chủ</NavLink>
+          <NavLink to="/phu-tan-hom-nay" className={linkClass}><span aria-hidden="true">☀️ </span>Hôm nay</NavLink>
+          {news && <NavLink to={news.to} className={linkClass}>{news.label}</NavLink>}
+
+          {/* Điện thoại (menu ☰ ở trang không có thanh dưới): liệt kê thẳng các mục */}
+          {otherSections.map((s) => (
+            <NavLink key={s.slug} to={s.to} className={`nav-mobile-only ${pathname === s.to ? "active" : ""}`}>{s.label}</NavLink>
+          ))}
+
+          {otherSections.length > 0 && (
+            <div className="nav-desktop-only">
+              <NavDropdown id="nav-sections" label="Chuyên mục" active={inSections} openId={openId} setOpenId={setOpenId}>
+                {(close) => (
+                  <ul className="nav-dropdown-list">
+                    {otherSections.map((s) => (
+                      <li key={s.slug}>
+                        <NavLink to={s.to} onClick={close} className={linkClass}><span aria-hidden="true">{s.icon}</span> {s.label}</NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </NavDropdown>
+            </div>
+          )}
+
+          {showOtherTab && (
+            <>
+              <NavDropdown id="nav-tools" label="Tiện ích" wide active={inMenu("tienich")} openId={openId} setOpenId={setOpenId}>
+                {() => (
+                  <>
+                    <div className="tools-popover-head"><div><strong>Tiện ích</strong><small>Dịch vụ và công cụ cho bà con</small></div></div>
+                    <ToolGroupList sections={toolSectionsFor("tienich")} onPick={pick} />
+                  </>
+                )}
+              </NavDropdown>
+              <NavDropdown id="nav-fun" label="Giải trí" wide active={inMenu("giaitri")} openId={openId} setOpenId={setOpenId}>
+                {() => (
+                  <>
+                    <div className="tools-popover-head"><div><strong>Giải trí</strong><small>Trò chơi và công cụ sáng tạo</small></div></div>
+                    <ToolGroupList sections={toolSectionsFor("giaitri")} onPick={pick} />
+                  </>
+                )}
+              </NavDropdown>
+            </>
+          )}
+        </nav>
+        <ThemeToggle />
       </div>
     </header>
   );

@@ -147,7 +147,7 @@ export default function AgentChatDashboard() {
   const fabColor = agent?.color ?? "#333";
 
   return (
-    <Box ref={rootRef} sx={{ position: "fixed", bottom: 24, left: 24, zIndex: 1400 }}>
+    <Box ref={rootRef} sx={{ position: "fixed", bottom: "calc(24px + var(--bottom-nav-offset, 0px))", left: 24, zIndex: 1400 }}>
 
       {/* Agent picker popup */}
       <Box sx={{

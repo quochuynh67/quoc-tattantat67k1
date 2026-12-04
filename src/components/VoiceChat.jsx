@@ -146,7 +146,7 @@ export default function VoiceChat() {
       {/* Floating panel */}
       <Box sx={{
         position: "fixed",
-        bottom: 96,
+        bottom: "calc(96px + var(--bottom-nav-offset, 0px))",
         right: { xs: "auto", sm: 24 },
         left: { xs: 16, sm: "auto" },
         zIndex: 1500,
@@ -286,7 +286,7 @@ export default function VoiceChat() {
         onClick={() => setOpen((v) => !v)}
         sx={{
           position: "fixed",
-          bottom: 24,
+          bottom: "calc(24px + var(--bottom-nav-offset, 0px))",
           right: { xs: "auto", sm: 24 },
           left: { xs: 16, sm: "auto" },
           zIndex: 1500,

@@ -500,7 +500,7 @@ const DisclaimerSticker = () => {
   const [open, setOpen] = useState(true);
   return (
     <Box sx={{
-      position: "fixed", bottom: 20, right: 16, zIndex: 1300,
+      position: "fixed", bottom: "calc(20px + var(--bottom-nav-offset, 0px))", right: 16, zIndex: 1300,
       display: "flex", alignItems: "flex-end", gap: 1, pointerEvents: "none",
     }}>
       {open && (

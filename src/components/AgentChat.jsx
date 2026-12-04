@@ -129,12 +129,13 @@ export default function AgentChat({ section, variant = "float" }) {
       ref={panelRef}
       sx={{
         position: "fixed",
-        bottom: variant === "float" ? 96 : 24,
+        bottom: variant === "float" ? "calc(96px + var(--bottom-nav-offset, 0px))" : "calc(24px + var(--bottom-nav-offset, 0px))",
         right: { xs: "auto", sm: 24 },
         left: { xs: 16, sm: "auto" },
         zIndex: 1400,
         width: { xs: "calc(100vw - 32px)", sm: 350 },
         height: 480,
+        maxHeight: "calc(100dvh - 180px - var(--bottom-nav-offset, 0px))",
         display: "flex",
         flexDirection: "column",
         borderRadius: 3,
@@ -263,7 +264,7 @@ export default function AgentChat({ section, variant = "float" }) {
         ref={triggerRef}
         onClick={handleOpen}
         sx={{
-          position: "fixed", bottom: 24,
+          position: "fixed", bottom: "calc(24px + var(--bottom-nav-offset, 0px))",
           right: { xs: "auto", sm: 24 },
           left: { xs: 16, sm: "auto" },
           zIndex: 1400,
