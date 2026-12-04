@@ -24,7 +24,7 @@ import SaveIcon from "@mui/icons-material/Save";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
 import MusicNoteIcon from "@mui/icons-material/MusicNote";
 import { getSiteSetting, upsertSiteSetting } from "../../lib/phuTanApi";
-import { uploadGalaxyImage, uploadGalaxyTimelineImage } from "../../lib/supabaseClient";
+import { uploadGalaxyImage, uploadGalaxyTimelineImage, resolveGalaxyAssetUrl, galaxyAssetPath, galaxyAssetRef } from "../../lib/supabaseClient";
 
 const DEFAULT_GALAXY = {
   memories: [],
@@ -228,13 +228,14 @@ export default function GalaxySettings() {
   const [newBgm, setNewBgm] = useState("");
 
   useEffect(() => {
-    getSiteSetting("galaxy").then((value) => {
+    getSiteSetting("galaxy").then(async (value) => {
       if (value && typeof value === "object") {
+        const resolve = async (items = []) => Promise.all(items.map(async (item) => ({ ...item, img: await resolveGalaxyAssetUrl(item.img).catch(() => item.img) })));
         setGalaxy({
-          memories: value.memories ?? [],
-          bgm: value.bgm ?? [],
+          memories: await resolve(value.memories ?? []),
+          bgm: await Promise.all((value.bgm ?? []).map((url) => resolveGalaxyAssetUrl(url).catch(() => url))),
           auto_switch_planet: value.auto_switch_planet ?? true,
-          timeline: value.timeline ?? [],
+          timeline: await resolve(value.timeline ?? []),
         });
       }
       setLoading(false);
@@ -246,7 +247,9 @@ export default function GalaxySettings() {
 
   const handleSave = async () => {
     setSaving(true);
-    const { error } = await upsertSiteSetting("galaxy", galaxy);
+    const persistAsset = (value) => galaxyAssetPath(value) ? galaxyAssetRef(galaxyAssetPath(value)) : value;
+    const payload = { ...galaxy, memories: galaxy.memories.map((m) => ({ ...m, img: persistAsset(m.img) })), timeline: (galaxy.timeline || []).map((m) => ({ ...m, img: persistAsset(m.img) })), bgm: galaxy.bgm.map(persistAsset) };
+    const { error } = await upsertSiteSetting("galaxy", payload);
     setSaving(false);
     showSnack(
       error ? "Lưu thất bại: " + error.message : "✅ Đã lưu Galaxy settings!",

@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { useNavigate } from "react-router-dom";
 import { useAdminAuth } from "../contexts/AdminAuthContext";
 import { getSiteSetting } from "../lib/phuTanApi";
+import { resolveGalaxyAssetUrl } from "../lib/supabaseClient";
 
 // ── localStorage helpers ─────────────────────────────────────────────────────
 
@@ -2263,20 +2264,18 @@ export default function GalaxyCards() {
       // Memories → cards
       const memories = Array.isArray(value.memories) ? value.memories : [];
       if (memories.length > 0) {
-        setCards(
-          memories.map((m, i) => ({
+        Promise.all(memories.map(async (m, i) => ({
             id: `sb_${i}`,
-            imageUrl: processDriveUrl(m.img || "", 400),
-            fullImageUrl: processDriveUrl(m.img || "", 1200),
+            imageUrl: processDriveUrl(await resolveGalaxyAssetUrl(m.img || ""), 400),
+            fullImageUrl: processDriveUrl(await resolveGalaxyAssetUrl(m.img || ""), 1200),
             quote: m.quote || "",
             author: m.author || "",
-          }))
-        );
+          }))).then(setCards);
       }
 
       // BGM playlist
-      const bgm = Array.isArray(value.bgm) ? value.bgm.filter(Boolean).map(processDriveUrl) : [];
-      setBgmList(bgm);
+      const bgm = Array.isArray(value.bgm) ? value.bgm.filter(Boolean) : [];
+      Promise.all(bgm.map((url) => resolveGalaxyAssetUrl(url).catch(() => url))).then((urls) => setBgmList(urls.map(processDriveUrl)));
 
       // Auto switch planet
       if (typeof value.auto_switch_planet === "boolean") {
@@ -2285,7 +2284,7 @@ export default function GalaxyCards() {
 
       // Timeline milestones
       if (Array.isArray(value.timeline)) {
-        setTimeline(value.timeline);
+        Promise.all(value.timeline.map(async (item) => ({ ...item, img: await resolveGalaxyAssetUrl(item.img || "").catch(() => item.img || "") }))).then(setTimeline);
       }
     });
   }, [isAdmin]);

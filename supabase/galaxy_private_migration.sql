@@ -3,6 +3,12 @@
 -- Policy RESTRICTIVE được AND với mọi policy khác, kể cả policy tạo tay trên dashboard.
 BEGIN;
 
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES ('galaxy-feature-assets', 'galaxy-feature-assets', false, 5242880,
+  ARRAY['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/ogg','audio/wav','audio/mp4'])
+ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = 5242880,
+  allowed_mime_types = EXCLUDED.allowed_mime_types;
+
 DO $$
 BEGIN
   IF to_regprocedure('public.is_admin()') IS NULL THEN

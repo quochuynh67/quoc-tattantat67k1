@@ -431,34 +431,43 @@ export const uploadPostImage = async (file) => {
 
 export const uploadGalaxyImage = async (file) => {
   file = await imageToWebp(file);
-  try {
-    await supabase.storage.createBucket('galaxy-feature-assets', { public: true });
-  } catch (e) {
-    // ignore if already exists
-  }
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
   const filePath = `images/${fileName}`;
   const { error } = await supabase.storage.from('galaxy-feature-assets').upload(filePath, file);
   if (error) throw error;
-  const { data: publicUrlData } = supabase.storage.from('galaxy-feature-assets').getPublicUrl(filePath);
-  return publicUrlData.publicUrl;
+  const { data: signed, error: signError } = await supabase.storage.from('galaxy-feature-assets').createSignedUrl(filePath, 3600);
+  if (signError) throw signError;
+  return signed.signedUrl;
+};
+
+const GALAXY_BUCKET = "galaxy-feature-assets";
+export const galaxyAssetRef = (path: string) => `supabase://${GALAXY_BUCKET}/${path}`;
+export const galaxyAssetPath = (value?: string | null): string | null => {
+  if (!value) return null;
+  const marker = `supabase://${GALAXY_BUCKET}/`;
+  if (value.startsWith(marker)) return value.slice(marker.length);
+  const match = value.match(new RegExp(`/object/(?:public|sign)/${GALAXY_BUCKET}/([^?]+)`));
+  return match ? decodeURIComponent(match[1]) : null;
+};
+export const resolveGalaxyAssetUrl = async (value?: string | null): Promise<string> => {
+  const path = galaxyAssetPath(value);
+  if (!path) return value || "";
+  const { data, error } = await supabase.storage.from(GALAXY_BUCKET).createSignedUrl(path, 3600);
+  if (error) throw error;
+  return data.signedUrl;
 };
 
 export const uploadGalaxyTimelineImage = async (file) => {
   file = await imageToWebp(file);
-  try {
-    await supabase.storage.createBucket('galaxy-feature-assets', { public: true });
-  } catch (e) {
-    // ignore if already exists
-  }
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
   const filePath = `timeline/${fileName}`;
   const { error } = await supabase.storage.from('galaxy-feature-assets').upload(filePath, file);
   if (error) throw error;
-  const { data: publicUrlData } = supabase.storage.from('galaxy-feature-assets').getPublicUrl(filePath);
-  return publicUrlData.publicUrl;
+  const { data: signed, error: signError } = await supabase.storage.from('galaxy-feature-assets').createSignedUrl(filePath, 3600);
+  if (signError) throw signError;
+  return signed.signedUrl;
 };
 
 export const uploadTimelineImage = async (file) => {
