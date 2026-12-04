@@ -71,3 +71,15 @@ test("khung SPA dự phòng: không canonical/og:url trỏ trang chủ", () => {
   assert.ok(!html.includes('rel="canonical"') && !html.includes("og:url"));
   assert.ok(html.includes('src="/assets/index-abc.js"'));
 });
+
+test("#15 tin chính quyền: dựng sẵn OG (ảnh bìa riêng, og:type article) và vào sitemap", () => {
+  const { pages, sitemap } = buildPages({ govPosts: [{ slug: "thong-bao-hop-dan", kind: "thong-bao", title: "Thông báo họp dân ấp Phú Hòa", body: "Họp lúc 8h tại nhà văn hóa.", cover_url: "https://x.test/a.jpg", issuer: "UBND xã", published_at: "2026-12-01T00:00:00Z" }] });
+  const page = pages.find((p) => p.pathName === "/chinh-quyen/thong-bao-hop-dan");
+  assert.ok(page);
+  const html = renderPage("<html><head><title>x</title></head><body></body></html>", page);
+  assert.match(html, /og:image" content="https:\/\/x\.test\/a\.jpg"/);
+  assert.match(html, /og:type" content="article"/);
+  assert.match(html, /Họp lúc 8h/);
+  assert.ok(sitemap.some((s) => s.loc === "/chinh-quyen/thong-bao-hop-dan"));
+  assert.ok(!sitemap.some((s) => s.loc === "/chinh-quyen"), "trang danh sách noindex khi chưa có nội dung");
+});

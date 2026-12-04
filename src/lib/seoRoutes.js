@@ -23,6 +23,8 @@ export const ROUTE_META = {
   "/mua-nuoc-noi": { title: "Mùa nước nổi Phú Tân", description: "Trải nghiệm mùa nước nổi miền Tây ở Phú Tân, An Giang." },
   // #13: noindex cho tới khi có ≥ 15 thủ tục được cán bộ xác nhận (khi đó bỏ robots để vào sitemap)
   "/thu-tuc": { title: "Thủ tục hành chính xã Phú Tân – hồ sơ, lệ phí, biểu mẫu", description: "Hướng dẫn giấy tờ cần chuẩn bị, lệ phí, thời hạn, nơi nộp và biểu mẫu tải về cho thủ tục hộ tịch, đất đai, BHYT ở xã Phú Tân.", robots: "noindex, follow" },
+  // #15: noindex tới khi có bài được UBND xác nhận (từng bài vẫn vào sitemap khi có)
+  "/chinh-quyen": { title: "Tin tức chính quyền xã Phú Tân – thông báo, văn bản, bản tin", description: "Thông báo, tin hoạt động, văn bản và bản tin tuần của UBND xã Phú Tân, ghi rõ nguồn và cán bộ xác nhận.", robots: "noindex, follow" },
   "/tim-kiem": { title: "Tìm kiếm – Tất tần tật Phú Tân", description: "Tìm tin tức, địa điểm, món ăn và số điện thoại ở Phú Tân.", robots: "noindex, follow" },
 };
 

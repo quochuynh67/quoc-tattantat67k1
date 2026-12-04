@@ -42,13 +42,15 @@ async function rest(table, query) {
 
 async function loadData() {
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE_URL) || !ANON) throw new Error("thiếu VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY thật");
-  const [sections, posts, places, events] = await Promise.all([
+  const [sections, posts, places, events, govPosts] = await Promise.all([
     rest("content_sections", "select=slug,title,description,hide"),
     rest("content_items", "select=id,title,excerpt,description,image_url,published_date,updated_at,section_slug&is_published=eq.true&order=published_date.desc.nullslast&limit=2000"),
     rest("places", "select=slug,kind,name,summary,address,phone,latitude,longitude,image_url,opening_hours,updated_at&is_published=eq.true&limit=1000").catch(() => []),
     rest("local_events", "select=id,title,description,location,starts_at,ends_at,all_day,is_sample&published=eq.true&order=starts_at.asc&limit=200").catch(() => []),
+    // #15: RLS chỉ trả bài chính quyền đã xuất bản + đã xác nhận; bảng chưa tạo → []
+    rest("gov_posts", "select=slug,kind,title,summary,body,cover_url,issuer,published_at,updated_at&order=published_at.desc&limit=500").catch(() => []),
   ]);
-  return { sections, posts, places, events };
+  return { sections, posts, places, events, govPosts };
 }
 
 // ── head ────────────────────────────────────────────────────────────────────
@@ -102,7 +104,7 @@ const crumbs = (items) => ({
 const ORG = { "@id": `${SITE_URL}/#organization` };
 
 // ── trang ───────────────────────────────────────────────────────────────────
-export function buildPages({ sections = [], posts = [], places = [], events = [] }) {
+export function buildPages({ sections = [], posts = [], places = [], events = [], govPosts = [] }) {
   const hidden = new Set(sections.filter((s) => s.hide).map((s) => s.slug));
   const sectionTitle = Object.fromEntries(sections.map((s) => [s.slug, s.title]));
   const pages = [];
@@ -181,6 +183,24 @@ export function buildPages({ sections = [], posts = [], places = [], events = []
       ],
     });
     sitemap.push({ loc: p, lastmod: day(pl.updated_at), changefreq: "monthly", priority: "0.6" });
+  }
+
+  // #15 Tin chính quyền: dựng sẵn meta + ảnh xem trước cho Zalo/Facebook (bot không chạy JS)
+  for (const g of govPosts) {
+    if (!g?.slug || !g.title) continue;
+    const p = `/chinh-quyen/${g.slug}`;
+    const description = plainExcerpt(g.summary || g.body || g.title);
+    const image = httpsImage(g.cover_url);
+    pages.push({
+      pathName: p, title: `${g.title} – Tin chính quyền Phú Tân`, description, image, imageAlt: g.title, type: "article",
+      graph: [
+        { "@type": "NewsArticle", headline: g.title.slice(0, 110), description, url: absoluteUrl(p), ...(image ? { image } : {}),
+          ...(g.published_at ? { datePublished: g.published_at } : {}), ...(g.updated_at ? { dateModified: g.updated_at } : {}),
+          author: { "@type": "GovernmentOrganization", name: g.issuer || "UBND xã Phú Tân" }, publisher: { "@id": `${SITE_URL}/#organization` } },
+        crumbs([["Trang chủ", "/"], ["Tin chính quyền", "/chinh-quyen"], [g.title, p]]),
+      ],
+    });
+    sitemap.push({ loc: p, lastmod: day(g.updated_at || g.published_at), changefreq: "monthly", priority: "0.7" });
   }
 
   sitemap.unshift({ loc: "/", changefreq: "daily", priority: "1.0" });
