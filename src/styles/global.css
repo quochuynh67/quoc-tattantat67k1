@@ -568,8 +568,8 @@ html.dark .MuiOutlinedInput-notchedOutline {
   top: 14px;
   right: 16px;
   z-index: 1200;
-  width: 40px;
-  height: 40px;
+  width: var(--touch-target);
+  height: var(--touch-target);
   border: 1px solid rgba(0, 0, 0, 0.08) !important;
   color: var(--color-primary) !important;
   background: var(--color-surface) !important;
@@ -2437,3 +2437,13 @@ html.contrast-high :focus-visible { outline-width: 3px !important; }
 .install-banner button { min-height: 44px; padding: 0 16px; border-radius: 12px; font: 700 var(--text-body) var(--font-body); cursor: pointer; }
 .install-primary { border: 0; background: var(--color-primary); color: var(--color-on-primary, #fff); }
 .install-later { border: 1px solid var(--color-border); background: transparent; color: var(--color-text); }
+
+/* ── #22 Vùng bấm ≥ 44px (WCAG 2.5.5, người lớn tuổi) ──────────────── */
+.brand { min-height: var(--touch-target); }
+.MuiChip-clickable { min-height: var(--touch-target) !important; }
+.MuiIconButton-root { min-width: var(--touch-target); min-height: var(--touch-target); }
+.site-footer-links a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+.site-footer-brand { display: inline-flex !important; align-items: center; min-height: var(--touch-target); }
+.MuiIconButton-root { min-width: var(--touch-target) !important; min-height: var(--touch-target) !important; }
+.leaflet-bar a { width: var(--touch-target) !important; height: var(--touch-target) !important; line-height: var(--touch-target) !important; }
+.version-badge-button { min-height: var(--touch-target); }

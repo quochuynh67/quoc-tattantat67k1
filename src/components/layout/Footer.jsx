@@ -40,6 +40,7 @@ const Footer = () => {
         <div>
           <Link
             to="/"
+            className="site-footer-brand"
             style={{
               fontFamily: "var(--font-display)",
               fontSize: "1.2rem",
@@ -53,7 +54,7 @@ const Footer = () => {
             Cổng thông tin địa phương Phú Tân 67K1 (An Giang)
           </span>
         </div>
-        <nav style={{ display: "flex", flexWrap: "wrap", gap: "4px 0" }}>
+        <nav aria-label="Liên kết chân trang" className="site-footer-links" style={{ display: "flex", flexWrap: "wrap", gap: "0" }}>
           <Link to="/" style={{ marginRight: "1rem" }}>Trang chủ</Link>
           {SECTION_NAV
             .filter((s) => !visibleSectionSlugs || visibleSectionSlugs.has(s.slug))

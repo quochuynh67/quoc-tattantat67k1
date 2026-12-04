@@ -14,7 +14,7 @@ export default function VersionBadge() {
 
   return (
     <div style={{ fontSize: "0.75rem", lineHeight: 1.6, color: "inherit" }}>
-      <button
+      <button className="version-badge-button"
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
