@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useMemo, useState } from "react";
+import MarketBoard from "../features/choQue/MarketBoard";
 import { Helmet } from "react-helmet-async";
 import "./CommunityHub.css";
 import { TodayBoard } from "../features/today/components/TodayBoard";
@@ -13,20 +14,12 @@ const TABS = [
   ["market", "🧺", "Chợ quê"], ["report", "📍", "Phản ánh"], ["farm", "🌾", "Sổ mùa vụ"],
 ];
 
-const DEFAULT_MARKET = [
-  { id: 1, type: "Bán", title: "Rau cải vườn mới cắt", place: "Phú Tân", price: "Liên hệ", phone: "", age: "Hôm nay" },
-  { id: 2, type: "Cần thuê", title: "Máy gặt cho 3 công lúa", place: "Tân Trung", price: "Thỏa thuận", phone: "", age: "Hôm nay" },
-  { id: 3, type: "Cho tặng", title: "Cây giống còn dư", place: "Phú An", price: "Miễn phí", phone: "", age: "Hôm qua" },
-];
-
-
 const readLocal = (key, fallback) => {
   try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
 };
 
 const CommunityHub = () => {
   const [tab, setTab] = useState("today");
-  const [market, setMarket] = useState(() => readLocal("pt-market", DEFAULT_MARKET));
   const [farmRows, setFarmRows] = useState(() => readLocal("pt-farm-log", []));
   const [toast, setToast] = useState("");
   const today = new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date());
@@ -34,11 +27,6 @@ const CommunityHub = () => {
   const save = (key, value, setter) => { localStorage.setItem(key, JSON.stringify(value)); setter(value); setToast("Đã lưu an toàn trên thiết bị này"); setTimeout(() => setToast(""), 2500); };
   const totals = useMemo(() => farmRows.reduce((a, x) => ({ income: a.income + Number(x.income || 0), cost: a.cost + Number(x.cost || 0) }), { income: 0, cost: 0 }), [farmRows]);
 
-  const submitMarket = (e) => {
-    e.preventDefault(); const f = new FormData(e.currentTarget);
-    const item = { id: Date.now(), type: f.get("type"), title: f.get("title"), place: f.get("place"), price: f.get("price") || "Liên hệ", phone: f.get("phone"), age: "Vừa đăng" };
-    save("pt-market", [item, ...market], setMarket); e.currentTarget.reset();
-  };
   const submitFarm = (e) => {
     e.preventDefault(); const f = new FormData(e.currentTarget);
     const row = { id: Date.now(), date: f.get("date"), activity: f.get("activity"), cost: f.get("cost"), income: f.get("income") };
@@ -71,8 +59,8 @@ const CommunityHub = () => {
       </section>}
 
       {tab === "market" && <section className="hub-panel">
-        <div className="hub-heading"><div><span className="eyebrow">MUA BÁN GẦN NHÀ</span><h2>Chợ quê</h2><p>Tin lưu trên thiết bị; gọi trực tiếp, không chuyển tiền khi chưa xác minh.</p></div></div>
-        <div className="split-layout"><form className="hub-form" onSubmit={submitMarket}><h3>Đăng tin nhanh</h3><label>Nhu cầu<select name="type"><option>Bán</option><option>Mua</option><option>Cần thuê</option><option>Cho tặng</option></select></label><label>Nội dung<input required name="title" placeholder="Ví dụ: Bán 50kg xoài…" /></label><div className="form-row"><label>Khu vực<input required name="place" /></label><label>Giá<input name="price" placeholder="Thỏa thuận" /></label></div><label>Số điện thoại<input name="phone" inputMode="tel" placeholder="Tùy chọn" /></label><button className="primary-action">Lưu tin trên máy</button></form><div className="feed-list">{market.map(x => <article key={x.id}><span className="listing-type">{x.type}</span><div><h3>{x.title}</h3><p>📍 {x.place} · {x.age}</p><strong>{x.price}</strong></div>{x.phone && <a href={`tel:${x.phone}`}>Gọi</a>}</article>)}</div></div>
+        <div className="hub-heading"><div><span className="eyebrow">MUA BÁN GẦN NHÀ</span><h2>Chợ quê</h2><p>Tin mua bán gần nhà, đã kiểm duyệt.</p></div></div>
+        <MarketBoard />
       </section>}
 
       {tab === "report" && <section className="hub-panel">
