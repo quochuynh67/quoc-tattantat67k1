@@ -1,7 +1,7 @@
 // Chạy: node --test scripts/build/seo-pages.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { renderPage, buildPages, sitemapXml } from "./seo-pages.mjs";
+import { renderPage, buildPages, sitemapXml, appShell } from "./seo-pages.mjs";
 
 const template = `<!doctype html><html lang="vi"><head>
   <title>Trang chủ</title>
@@ -64,4 +64,10 @@ test("không có dữ liệu (CI): vẫn có trang tĩnh và sitemap tối thi�
   const { pages, sitemap } = buildPages({});
   assert.ok(pages.some((p) => p.pathName === "/danh-ba"));
   assert.ok(sitemap.length >= 10);
+});
+
+test("khung SPA dự phòng: không canonical/og:url trỏ trang chủ", () => {
+  const html = appShell(template.replace("<!-- Open Graph -->", '<meta data-seo property="og:url" content="https://tattantat67k1.web.app/" />'));
+  assert.ok(!html.includes('rel="canonical"') && !html.includes("og:url"));
+  assert.ok(html.includes('src="/assets/index-abc.js"'));
 });

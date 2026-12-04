@@ -89,6 +89,12 @@ export function renderPage(template, page) {
   return html.replace("</head>", `  ${headTags(page)}\n</head>`);
 }
 
+export function appShell(template) {
+  return template
+    .replace(/\s*<link data-seo rel="canonical"[^>]*>/, "")
+    .replace(/\s*<meta data-seo property="og:url"[^>]*>/, "");
+}
+
 const crumbs = (items) => ({
   "@type": "BreadcrumbList",
   itemListElement: items.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: absoluteUrl(p) })),
@@ -211,6 +217,10 @@ async function main() {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, html);
   }
+  // Khung SPA cho mọi đường dẫn khác (firebase rewrite "**" → /app.html): không canonical / og:url,
+  // nếu không Google coi /wishes, /menu… là bản trùng của trang chủ. Meta đúng do RouteSeo đặt khi chạy.
+  await writeFile(path.join(dist, "app.html"), appShell(template));
+
   const xml = sitemapXml(sitemap);
   await writeFile(path.join(dist, "sitemap.xml"), xml);
   await writeFile(path.join(dist, "sitemap_v1.xml"), xml); // tên cũ trong robots.txt / Search Console
