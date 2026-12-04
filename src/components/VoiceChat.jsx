@@ -180,7 +180,7 @@ export default function VoiceChat() {
               Hỏi bằng giọng nói
             </Typography>
           </Box>
-          <IconButton size="small" onClick={handleClose} sx={{ color: "#fff" }}>
+          <IconButton size="small" onClick={handleClose} sx={{ color: "#fff" }} aria-label="Đóng trò chuyện giọng nói">
             <CloseIcon fontSize="small" />
           </IconButton>
         </Box>
@@ -226,6 +226,7 @@ export default function VoiceChat() {
 
             {/* Mic button */}
             <IconButton
+              aria-label={status === "connected" ? "Dừng nói chuyện" : "Bắt đầu nói chuyện"}
               onClick={handleMicToggle}
               disabled={status === "connecting" || status === "disconnecting"}
               sx={{

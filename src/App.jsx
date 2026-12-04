@@ -1,6 +1,6 @@
 // src/App.jsx – root component with routing and theme provider
 import React, { lazy, Suspense, useEffect, useRef } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation, NavLink } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation, NavLink, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "./hooks/useTheme";
 import { AdminAuthProvider } from "./contexts/AdminAuthContext";
@@ -10,6 +10,7 @@ import { ToastProvider } from "./contexts/ToastContext";
 import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import BottomNav from "./components/layout/BottomNav";
+import InstallBanner from "./components/layout/InstallBanner";
 import { isBottomNavHidden } from "./lib/navigation";
 import ScrollRestoration from "./components/ScrollRestoration";
 import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
@@ -112,6 +113,7 @@ const AppLayout = () => {
       <ScrollRestoration />
       {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && <Header showMobileMenu={!showBottomNav} />}
       {showBottomNav && <BottomNav />}
+      {showBottomNav && <InstallBanner />}
       {showSubmitFab && (
         <NavLink to="/submit" className="submit-fab-button" title="Đăng bài / video">
           ✍️
@@ -168,6 +170,8 @@ const AppLayout = () => {
             <Route path="/phan-anh" element={<PhanAnh />} />
             <Route path="/danh-ba" element={<DanhBa />} />
             <Route path="/tim-kiem" element={<Search />} />
+            {/* Link cũ ở chân trang trỏ /search (từng ra 404): chuyển sang trang tìm kiếm thật */}
+            <Route path="/search" element={<Navigate to={`/tim-kiem${location.search}`} replace />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout /></ProtectedAdminRoute>}>
               <Route index element={<AdminDashboard />} />

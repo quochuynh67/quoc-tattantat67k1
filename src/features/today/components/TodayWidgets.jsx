@@ -14,7 +14,7 @@ const fmtTime = (ts) => new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Ch
 const fmtDateTime = (ts) => new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", hour12: false }).format(new Date(ts));
 
 export const SampleChip = () => (
-  <Chip size="small" label="Dữ liệu mẫu" color="warning" variant="outlined" sx={{ height: 22, fontWeight: 600 }}
+  <Chip size="small" label="Dữ liệu mẫu" color="warning" variant="outlined" sx={{ height: 22, fontWeight: 600, color: "#8a4b00", borderColor: "#c26a00" }}
     title="Chưa có số liệu chính thức từ UBND, chỉ để minh họa" />
 );
 

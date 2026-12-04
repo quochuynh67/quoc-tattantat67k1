@@ -8,6 +8,12 @@ import App from "./App";
 import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import muiTheme from "./theme/muiTheme";
+import { applyA11yPrefs } from "./lib/a11yPrefs";
+import { registerServiceWorker } from "./lib/pwa";
+
+// Chữ lớn / tương phản cao: áp trước lần vẽ đầu để không nháy (#22)
+applyA11yPrefs();
+registerServiceWorker();
 
 const container = document.getElementById("root");
 if (!container) {

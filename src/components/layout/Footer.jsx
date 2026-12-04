@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import VersionBadge from "./VersionBadge";
+import DisplaySettings from "./DisplaySettings";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 
 // Thống kê cuối trang: chunk riêng, vẫn nạp ngay khi mở trang (để đếm lượt truy cập như cũ)
@@ -62,8 +63,11 @@ const Footer = () => {
           <Link to="/wishes" style={{ marginRight: "1rem" }}>✨ Tạo lời chúc</Link>
           <Link to="/menu"   style={{ marginRight: "1rem" }}>🍽️ Tạo thực đơn</Link>
           <Link to="/photo-restore" style={{ marginRight: "1rem" }}>🖼️ Phục dựng ảnh cũ</Link>
-          <Link to="/search">Tìm kiếm</Link>
+          <Link to="/tim-kiem">Tìm kiếm</Link>
         </nav>
+      </div>
+      <div className="footer-display-settings" style={{ padding: "0 var(--spacing-lg) var(--spacing-md)", maxWidth: "1200px", margin: "0 auto" }}>
+        <DisplaySettings headingLevel="h2" />
       </div>
       <div style={{ padding: "0 var(--spacing-lg) var(--spacing-lg)", maxWidth: "1200px", margin: "0 auto" }}>
         <VersionBadge />

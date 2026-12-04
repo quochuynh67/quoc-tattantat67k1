@@ -431,11 +431,11 @@ export default function HeroAskSection() {
             }}
           />
           {hasConversation && (
-            <IconButton size="small" onClick={reset} title="Hỏi câu mới" sx={{ color: "#9e9e9e", "&:hover": { color: HERO_AGENT.color } }}>
+            <IconButton size="small" onClick={reset} title="Hỏi câu mới" aria-label="Hỏi câu mới" sx={{ color: "#9e9e9e", "&:hover": { color: HERO_AGENT.color } }}>
               <RestartAltIcon fontSize="small" />
             </IconButton>
           )}
-          <IconButton
+          <IconButton aria-label="Gửi câu hỏi"
             onClick={() => send()}
             disabled={!input.trim() || loading || isBlocked || notReady}
             sx={{
@@ -487,7 +487,7 @@ export default function HeroAskSection() {
                     "&:focus-within": { borderColor: HERO_AGENT.color },
                   }}
                 />
-                <IconButton
+                <IconButton aria-label="Xác nhận số điện thoại"
                   onClick={confirmPhone}
                   disabled={!phoneInput.trim()}
                   sx={{

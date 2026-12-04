@@ -77,7 +77,7 @@ const Header = ({ showMobileMenu = true }) => {
   return (
     <header className="site-header">
       <div className={`header container${showMobileMenu ? "" : " no-mobile-menu"}`}>
-        <NavLink to="/" className="brand" aria-label="Về trang chủ">
+        <NavLink to="/" className="brand">
           <span className="brand-mark" aria-hidden="true">
             <img src={logo96} srcSet={`${logo96} 2x, ${logo144} 3x`} width="48" height="48" alt="" />
           </span>

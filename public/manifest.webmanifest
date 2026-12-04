@@ -1,0 +1,25 @@
+{
+  "name": "Tất tần tật Phú Tân",
+  "short_name": "Phú Tân",
+  "description": "Cổng thông tin xã Phú Tân, An Giang: tin tức, thông báo, danh bạ, giá nông sản.",
+  "lang": "vi",
+  "dir": "ltr",
+  "id": "/",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8f3",
+  "theme_color": "#176b4d",
+  "categories": ["news", "government", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Phú Tân hôm nay", "short_name": "Hôm nay", "url": "/phu-tan-hom-nay?source=pwa", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Danh bạ xã", "short_name": "Danh bạ", "url": "/danh-ba?source=pwa", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tìm kiếm", "short_name": "Tìm", "url": "/tim-kiem?source=pwa", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

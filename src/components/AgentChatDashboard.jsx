@@ -223,10 +223,10 @@ export default function AgentChatDashboard() {
               <Typography color="inherit" sx={{ fontWeight: 800, fontSize: "0.92rem", lineHeight: 1.2 }}>{agent.name}</Typography>
               <Typography color="inherit" sx={{ fontSize: "0.72rem", opacity: 0.85 }}>Trợ lý Phú Tân · Đang online</Typography>
             </Box>
-            <IconButton size="small" onClick={() => { setChatOpen(false); setPickerOpen(true); }} sx={{ color: "#fff" }} title="Đổi trợ lý">
+            <IconButton size="small" onClick={() => { setChatOpen(false); setPickerOpen(true); }} sx={{ color: "#fff" }} title="Đổi trợ lý" aria-label="Đổi trợ lý">
               <SwapHorizIcon fontSize="small" />
             </IconButton>
-            <IconButton size="small" onClick={() => setChatOpen(false)} sx={{ color: "#fff" }}>
+            <IconButton size="small" onClick={() => setChatOpen(false)} sx={{ color: "#fff" }} aria-label="Đóng khung chat">
               <CloseIcon fontSize="small" />
             </IconButton>
           </Box>
@@ -274,7 +274,7 @@ export default function AgentChatDashboard() {
         {/* Input */}
         {agent && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.5, py: 1, borderTop: "1px solid #f0f0f0", background: "#fafafa" }}>
-            <IconButton onClick={send} disabled={!input.trim() || loading}
+            <IconButton onClick={send} disabled={!input.trim() || loading} aria-label="Gửi tin nhắn"
               sx={{
                 background: agent.color, color: "#fff", width: 38, height: 38,
                 "&:hover": { background: agent.color, opacity: 0.88 },

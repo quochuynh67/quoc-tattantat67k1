@@ -15,6 +15,7 @@ import {
 import { invalidateTodayCache } from "../../features/today/useTodayData";
 import { NOTICE_CATEGORY, EVENT_CATEGORY, noticeIsActive, todayVn, formatVnd, formatDayMonth, formatEventTime } from "../../features/today/todayLogic.js";
 import { useGlobalToast } from "../../contexts/ToastContext";
+import { VAPID_PUBLIC_KEY, sendBroadcast } from "../../lib/pushClient";
 
 // ── Ngày giờ: <input type="datetime-local"> dùng giờ máy; quy về giờ VN rõ ràng ──
 const toLocalInput = (iso) => {
@@ -308,6 +309,57 @@ function EventsTab() {
   );
 }
 
+// ── Thông báo khẩn qua Web Push (#22): chỉ tới máy người dân đã tự bật; server kiểm quyền admin ──
+function PushTab() {
+  const [msg, setMsg] = useState({ title: "", body: "", url: "/phu-tan-hom-nay" });
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+  const ready = !!VAPID_PUBLIC_KEY;
+
+  const send = async () => {
+    setBusy(true); setError(""); setResult(null);
+    try {
+      setResult(await sendBroadcast(msg));
+      setMsg((m) => ({ ...m, title: "", body: "" }));
+    } catch (e) {
+      setError(/PUSH_NOT_CONFIGURED|503/.test(String(e?.message || e)) ? "Máy chủ chưa có khóa VAPID: chưa gửi được." : "Gửi không được. Kiểm tra mạng hoặc quyền admin.");
+    } finally { setBusy(false); setConfirm(false); }
+  };
+
+  return (
+    <Stack spacing={2} sx={{ maxWidth: 560 }}>
+      {!ready && (
+        <Alert severity="warning">
+          Chưa cấu hình Web Push (thiếu VITE_VAPID_PUBLIC_KEY ở web và VAPID_* ở Edge Function web-push). Người dân chưa bật được thông báo; nút gửi bị khóa.
+        </Alert>
+      )}
+      <Typography sx={{ color: "text.secondary" }}>
+        Chỉ dùng cho tin khẩn (bão, lũ, cắt điện). Thông báo tới mọi máy đã bật, không hoàn tác được.
+      </Typography>
+      <TextField label="Tiêu đề (≤ 80 ký tự)" value={msg.title} onChange={(e) => setMsg({ ...msg, title: e.target.value })} slotProps={{ htmlInput: { maxLength: 80 } }} />
+      <TextField label="Nội dung (≤ 240 ký tự)" value={msg.body} multiline minRows={3} onChange={(e) => setMsg({ ...msg, body: e.target.value })} slotProps={{ htmlInput: { maxLength: 240 } }} />
+      <TextField label="Mở trang khi bấm" value={msg.url} onChange={(e) => setMsg({ ...msg, url: e.target.value })} helperText="Đường dẫn trong trang, ví dụ /phu-tan-hom-nay" />
+      {error && <Alert severity="error">{error}</Alert>}
+      {result && <Alert severity="success">Đã gửi {result.sent}/{result.total} máy{result.removed ? `, bỏ ${result.removed} đăng ký hết hạn` : ""}{result.failed ? `, ${result.failed} lỗi` : ""}.</Alert>}
+      <Box>
+        <Button variant="contained" color="error" disabled={!ready || busy || !msg.title.trim() || !msg.body.trim()} onClick={() => setConfirm(true)}>
+          Gửi thông báo khẩn
+        </Button>
+      </Box>
+      <Dialog open={confirm} onClose={busy ? undefined : () => setConfirm(false)}>
+        <DialogTitle>Gửi tới mọi máy đã bật?</DialogTitle>
+        <DialogContent><Typography sx={{ fontWeight: 700 }}>{msg.title}</Typography><Typography>{msg.body}</Typography></DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirm(false)} disabled={busy}>Hủy</Button>
+          <Button color="error" variant="contained" onClick={send} disabled={busy}>{busy ? <CircularProgress size={20} /> : "Gửi"}</Button>
+        </DialogActions>
+      </Dialog>
+    </Stack>
+  );
+}
+
 export default function TodayAdmin() {
   const [tab, setTab] = useState(0);
   return (
@@ -317,11 +369,12 @@ export default function TodayAdmin() {
         Dữ liệu hiện trên trang chủ và trang /phu-tan-hom-nay. Số liệu chưa có từ UBND hãy bật "Dữ liệu mẫu" để bà con biết.
       </Typography>
       <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }} variant="scrollable" allowScrollButtonsMobile>
-        <Tab label="Giá nông sản" /><Tab label="Thông báo" /><Tab label="Sự kiện" />
+        <Tab label="Giá nông sản" /><Tab label="Thông báo" /><Tab label="Sự kiện" /><Tab label="Gửi thông báo khẩn" />
       </Tabs>
       {tab === 0 && <PricesTab />}
       {tab === 1 && <NoticesTab />}
       {tab === 2 && <EventsTab />}
+      {tab === 3 && <PushTab />}
     </Box>
   );
 }

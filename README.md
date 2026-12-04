@@ -84,6 +84,20 @@ Chỉ đổi file trên Hosting, mất khoảng một phút, không downtime. **
 
 Sau rollback: kiểm badge/`/version.json`, rồi `git revert` thay đổi lỗi trên `main` để lần deploy sau không mang nó lên lại.
 
+## PWA và thông báo khẩn (#22)
+
+- `public/sw.js`: chỉ lưu khung trang, file tĩnh có hash và dữ liệu **công khai** đọc bằng anon key
+  (danh bạ, thông báo xã, giá, sự kiện, bài viết). Không lưu ảnh, storage, auth, functions, trang admin/trading
+  hay request có phiên đăng nhập. Đổi `VERSION` trong file khi cần xóa cache cũ trên máy người dùng.
+- Web Push **tắt** cho tới khi có khóa VAPID. Các bước bật (cần chủ dự án đồng ý vì chạm prod):
+  1. `npx web-push generate-vapid-keys`
+  2. `supabase secrets set VAPID_PUBLIC_KEY=… VAPID_PRIVATE_KEY=… VAPID_SUBJECT=mailto:<hộp thư của xã> --project-ref <ref>`
+  3. Chạy `supabase/push_subscriptions_migration.sql` trên SQL Editor.
+  4. `supabase functions deploy web-push --use-api --project-ref <ref>`
+  5. Thêm `VITE_VAPID_PUBLIC_KEY=<khóa công khai>` vào biến build (GitHub Environment / `.env.local`), build và deploy lại.
+  6. Thử trên máy thật (Android Chrome, iPhone đã "Thêm vào MH chính" iOS ≥ 16.4): bật ở "Thêm → Dễ đọc, dễ dùng",
+     admin gửi thử ở "Quản trị → Phú Tân hôm nay → Gửi thông báo khẩn".
+
 ## Deploy thủ công (khi CI chưa bật hoặc GitHub gặp sự cố)
 
 Cấu hình trong `firebase.json`: `public: dist`, mọi route rewrite về `/index.html` (SPA), header bảo mật (CSP, nosniff, Referrer-Policy), `assets/**` cache immutable 1 năm, `index.html` no-cache. Site: `tattantat67k1` (project `quoc67k1-profile`, xem `.firebaserc`). Chỉ một người deploy tại một thời điểm.

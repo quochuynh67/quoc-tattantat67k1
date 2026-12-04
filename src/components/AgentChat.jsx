@@ -155,7 +155,7 @@ export default function AgentChat({ section, variant = "float" }) {
           <Typography color="inherit" sx={{ fontWeight: 800, fontSize: "0.92rem", lineHeight: 1.2 }}>{agent.name}</Typography>
           <Typography color="inherit" sx={{ fontSize: "0.72rem", opacity: 0.85 }}>Trợ lý Phú Tân · Đang online</Typography>
         </Box>
-        <IconButton size="small" onClick={handleClose} sx={{ color: "#fff" }}>
+        <IconButton size="small" onClick={handleClose} sx={{ color: "#fff" }} aria-label="Đóng khung chat">
           <CloseIcon fontSize="small" />
         </IconButton>
       </Box>
@@ -195,7 +195,7 @@ export default function AgentChat({ section, variant = "float" }) {
 
       {/* Input */}
       <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.5, py: 1, borderTop: "1px solid #f0f0f0", background: "#fafafa" }}>
-        <IconButton
+        <IconButton aria-label="Gửi tin nhắn"
           onClick={send}
           disabled={!input.trim() || loading}
           sx={{
@@ -288,8 +288,8 @@ export default function AgentChat({ section, variant = "float" }) {
       >
         <Avatar name={agent.name} color="rgba(255,255,255,0.22)" size={32} />
         <Box sx={{ mr: 0.5 }}>
-          <Typography color="inherit" sx={{ fontWeight: 800, fontSize: "0.82rem", lineHeight: 1.1 }}>{agent.name}</Typography>
-          <Typography color="inherit" sx={{ fontSize: "0.68rem", opacity: 0.88 }}>Hỏi mình nha cưng~</Typography>
+          <Typography sx={{ fontWeight: 800, fontSize: "0.82rem", lineHeight: 1.1, color: "#fff !important" }}>{agent.name}</Typography>
+          <Typography sx={{ fontSize: "0.68rem", opacity: 0.95, color: "#fff !important" }}>Hỏi mình nha cưng~</Typography>
         </Box>
       </Box>
     </>

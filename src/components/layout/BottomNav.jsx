@@ -7,6 +7,7 @@ import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 import { bottomNavItems, isInMoreMenu, visibleSections } from "../../lib/navigation";
 import { openTool, toolSectionsFor } from "../../lib/tools";
 import ToolGroupList from "./ToolGroupList";
+import DisplaySettings from "./DisplaySettings";
 
 export default function BottomNav() {
   const { visibleSectionSlugs, canExplore, showOtherTab } = useSiteSettings();
@@ -89,6 +90,8 @@ export default function BottomNav() {
               <ToolGroupList sections={toolSectionsFor("giaitri")} onPick={pick} headingLevel="h3" />
             </>
           )}
+
+          <DisplaySettings headingLevel="h2" />
         </div>
       </dialog>
     </>
