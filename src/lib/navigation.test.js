@@ -33,6 +33,7 @@ test("nút Thêm sáng khi đang ở trang thuộc menu Thêm", () => {
   assert.equal(isInMoreMenu("/phu-tan-hom-nay", items), false);
   assert.equal(isInMoreMenu("/food", items), true);
   assert.equal(isInMoreMenu("/wishes", items), true);
+  assert.equal(isInMoreMenu("/tim-kiem", items), false);
 });
 
 test("game và công cụ vui nằm trong Giải trí, URL cũ giữ nguyên", () => {

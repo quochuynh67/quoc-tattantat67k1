@@ -51,12 +51,20 @@ function NavDropdown({ id, label, active, wide = false, children, openId, setOpe
 const Header = ({ showMobileMenu = true }) => {
   const [openId, setOpenId] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchText, setSearchText] = useState("");
   const { showOtherTab, visibleSectionSlugs } = useSiteSettings();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
   // Đổi trang thì đóng mọi bảng
   useEffect(() => { setOpenId(null); setMobileMenuOpen(false); }, [pathname]);
+
+  const submitSearch = (e) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    navigate(q ? `/tim-kiem?q=${encodeURIComponent(q)}` : "/tim-kiem");
+    setSearchText("");
+  };
 
   const sections = visibleSections(visibleSectionSlugs);
   const news = sections.find((s) => s.slug === "news");
@@ -133,6 +141,12 @@ const Header = ({ showMobileMenu = true }) => {
             </>
           )}
         </nav>
+        <form className="header-search" role="search" onSubmit={submitSearch}>
+          <input type="search" name="q" value={searchText} onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Tìm: pho, cho noi…" aria-label="Tìm trên trang" enterKeyHint="search" maxLength={100} />
+          <button type="submit" aria-label="Tìm">🔍</button>
+        </form>
+        <NavLink to="/tim-kiem" className="header-search-mobile" aria-label="Tìm kiếm"><span aria-hidden="true">🔍</span></NavLink>
         <ThemeToggle />
       </div>
     </header>

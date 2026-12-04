@@ -50,6 +50,6 @@ export function bottomNavItems({ visibleSectionSlugs = null, canExplore = false 
 
 /** Đường dẫn hiện tại có thuộc một mục trong menu "Thêm" (để tô sáng nút Thêm)? */
 export function isInMoreMenu(pathname, mainItems) {
-  if (pathname === "/") return false;
+  if (pathname === "/" || pathname === "/tim-kiem") return false;
   return !mainItems.some((it) => it.to && it.to !== "/" && (pathname === it.to || pathname.startsWith(`${it.to}/`)));
 }

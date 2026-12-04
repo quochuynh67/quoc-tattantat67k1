@@ -2367,3 +2367,18 @@ html.dark .vlog-info-panel {
   /* Snackbar/Toast MUI mặc định cách đáy 24px: đẩy lên trên thanh dưới */
   html.has-bottom-nav .MuiSnackbar-root { bottom: calc(16px + var(--bottom-nav-offset)) !important; }
 }
+
+/* ── Ô tìm kiếm trên header (#40) ───────────────────────────────── */
+.header-search { display: flex; align-items: center; flex: 0 1 220px; min-width: 120px; height: 44px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); overflow: hidden; }
+.header-search:focus-within { outline: 3px solid var(--color-primary); outline-offset: 1px; }
+.header-search input { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 14px; border: 0; background: transparent; color: var(--color-text); font: 600 15px var(--font-body); outline: none; }
+.header-search input::placeholder { color: var(--color-text-subtle); }
+.header-search button { width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; font-size: 17px; }
+.header-search-mobile { display: none; }
+@media (min-width: 769px) and (max-width: 1180px) { .brand-copy { display: none; } }
+@media (max-width: 768px) {
+  .header-search { display: none; }
+  .header-search-mobile { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); font-size: 18px; text-decoration: none; }
+  .header-search-mobile.active { border-color: var(--color-primary); }
+  .header .mobile-menu-button { margin-left: 8px; order: 2; }
+}

@@ -41,6 +41,7 @@ const DuLich        = lazy(() => import("./pages/DuLich"));
 const PlaceDetail   = lazy(() => import("./pages/PlaceDetail"));
 const PhanAnh       = lazy(() => import("./pages/PhanAnh"));
 const DanhBa        = lazy(() => import("./pages/DanhBa"));
+const Search        = lazy(() => import("./pages/Search"));
 
 // Admin — separate chunk, rarely visited
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
@@ -166,6 +167,7 @@ const AppLayout = () => {
             <Route path="/en/travel/:slug" element={<PlaceDetail lang="en" />} />
             <Route path="/phan-anh" element={<PhanAnh />} />
             <Route path="/danh-ba" element={<DanhBa />} />
+            <Route path="/tim-kiem" element={<Search />} />
             <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin/*" element={<ProtectedAdminRoute><AdminLayout /></ProtectedAdminRoute>}>
               <Route index element={<AdminDashboard />} />

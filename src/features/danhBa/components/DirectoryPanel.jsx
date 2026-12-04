@@ -77,11 +77,11 @@ function PrintSheet({ groups, filterLabel }) {
   );
 }
 
-export default function DirectoryPanel() {
+export default function DirectoryPanel({ initialQuery = "" }) {
   const { items: loaded, error, reload } = useDirectory();
   // Lỗi tải: vẫn hiện các số khẩn cấp/tổng đài để bà con gọi được
   const items = error ? FALLBACK_ENTRIES : loaded;
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState("");
   const [hamlet, setHamlet] = useState("");
   const [view, setView] = useState("list");
