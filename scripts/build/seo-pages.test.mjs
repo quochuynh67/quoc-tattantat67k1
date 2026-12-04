@@ -83,3 +83,11 @@ test("#15 tin chính quyền: dựng sẵn OG (ảnh bìa riêng, og:type articl
   assert.ok(sitemap.some((s) => s.loc === "/chinh-quyen/thong-bao-hop-dan"));
   assert.ok(!sitemap.some((s) => s.loc === "/chinh-quyen"), "trang danh sách noindex khi chưa có nội dung");
 });
+
+test("#13/#21 thủ tục đã xác nhận: dựng sẵn meta và vào sitemap", () => {
+  const { pages, sitemap } = buildPages({ procedures: [{ slug: "dang-ky-khai-sinh", title: "Đăng ký khai sinh", fee: "Miễn phí", updated_at: "2026-12-04T00:00:00Z" }] });
+  const page = pages.find((p) => p.pathName === "/thu-tuc/dang-ky-khai-sinh");
+  assert.ok(page);
+  assert.match(renderPage("<html><head><title>x</title></head><body></body></html>", page), /Lệ phí: Miễn phí/);
+  assert.ok(sitemap.some((s) => s.loc === "/thu-tuc/dang-ky-khai-sinh"));
+});

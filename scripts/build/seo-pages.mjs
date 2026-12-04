@@ -42,15 +42,17 @@ async function rest(table, query) {
 
 async function loadData() {
   if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE_URL) || !ANON) throw new Error("thiếu VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY thật");
-  const [sections, posts, places, events, govPosts] = await Promise.all([
+  const [sections, posts, places, events, govPosts, procedures] = await Promise.all([
     rest("content_sections", "select=slug,title,description,hide"),
     rest("content_items", "select=id,title,excerpt,description,image_url,published_date,updated_at,section_slug&is_published=eq.true&order=published_date.desc.nullslast&limit=2000"),
     rest("places", "select=slug,kind,name,summary,address,phone,latitude,longitude,image_url,opening_hours,updated_at&is_published=eq.true&limit=1000").catch(() => []),
     rest("local_events", "select=id,title,description,location,starts_at,ends_at,all_day,is_sample&published=eq.true&order=starts_at.asc&limit=200").catch(() => []),
     // #15: RLS chỉ trả bài chính quyền đã xuất bản + đã xác nhận; bảng chưa tạo → []
     rest("gov_posts", "select=slug,kind,title,summary,body,cover_url,issuer,published_at,updated_at&order=published_at.desc&limit=500").catch(() => []),
+    // #13/#21: RLS chỉ trả thủ tục đã xuất bản + có cán bộ xác nhận
+    rest("procedures", "select=slug,title,summary,fee,duration,place,updated_at&order=sort_order.asc&limit=500").catch(() => []),
   ]);
-  return { sections, posts, places, events, govPosts };
+  return { sections, posts, places, events, govPosts, procedures };
 }
 
 // ── head ────────────────────────────────────────────────────────────────────
@@ -104,7 +106,7 @@ const crumbs = (items) => ({
 const ORG = { "@id": `${SITE_URL}/#organization` };
 
 // ── trang ───────────────────────────────────────────────────────────────────
-export function buildPages({ sections = [], posts = [], places = [], events = [], govPosts = [] }) {
+export function buildPages({ sections = [], posts = [], places = [], events = [], govPosts = [], procedures = [] }) {
   const hidden = new Set(sections.filter((s) => s.hide).map((s) => s.slug));
   const sectionTitle = Object.fromEntries(sections.map((s) => [s.slug, s.title]));
   const pages = [];
@@ -201,6 +203,18 @@ export function buildPages({ sections = [], posts = [], places = [], events = []
       ],
     });
     sitemap.push({ loc: p, lastmod: day(g.updated_at || g.published_at), changefreq: "monthly", priority: "0.7" });
+  }
+
+  // #13 Thủ tục hành chính đã được cán bộ xác nhận: dựng sẵn meta + sitemap
+  for (const pr of procedures) {
+    if (!pr?.slug || !pr.title) continue;
+    const p = `/thu-tuc/${pr.slug}`;
+    const description = plainExcerpt(pr.summary || [pr.fee && `Lệ phí: ${pr.fee}`, pr.duration && `Thời hạn: ${pr.duration}`, pr.place && `Nơi nộp: ${pr.place}`].filter(Boolean).join(". ") || `Hồ sơ, lệ phí, thời hạn, nơi nộp thủ tục ${pr.title}.`);
+    pages.push({
+      pathName: p, title: `${pr.title} – Thủ tục hành chính Phú Tân`, description,
+      graph: [crumbs([["Trang chủ", "/"], ["Thủ tục hành chính", "/thu-tuc"], [pr.title, p]])],
+    });
+    sitemap.push({ loc: p, lastmod: day(pr.updated_at), changefreq: "monthly", priority: "0.7" });
   }
 
   sitemap.unshift({ loc: "/", changefreq: "daily", priority: "1.0" });
