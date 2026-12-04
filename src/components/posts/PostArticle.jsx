@@ -1,4 +1,4 @@
-// Thân bài viết dùng chung cho /post-detail/:id (VlogReview) và /detail/:id (DetailPage):
+// Thân bài viết của trang bài (VlogReview: /tin-tuc/:slug, /post-detail/:id; /detail/:id chuyển về đây):
 // nhãn mục, tiêu đề, ngày / địa chỉ / đánh giá, ảnh không tràn khung, nội dung HTML ĐÃ LỌC (sanitizeHtml),
 // nút chia sẻ Zalo / sao chép link và nút báo cáo vi phạm.
 import React from "react";

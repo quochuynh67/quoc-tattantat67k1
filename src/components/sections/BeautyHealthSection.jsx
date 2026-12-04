@@ -9,6 +9,7 @@ import AgentChat from "../AgentChat";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 import { stripHtml } from "../../utils/stripHtml";
 import { cardImageProps } from "../../utils/imageUrl";
+import { postPath } from "../../lib/postUrl";
 
 const BeautyHealthSection = ({ subtitle }) => {
   const { canChatWithAi } = useSiteSettings();
@@ -67,7 +68,7 @@ const BeautyHealthSection = ({ subtitle }) => {
               <Card
                 elevation={2}
                 component={RouterLink}
-                to={`/post-detail/${item.id}`}
+                to={postPath(item)}
                 sx={{
                   height: "100%",
                   minHeight: 390,

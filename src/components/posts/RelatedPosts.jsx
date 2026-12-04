@@ -6,6 +6,7 @@ import { SectionHeader, LoadingSkeleton } from "../ui";
 import PostCard from "./PostCard";
 import { getSectionItems, getSectionItemsSync } from "../../lib/phuTanApi";
 import { pickRelated } from "../../features/posts/postLogic";
+import { postPath } from "../../lib/postUrl";
 
 export default function RelatedPosts({ section, currentId, limit = 3 }) {
   const [items, setItems] = useState(() => (section ? getSectionItemsSync(section) : null));
@@ -29,7 +30,7 @@ export default function RelatedPosts({ section, currentId, limit = 3 }) {
       ) : (
         <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", md: `repeat(${Math.min(limit, related.length)}, minmax(0, 1fr))` } }}>
           {related.map((item) => (
-            <PostCard key={item.id} item={item} to={`/post-detail/${item.id}`} compact headingLevel="h3" />
+            <PostCard key={item.id} item={item} to={postPath(item)} compact headingLevel="h3" />
           ))}
         </Box>
       )}

@@ -2,6 +2,7 @@
 // Mỗi nguồn được chuyển thành "doc" { type, id, title, snippet, to, image?, haystack }.
 // Chỉ đưa vào haystack những trường CÔNG KHAI dùng để tìm; không bao giờ có SĐT cá nhân / người liên hệ.
 import { fold, CATEGORY_BY_KEY } from "../danhBa/directoryLogic.js";
+import { postPath } from "../../lib/postUrl.js";
 
 export { fold };
 
@@ -26,7 +27,7 @@ export function docFromContentItem(row) {
   const summary = strip(row.excerpt || row.description || row.content);
   return {
     type, id: `c-${row.id}`, title: row.title || "Bài viết", snippet: clip(summary),
-    to: `/post-detail/${row.id}`, image: row.image_url || null, date: row.published_date || null,
+    to: postPath(row), image: row.image_url || null, date: row.published_date || null,
     haystack: fold([row.title, row.category, row.address, strip(row.excerpt), strip(row.description), strip(row.content)].filter(Boolean).join(" ")),
     titleFold: fold(row.title),
   };

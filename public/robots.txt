@@ -1,6 +1,11 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
+Disallow: /admin
 Disallow: /admin-login
+Disallow: /trading
+Disallow: /trading-login
+Disallow: /mua-nuoc-noi/editor
+Disallow: /tim-kiem?
 
+Sitemap: https://tattantat67k1.web.app/sitemap.xml
 Sitemap: https://tattantat67k1.web.app/sitemap_v1.xml

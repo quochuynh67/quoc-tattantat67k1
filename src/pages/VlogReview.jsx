@@ -1,7 +1,7 @@
 // src/pages/VlogReview.jsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link as RouterLink, useParams, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useParams, useNavigate, useLocation } from "react-router-dom";
 import { Box, Button, Container, Tooltip, Typography } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import GridViewIcon from "@mui/icons-material/GridView";
@@ -20,6 +20,9 @@ import PostArticle from "../components/posts/PostArticle";
 import RelatedPosts from "../components/posts/RelatedPosts";
 import AgentChat from "../components/AgentChat";
 import { useSiteSettings } from "../contexts/SiteSettingsContext";
+import { SeoTags } from "../components/seo/RouteSeo";
+import { postPath, idFromPostSlug } from "../lib/postUrl";
+import { SITE_URL, plainExcerpt } from "../lib/seoRoutes";
 
 const SHEET_COLLAPSED = 120;
 const SHEET_EXPANDED = 380;
@@ -191,8 +194,11 @@ const VlogMap = ({ vlog, activeTime }) => {
 };
 
 const VlogReview = () => {
-  const { id } = useParams();
+  // /tin-tuc/<slug>-<uuid> (URL chuẩn) hoặc URL cũ /post-detail/:id
+  const { id: rawId, slug } = useParams();
+  const id = rawId || idFromPostSlug(slug) || "";
   const navigate = useNavigate();
+  const location = useLocation();
   const { canChatWithAi, canExplore } = useSiteSettings();
 
   const [vlogsState, setVlogsState] = useState([]);
@@ -238,6 +244,13 @@ const VlogReview = () => {
 
     return () => { isMounted = false; };
   }, [id, reloadKey]);
+
+  // Đổi địa chỉ sang URL chuẩn (/tin-tuc/...). Cùng component nên React giữ nguyên trạng thái, không tải lại.
+  useEffect(() => {
+    if (!post?.id) return;
+    const want = postPath(post);
+    if (location.pathname !== want) navigate(`${want}${location.search}${location.hash}`, { replace: true });
+  }, [post, location.pathname, location.search, location.hash, navigate]);
 
   // Auto-play/pause scroll slides after first user interaction
   useEffect(() => {
@@ -387,6 +400,12 @@ const VlogReview = () => {
     );
   }
 
+  const canonical = post ? postPath(post) : null;
+  const seoTags = post ? (
+    <SeoTags title={`${post.title} – Phú Tân`} description={plainExcerpt(post.excerpt || post.description)}
+      path={canonical} type="article" image={post.image || undefined} />
+  ) : null;
+
   // No vlogs — content-only detail
   if (vlogs.length === 0 && post) {
     const contentSchema = {
@@ -398,18 +417,10 @@ const VlogReview = () => {
       "datePublished": post.date,
       "inLanguage": "vi",
       "publisher": { "@id": "https://tattantat67k1.web.app/#organization" },
-      ...(post.rating !== undefined ? {
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": post.rating,
-          "bestRating": "5",
-          "worstRating": "1",
-          "reviewCount": "1",
-        },
-      } : {}),
     };
     return (
       <div className="list-page">
+        {seoTags}
         <Helmet>
           <script type="application/ld+json">{JSON.stringify(contentSchema)}</script>
         </Helmet>
@@ -431,7 +442,7 @@ const VlogReview = () => {
   if (post) {
     const articleEntry = {
       "@type": "Article",
-      "@id": `https://tattantat67k1.web.app/post-detail/${id}#article`,
+      "@id": `${SITE_URL}${canonical}#article`,
       "headline": post.title,
       "description": post.excerpt || post.description,
       "image": post.image ? [post.image] : undefined,
@@ -439,15 +450,6 @@ const VlogReview = () => {
       "inLanguage": "vi",
       "publisher": { "@id": "https://tattantat67k1.web.app/#organization" },
     };
-    if (post.rating !== undefined) {
-      articleEntry.aggregateRating = {
-        "@type": "AggregateRating",
-        "ratingValue": post.rating,
-        "bestRating": "5",
-        "worstRating": "1",
-        "reviewCount": "1",
-      };
-    }
     structuredDataGraph.push(articleEntry);
   }
 
@@ -493,6 +495,7 @@ const VlogReview = () => {
 
     return (
       <div className="vlog-scroll-root" style={{ position: "fixed", inset: 0, zIndex: 1300 }}>
+        {seoTags}
         <Box className="vlog-scroll-shell">
           <Box className="vlog-scroll-header" sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <Button onClick={() => setViewMode("tab")} startIcon={<ArrowBackIcon />} className="vlog-scroll-back">
@@ -702,6 +705,7 @@ const VlogReview = () => {
 
   return (
     <div className="vlog-review-page">
+      {seoTags}
       {structuredDataGraph.length > 0 && (
         <Helmet>
           <script type="application/ld+json">

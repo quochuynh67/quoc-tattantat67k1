@@ -8,6 +8,7 @@ import AgentChat from "../AgentChat";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 import { stripHtml } from "../../utils/stripHtml";
 import { cardImageProps } from "../../utils/imageUrl";
+import { postPath } from "../../lib/postUrl";
 
 export default function GenericSection({ slug, title, subtitle }) {
   const { canChatWithAi } = useSiteSettings();
@@ -81,7 +82,7 @@ export default function GenericSection({ slug, title, subtitle }) {
                 >
                   <CardActionArea
                     component={RouterLink}
-                    to={`/post-detail/${item.id}`}
+                    to={postPath(item)}
                     sx={{ height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch" }}
                   >
                     <CardMedia component="img" loading="lazy" {...cardImageProps(item.image)} alt={item.title} sx={{ height: 200, objectFit: "cover" }} />

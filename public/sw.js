@@ -68,7 +68,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith((async () => {
       try {
         const res = await fetch(request);
-        if (res.ok && (res.headers.get("content-type") || "").includes("text/html")) {
+        // Chỉ lưu khung trang chủ: các trang khác là HTML dựng sẵn meta riêng (#21), offline dùng khung "/"
+        if (res.ok && url.pathname === "/" && (res.headers.get("content-type") || "").includes("text/html")) {
           const copy = res.clone();
           caches.open(SHELL).then((c) => c.put("/", copy));
         }

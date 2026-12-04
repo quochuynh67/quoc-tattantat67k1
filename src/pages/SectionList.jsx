@@ -11,6 +11,7 @@ import { useSiteSettings } from "../contexts/SiteSettingsContext";
 import { AppButton, EmptyState, ErrorState, SectionHeader } from "../components/ui";
 import PostCard, { PostCardSkeleton } from "../components/posts/PostCard";
 import { DATE_RANGES, filterByDateRange, sortItems, sortOptionsFor } from "../features/posts/postLogic";
+import { postPath } from "../lib/postUrl";
 
 const sectionConfig = {
   news: {
@@ -131,7 +132,7 @@ const SectionList = ({ sectionKey }) => {
       <Box component="ul" className="post-grid" sx={{ listStyle: "none", p: 0, m: 0 }}>
         {visible.map((item) => (
           <Box component="li" key={item.id} sx={{ minWidth: 0 }}>
-            <PostCard item={item} to={`/post-detail/${item.id}`} description={describe(item, section.kind)} showRating={showRating} />
+            <PostCard item={item} to={postPath(item)} description={describe(item, section.kind)} showRating={showRating} />
           </Box>
         ))}
       </Box>

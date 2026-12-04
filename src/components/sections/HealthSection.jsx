@@ -9,6 +9,7 @@ import AgentChat from "../AgentChat";
 import { useSiteSettings } from "../../contexts/SiteSettingsContext";
 import { stripHtml } from "../../utils/stripHtml";
 import { cardImageProps } from "../../utils/imageUrl";
+import { postPath } from "../../lib/postUrl";
 
 const SEVERITY_BADGE = {
   urgent:  { label: "Khẩn cấp",   cls: "severity-badge urgent" },
@@ -78,7 +79,7 @@ const HealthSection = ({ subtitle }) => {
                 <Card
                   elevation={2}
                   component={RouterLink}
-                  to={`/post-detail/${item.id}`}
+                  to={postPath(item)}
                   sx={{
                     height: "100%",
                     minHeight: 350,

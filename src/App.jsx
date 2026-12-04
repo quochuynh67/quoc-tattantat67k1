@@ -1,6 +1,6 @@
 // src/App.jsx – root component with routing and theme provider
 import React, { lazy, Suspense, useEffect, useRef } from "react";
-import { BrowserRouter as Router, Routes, Route, useLocation, NavLink, Navigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation, useParams, NavLink, Navigate } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "./hooks/useTheme";
 import { AdminAuthProvider } from "./contexts/AdminAuthContext";
@@ -11,6 +11,8 @@ import Header from "./components/layout/Header";
 import Footer from "./components/layout/Footer";
 import BottomNav from "./components/layout/BottomNav";
 import InstallBanner from "./components/layout/InstallBanner";
+import RouteSeo from "./components/seo/RouteSeo";
+import { postPath } from "./lib/postUrl";
 import { isBottomNavHidden } from "./lib/navigation";
 import ScrollRestoration from "./components/ScrollRestoration";
 import ProtectedAdminRoute from "./components/ProtectedAdminRoute";
@@ -23,7 +25,6 @@ const VlogFeed = lazy(() => import("./pages/VlogFeed"));
 // Route-level lazy chunks
 const SectionList = lazy(() => import("./pages/SectionList"));
 const VlogReview = lazy(() => import("./pages/VlogReview"));
-const DetailPage = lazy(() => import("./pages/DetailPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const GuestSubmit = lazy(() => import("./pages/GuestSubmit"));
 const WishGenerator = lazy(() => import("./pages/WishGenerator"));
@@ -75,6 +76,11 @@ const PageFallback = () => <div aria-hidden="true" style={{ minHeight: "100vh" }
 
 const JX2_BROWSER_URL = "https://quocplayjx2web.vercel.app/?embded=zalo";
 
+function LegacyDetailRedirect() {
+  const { id } = useParams();
+  return <Navigate to={postPath({ id })} replace />;
+}
+
 const AppLayout = () => {
   const location = useLocation();
   // Deep link /vlogs?v=jx2browser → open the JX2 browser web app instead of a vlog
@@ -114,6 +120,7 @@ const AppLayout = () => {
       {!isVlogFeed && !isTrading && !isGalaxy && !isMuaNuocNoi && !isAgriWorld && <Header showMobileMenu={!showBottomNav} />}
       {showBottomNav && <BottomNav />}
       {showBottomNav && <InstallBanner />}
+      <RouteSeo />
       {showSubmitFab && (
         <NavLink to="/submit" className="submit-fab-button" title="Đăng bài / video">
           ✍️
@@ -150,6 +157,7 @@ const AppLayout = () => {
             {/* /vlogs is handled by the kept-alive VlogFeed above — no Route needed */}
             <Route path="/vlogs" element={null} />
             <Route path="/post-detail/:id" element={<VlogReview />} />
+            <Route path="/tin-tuc/:slug" element={<VlogReview />} />
             <Route path="/submit" element={<GuestSubmit />} />
             <Route path="/wishes" element={<WishGenerator />} />
             <Route path="/menu"   element={<MenuCreator />} />
@@ -196,7 +204,8 @@ const AppLayout = () => {
               <Route path="customers" element={<TradingCustomers />} />
               <Route path="products" element={<TradingProducts />} />
             </Route>
-            <Route path="/detail/:id" element={<DetailPage />} />
+            {/* URL cũ: chuyển sang URL bài viết đẹp (#21) */}
+            <Route path="/detail/:id" element={<LegacyDetailRedirect />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

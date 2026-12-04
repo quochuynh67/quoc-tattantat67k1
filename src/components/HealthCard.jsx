@@ -1,6 +1,7 @@
 import React from "react";
 import { Link as RouterLink } from "react-router-dom";
 import { Box, Typography } from "@mui/material";
+import { postPath } from "../lib/postUrl";
 
 const SEVERITY = {
   urgent:  { bg: "#fff5f5", border: "#fc8181", dot: "#e53e3e" },
@@ -17,7 +18,7 @@ export function HealthCard({ item, showDesc = false }) {
   return (
     <Box
       component={RouterLink}
-      to={`/post-detail/${item.id}`}
+      to={postPath(item)}
       sx={{
         display: "flex", alignItems: "center", gap: 1.5,
         px: 2, py: 1.2,
