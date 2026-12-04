@@ -4,9 +4,9 @@
 BEGIN;
 
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-VALUES ('galaxy-feature-assets', 'galaxy-feature-assets', false, 5242880,
+VALUES ('galaxy-feature-assets', 'galaxy-feature-assets', false, 15728640,
   ARRAY['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/ogg','audio/wav','audio/mp4'])
-ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = 5242880,
+ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = 15728640,
   allowed_mime_types = EXCLUDED.allowed_mime_types;
 
 DO $$

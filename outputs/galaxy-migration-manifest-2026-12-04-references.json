@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-04T04:07:37.520Z",
+  "sourceBucket": "tantantat-assets",
+  "sourcePrefix": "galaxy-feature-assets",
+  "targetBucket": "galaxy-feature-assets",
+  "dryRun": false,
+  "files": [
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/galaxy-bg.mp3",
+      "target": "galaxy-feature-assets/legacy/galaxy-bg.mp3",
+      "size": 3492822,
+      "mime": "audio/mpeg",
+      "sha256": "306a2ef8fc43ab747b164eabedef6d7307f78463b92c12da534b908d5ab26ef5",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/galaxy-bg2.mp3",
+      "target": "galaxy-feature-assets/legacy/galaxy-bg2.mp3",
+      "size": 3955466,
+      "mime": "audio/mpeg",
+      "sha256": "6d445a9b20c38620297efd2da247f2c2228baa16455907f37d0fde2896e1f6d8",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/galaxy-bg3.mp3",
+      "target": "galaxy-feature-assets/legacy/galaxy-bg3.mp3",
+      "size": 11227963,
+      "mime": "audio/mpeg",
+      "sha256": "3a86b845fb8a805399468a68d85c696ab8bf16795be76538803bd476d4f419df",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0372.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0372.jpg",
+      "size": 2400676,
+      "mime": "image/jpeg",
+      "sha256": "e187d3be9f5cf6636436b2090d873b5f859e86a9e619181f36e78079421f45d2",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0378.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0378.jpg",
+      "size": 3435540,
+      "mime": "image/jpeg",
+      "sha256": "e54dbd903b41a416e619c0c07a32fb48527de7588d672380bf089e651ed4b77b",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0379.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0379.jpg",
+      "size": 3663692,
+      "mime": "image/jpeg",
+      "sha256": "36531fd74474258d66a82f8c34cee4b4955fe207f419eb18bd69cbf1fcc2f8db",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0402.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0402.jpg",
+      "size": 3798464,
+      "mime": "image/jpeg",
+      "sha256": "2418bb1e9eade63296ad56a060f0a71b3c4ff94caeece1ce526f0050ab59f4f5",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0409.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0409.jpg",
+      "size": 3433864,
+      "mime": "image/jpeg",
+      "sha256": "0062b130ef072472b0b7adfb87e48681529f7ca03c597a5e7a2263adea9e6fbb",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0431.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0431.jpg",
+      "size": 2709025,
+      "mime": "image/jpeg",
+      "sha256": "ceb973284681fbd93f7d7e2c9a1765e0e49f3da6646a430b3aea256da7c46cab",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0446.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0446.jpg",
+      "size": 2277368,
+      "mime": "image/jpeg",
+      "sha256": "4edf7fd7d5ff6b172a1d3fd1348fe8a6b17688f9b3007368c6b34d6bfe16948c",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0449.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0449.jpg",
+      "size": 4424899,
+      "mime": "image/jpeg",
+      "sha256": "951688306a5a9e73158b31fd18cebfad592cb51d235bca56d9a723a191824505",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0458.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0458.jpg",
+      "size": 3975176,
+      "mime": "image/jpeg",
+      "sha256": "4bd64d4b7bfaf5a533e0b9b2ac8fd2099ceee3d90e0b1ddc4d1f0391e0707275",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0523.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0523.jpg",
+      "size": 2093266,
+      "mime": "image/jpeg",
+      "sha256": "b3d9a3a2600991793ab7bedba4929d48c4a23017adbfd748fcbc6da0db8eb4ab",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0524.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0524.jpg",
+      "size": 2435377,
+      "mime": "image/jpeg",
+      "sha256": "3675a8518b14e0d64f1fad51b04642aad356de0d344f9d3e0126391ee0489d39",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0526.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0526.jpg",
+      "size": 2239304,
+      "mime": "image/jpeg",
+      "sha256": "a2e0fbfcad5679f35fae55f7378d2fb0b91f3e80e07aa908a792cc5696f84a3b",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_0538.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_0538.jpg",
+      "size": 5521259,
+      "mime": "image/jpeg",
+      "sha256": "9cc89d667cad10617b97db282a1c0d410b273a93981444b3a08a2ff3c44f9626",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_6561.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_6561.jpg",
+      "size": 3840597,
+      "mime": "image/jpeg",
+      "sha256": "839ef0d0a9aa221d8f7c126f54078116048dfd42da3870e6045506a76ec0c06e",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_6563.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_6563.jpg",
+      "size": 1802223,
+      "mime": "image/jpeg",
+      "sha256": "f7d1020d948db86619d6bd658a89224f6dce4594621b30c497381577d61a3230",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_6583.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_6583.jpg",
+      "size": 2523879,
+      "mime": "image/jpeg",
+      "sha256": "07a723b7df5edf8b962d340125f3eeac58ed9445b056b0f54899a7422e4d537d",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_6618.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_6618.jpg",
+      "size": 4312747,
+      "mime": "image/jpeg",
+      "sha256": "1a0cf5ac5ef0457b086fc76d504da4204d44be2b4b454f791dca799d8ea44ac4",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_6623.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_6623.jpg",
+      "size": 1925481,
+      "mime": "image/jpeg",
+      "sha256": "e772ad10cb1adfd1ffbc576a198ce2014767a9051d5c339dcb42b8c728a50341",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_6636.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_6636.jpg",
+      "size": 3329544,
+      "mime": "image/jpeg",
+      "sha256": "ff49638b3a8fd96d27d8cadd64733843b298021f6ed5b68ecac042eef8d7ce92",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_7069.jpg",
+      "target": "galaxy-feature-assets/legacy/images/IMG_7069.jpg",
+      "size": 4606239,
+      "mime": "image/jpeg",
+      "sha256": "9a9760b6edad3fc0c2a4469a996b938a5c77b8e04cef54d6419f45a86e38eee4",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_7081.JPG",
+      "target": "galaxy-feature-assets/legacy/images/IMG_7081.JPG",
+      "size": 442981,
+      "mime": "image/jpeg",
+      "sha256": "bb1787a5e3835eb1b0920d8503d26755ba3cfd9d53f778823e90aa7f237dbf9c",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/IMG_7085.JPG",
+      "target": "galaxy-feature-assets/legacy/images/IMG_7085.JPG",
+      "size": 486323,
+      "mime": "image/jpeg",
+      "sha256": "69c8e2d07bcd90930b5c3574438b12e63526bbf7975d53c71dad92595fe19564",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/Screenshot 2026-07-09 at 17.10.41.png",
+      "target": "galaxy-feature-assets/legacy/images/Screenshot 2026-07-09 at 17.10.41.png",
+      "size": 3061677,
+      "mime": "image/png",
+      "sha256": "8e2a69cb472346d171f3ad3da99232ccdab6a4f6a8d88adf908b731979953f2b",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/sinhnhattram.jpg",
+      "target": "galaxy-feature-assets/legacy/images/sinhnhattram.jpg",
+      "size": 799214,
+      "mime": "image/jpeg",
+      "sha256": "e54dc29f3f70b6935603168690f2b8045c07b40168bf478c78a8b3deeb15be49",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/z6832731661661_69554e128543733a40fddbefbfb5f58a.jpg",
+      "target": "galaxy-feature-assets/legacy/images/z6832731661661_69554e128543733a40fddbefbfb5f58a.jpg",
+      "size": 896422,
+      "mime": "image/jpeg",
+      "sha256": "506bfebd241b86eb09d32f223aec4353294e6cf53b2c0848e603f18ebabb8569",
+      "copied": true
+    },
+    {
+      "source": "tantantat-assets/galaxy-feature-assets/images/z6969050138340_f919c70ba8ba7a4f96250d864d61b086.jpg",
+      "target": "galaxy-feature-assets/legacy/images/z6969050138340_f919c70ba8ba7a4f96250d864d61b086.jpg",
+      "size": 1693329,
+      "mime": "image/jpeg",
+      "sha256": "15f01986acfae1048d88ff80ce0aee50db5dc41853446f0c9f9f63099df5c7ff",
+      "copied": true
+    }
+  ]
+}

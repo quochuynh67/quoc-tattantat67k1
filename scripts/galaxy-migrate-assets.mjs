@@ -52,6 +52,11 @@ for (const file of sourceFiles) {
   if (apply) {
     const { error } = await supabase.storage.from(targetBucket).upload(targetPath, new Blob([bytes], { type: file.mime }), { contentType: file.mime, upsert: false });
     if (error && !/already exists/i.test(error.message)) throw error;
+    const { data: copiedBlob, error: verifyError } = await supabase.storage.from(targetBucket).download(targetPath);
+    if (verifyError) throw verifyError;
+    const copiedBytes = new Uint8Array(await copiedBlob.arrayBuffer());
+    const copiedSha256 = createHash("sha256").update(copiedBytes).digest("hex");
+    if (copiedBytes.byteLength !== bytes.byteLength || copiedSha256 !== sha256) throw new Error(`Hash/size mismatch: ${targetPath}`);
     item.copied = true;
   }
   manifest.files.push(item);
