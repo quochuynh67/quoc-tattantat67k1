@@ -16,6 +16,7 @@ import ReportProblemIcon from "@mui/icons-material/ReportProblem";
 import ContactPhoneIcon from "@mui/icons-material/ContactPhone";
 import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import CampaignIcon from "@mui/icons-material/Campaign";
+import VolunteerActivismIcon from "@mui/icons-material/VolunteerActivism";
 import VersionBadge from "../layout/VersionBadge";
 import { useAdminAuth } from "../../contexts/AdminAuthContext";
 
@@ -64,6 +65,10 @@ const AdminLayout = () => {
         <ListItemButton component={NavLink} to="/admin/chinh-quyen" selected={location.pathname.startsWith('/admin/chinh-quyen')}>
           <ListItemIcon><CampaignIcon /></ListItemIcon>
           <ListItemText primary="Tin chính quyền" />
+        </ListItemButton>
+        <ListItemButton component={NavLink} to="/admin/can-giup-do" selected={location.pathname.startsWith('/admin/can-giup-do')}>
+          <ListItemIcon><VolunteerActivismIcon /></ListItemIcon>
+          <ListItemText primary="Cần giúp đỡ" />
         </ListItemButton>
         <ListItemButton component={NavLink} to="/admin/sections" selected={location.pathname.startsWith('/admin/sections')}>
           <ListItemIcon><ArticleIcon /></ListItemIcon>

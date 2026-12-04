@@ -25,6 +25,8 @@ export const ROUTE_META = {
   "/thu-tuc": { title: "Thủ tục hành chính xã Phú Tân – hồ sơ, lệ phí, biểu mẫu", description: "Hướng dẫn giấy tờ cần chuẩn bị, lệ phí, thời hạn, nơi nộp và biểu mẫu tải về cho thủ tục hộ tịch, đất đai, BHYT ở xã Phú Tân.", robots: "noindex, follow" },
   // #15: noindex tới khi có bài được UBND xác nhận (từng bài vẫn vào sitemap khi có)
   "/chinh-quyen": { title: "Tin tức chính quyền xã Phú Tân – thông báo, văn bản, bản tin", description: "Thông báo, tin hoạt động, văn bản và bản tin tuần của UBND xã Phú Tân, ghi rõ nguồn và cán bộ xác nhận.", robots: "noindex, follow" },
+  // #19: noindex — hoàn cảnh khó khăn, không cần xuất hiện trên Google
+  "/can-giup-do": { title: "Cần giúp đỡ – hoàn cảnh khó khăn đã xác minh ở Phú Tân", description: "Hoàn cảnh khó khăn ở Phú Tân đã được cán bộ xác minh. Đăng ký giúp công sức, thời gian, hàng hóa.", robots: "noindex, follow" },
   "/tim-kiem": { title: "Tìm kiếm – Tất tần tật Phú Tân", description: "Tìm tin tức, địa điểm, món ăn và số điện thoại ở Phú Tân.", robots: "noindex, follow" },
 };
 
