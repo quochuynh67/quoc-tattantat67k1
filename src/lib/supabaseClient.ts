@@ -644,85 +644,89 @@ export const getGuestPreviewUrl = async (guestUrl?: string | null): Promise<stri
   return (await signGuestPaths([path])).get(path) || null;
 };
 
-export const uploadGuestVlogFile = async (file) => {
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-  const filePath = `videos/${fileName}`;
-  const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, file);
-  if (error) throw error;
-  const { data: publicUrlData } = supabase.storage.from(GUEST_BUCKET).getPublicUrl(filePath);
-  return publicUrlData.publicUrl;
+// ── Upload của khách: một lô file cho một bài/vlog ──────────────────────────
+// Có VITE_TURNSTILE_SITE_KEY: Edge Function guest-upload kiểm captcha một lần cho cả lô (token Turnstile
+// chỉ dùng được một lần), giới hạn file/giờ/IP rồi cấp token upload ký; đường dẫn do server đặt.
+// Chưa có: upload thẳng như cũ, bị chặn sau supabase/guest_upload_lockdown_migration.sql.
+export type GuestUploadKind = 'post' | 'poster' | 'timeline' | 'hls';
+export type GuestUploadItem = { kind: GuestUploadKind; name: string; blob: Blob };
+
+const GUEST_DIRS: Record<GuestUploadKind, string> = {
+  post: 'images/posts', poster: 'images/posters', timeline: 'images/timeline-stages', hls: 'videos',
+};
+const GUEST_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+const GUEST_UPLOAD_ERRORS: Record<string, string> = {
+  RATE_LIMIT: 'Bạn gửi quá nhiều file, vui lòng thử lại sau một giờ.',
+  CAPTCHA_FAILED: 'Xác minh chống spam chưa thành công, vui lòng thử lại.',
+  INVALID: 'File không hợp lệ: chỉ nhận ảnh hoặc HLS, tối đa 5MB mỗi file, 300 file mỗi lần gửi.',
+  TOO_LARGE: 'Quá nhiều file trong một lần gửi.',
 };
 
-export const uploadGuestPostImage = async (file) => {
-  // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
-  file = await imageToWebp(file);
-  assertGuestImage(file);
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-  const filePath = `images/posts/${fileName}`;
-  const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, file);
-  if (error) throw error;
-  const { data: publicUrlData } = supabase.storage.from(GUEST_BUCKET).getPublicUrl(filePath);
-  return publicUrlData.publicUrl;
+/** Nén ảnh sang WebP rồi kiểm loại và 5MB (server kiểm lại). */
+export const prepareGuestImage = async (file: File, kind: Exclude<GuestUploadKind, 'hls'>, index = 0): Promise<GuestUploadItem> => {
+  const out = await imageToWebp(file);
+  assertGuestImage(out);
+  const ext = (out.name.split('.').pop() || '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'img';
+  return { kind, name: `${kind}-${index}.${ext}`, blob: out };
 };
 
-export const uploadGuestPosterImage = async (file) => {
-  // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
-  file = await imageToWebp(file);
-  assertGuestImage(file);
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-  const filePath = `images/posters/${fileName}`;
-  const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, file);
-  if (error) throw error;
-  const { data: publicUrlData } = supabase.storage.from(GUEST_BUCKET).getPublicUrl(filePath);
-  return publicUrlData.publicUrl;
+/** Chỉ giữ .m3u8/.ts; giữ nguyên tên vì playlist tham chiếu segment theo tên. */
+export const prepareGuestHls = (files: Array<File | ExtractedFile>): GuestUploadItem[] => {
+  const items = files.filter((f) => /\.(m3u8|ts)$/i.test(f.name)).map((f): GuestUploadItem => {
+    const name = f.name.split('/').pop() || '';
+    if (!GUEST_NAME_RE.test(name)) throw new Error(`Tên file HLS không hợp lệ: ${name}`);
+    const blob = new Blob([f instanceof File ? f : f.data], { type: mimeForHls(name) });
+    if (blob.size > MAX_GUEST_IMAGE_BYTES) throw new Error(`File ${name} vượt quá 5MB.`);
+    return { kind: 'hls', name, blob };
+  });
+  if (!items.some((i) => i.name.toLowerCase().endsWith('.m3u8'))) throw new Error('Không tìm thấy file .m3u8!');
+  return items;
 };
 
-export const uploadGuestTimelineImage = async (file) => {
-  // Nén trước khi kiểm: ảnh điện thoại 7MB thành WebP vài trăm KB vẫn được nhận
-  file = await imageToWebp(file);
-  assertGuestImage(file);
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${Math.random().toString(36).substring(2)}-${Date.now()}.${fileExt}`;
-  const filePath = `images/timeline-stages/${fileName}`;
-  const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, file);
-  if (error) throw error;
-  const { data: publicUrlData } = supabase.storage.from(GUEST_BUCKET).getPublicUrl(filePath);
-  return publicUrlData.publicUrl;
-};
-
-export const uploadGuestHlsFolder = async (files, onProgress) => {
-
-  const folderName = `hls-${Date.now()}`;
-  let m3u8Url = '';
-  let uploaded = 0;
-  // Chỉ nhận file HLS; bỏ qua file khác trong thư mục (.DS_Store...)
-  const fileArray = (Array.from(files) as File[]).filter((f) => /\.(m3u8|ts)$/i.test(f.name));
-  const total = fileArray.length;
-  const chunkSize = 5;
-
-  for (let i = 0; i < fileArray.length; i += chunkSize) {
-    const chunk = (fileArray as File[]).slice(i, i + chunkSize);
-    await Promise.all(chunk.map(async (file: File) => {
-      const relativePath = (file as any).webkitRelativePath || file.name;
-      const filePath = `videos/${folderName}/${relativePath}`;
-      const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, new Blob([file], { type: mimeForHls(file.name) }));
-      if (error) throw error;
-
-      uploaded++;
-      if (onProgress) onProgress(uploaded, total);
-
-      if (file.name.endsWith('.m3u8')) {
-        const { data: publicUrlData } = supabase.storage.from(GUEST_BUCKET).getPublicUrl(filePath);
-        m3u8Url = publicUrlData.publicUrl;
-      }
+/** Upload cả lô; trả URL (định danh file, bucket private) theo đúng thứ tự items. */
+export const uploadGuestBatch = async (
+  items: GuestUploadItem[],
+  token: string,
+  onProgress?: (uploaded: number, total: number) => void,
+): Promise<string[]> => {
+  if (!items.length) return [];
+  let targets: { path: string; token?: string }[];
+  if (import.meta.env.VITE_TURNSTILE_SITE_KEY) {
+    if (!token) throw new Error(GUEST_UPLOAD_ERRORS.CAPTCHA_FAILED);
+    let res: Response;
+    try {
+      res = await fetch(`${SUPABASE_URL}/functions/v1/guest-upload`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', apikey: SUPABASE_ANON_KEY, authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+        body: JSON.stringify({ token, files: items.map(({ kind, name, blob }) => ({ kind, name, mime: blob.type, size: blob.size })) }),
+      });
+    } catch {
+      throw new Error('Không kết nối được máy chủ upload, vui lòng thử lại.');
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !Array.isArray(data.files) || data.files.length !== items.length) {
+      throw new Error(GUEST_UPLOAD_ERRORS[data.code] || 'Chưa thể upload, vui lòng thử lại sau.');
+    }
+    targets = data.files;
+  } else {
+    const folder = crypto.randomUUID();
+    targets = items.map(({ kind, name }) => ({
+      path: kind === 'hls' ? `${GUEST_DIRS.hls}/hls-${folder}/${name}` : `${GUEST_DIRS[kind]}/${folder}-${name}`,
     }));
   }
-
-  if (!m3u8Url) throw new Error('Không tìm thấy file .m3u8 trong thư mục!');
-  return m3u8Url;
+  const bucket = supabase.storage.from(GUEST_BUCKET);
+  let uploaded = 0;
+  for (let i = 0; i < items.length; i += 5) {
+    await Promise.all(items.slice(i, i + 5).map(async ({ blob }, j) => {
+      const { path, token: signed } = targets[i + j];
+      const { error } = signed
+        ? await bucket.uploadToSignedUrl(path, signed, blob, { contentType: blob.type })
+        : await bucket.upload(path, blob, { contentType: blob.type });
+      if (error) throw error;
+      onProgress?.(++uploaded, items.length);
+    }));
+  }
+  return targets.map(({ path }) => bucket.getPublicUrl(path).data.publicUrl);
 };
 
 // Upload entire HLS folder
@@ -748,8 +752,9 @@ export const incrementVisitorCount = async (): Promise<number> => {
 type ExtractedFile = { name: string; data: Uint8Array };
 
 const mimeForHls = (filename: string): string => {
-  if (filename.endsWith(".m3u8")) return "application/vnd.apple.mpegurl";
-  if (filename.endsWith(".ts")) return "video/MP2T";
+  const lower = filename.toLowerCase();
+  if (lower.endsWith(".m3u8")) return "application/vnd.apple.mpegurl";
+  if (lower.endsWith(".ts")) return "video/MP2T";
   return "application/octet-stream";
 };
 
@@ -775,37 +780,6 @@ export const uploadHlsFromExtracted = async (
       onProgress?.(uploaded, total);
       if (fileName.endsWith(".m3u8")) {
         const { data: urlData } = supabase.storage.from(MAIN_BUCKET).getPublicUrl(filePath);
-        m3u8Url = urlData.publicUrl;
-      }
-    }));
-  }
-  if (!m3u8Url) throw new Error("Không tìm thấy file .m3u8 sau khi giải nén!");
-  return m3u8Url;
-};
-
-export const uploadGuestHlsFromExtracted = async (
-  files: ExtractedFile[],
-  folderName: string,
-  onProgress?: (uploaded: number, total: number) => void
-): Promise<string> => {
-  let m3u8Url = "";
-  let uploaded = 0;
-  // Bucket khách chỉ nhận file HLS
-  files = files.filter(({ name }) => /\.(m3u8|ts)$/i.test(name));
-  const total = files.length;
-  const chunkSize = 5;
-  for (let i = 0; i < files.length; i += chunkSize) {
-    const chunk = files.slice(i, i + chunkSize);
-    await Promise.all(chunk.map(async ({ name, data }) => {
-      const fileName = name.split("/").pop() || name;
-      const filePath = `videos/${folderName}/${fileName}`;
-      const blob = new Blob([data], { type: mimeForHls(fileName) });
-      const { error } = await supabase.storage.from(GUEST_BUCKET).upload(filePath, blob);
-      if (error) throw error;
-      uploaded++;
-      onProgress?.(uploaded, total);
-      if (fileName.endsWith(".m3u8")) {
-        const { data: urlData } = supabase.storage.from(GUEST_BUCKET).getPublicUrl(filePath);
         m3u8Url = urlData.publicUrl;
       }
     }));
