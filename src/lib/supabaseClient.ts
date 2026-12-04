@@ -441,6 +441,23 @@ export const uploadGalaxyImage = async (file) => {
   return signed.signedUrl;
 };
 
+const GALAXY_BUCKET = "galaxy-feature-assets";
+export const galaxyAssetRef = (path: string) => `supabase://${GALAXY_BUCKET}/${path}`;
+export const galaxyAssetPath = (value?: string | null): string | null => {
+  if (!value) return null;
+  const marker = `supabase://${GALAXY_BUCKET}/`;
+  if (value.startsWith(marker)) return value.slice(marker.length);
+  const match = value.match(new RegExp(`/object/(?:public|sign)/${GALAXY_BUCKET}/([^?]+)`));
+  return match ? decodeURIComponent(match[1]) : null;
+};
+export const resolveGalaxyAssetUrl = async (value?: string | null): Promise<string> => {
+  const path = galaxyAssetPath(value);
+  if (!path) return value || "";
+  const { data, error } = await supabase.storage.from(GALAXY_BUCKET).createSignedUrl(path, 3600);
+  if (error) throw error;
+  return data.signedUrl;
+};
+
 export const uploadGalaxyTimelineImage = async (file) => {
   file = await imageToWebp(file);
   const fileExt = file.name.split('.').pop();
