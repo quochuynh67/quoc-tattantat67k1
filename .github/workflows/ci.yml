@@ -53,7 +53,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run smoke:public
         env:
-          SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL }}
+          SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL || 'https://tattantat67k1.web.app' }}
           SMOKE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           SMOKE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
 
