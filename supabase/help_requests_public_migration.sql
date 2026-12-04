@@ -37,8 +37,29 @@ ALTER TABLE public.requests DROP CONSTRAINT IF EXISTS requests_verified_needs_su
 ALTER TABLE public.requests ADD CONSTRAINT requests_verified_needs_summary
   CHECK (verified_at IS NULL OR (public_summary IS NOT NULL AND verified_by IS NOT NULL));
 
--- Người dân chỉ gửi được, không tự gắn xác minh hay nội dung công khai
-REVOKE INSERT (public_summary, public_area, public_images, verified_by, verified_at) ON public.requests FROM anon;
+-- Đếm người đăng ký giúp (như schema.sql). Form công khai ghi bằng service role qua Edge Function submit-form.
+CREATE OR REPLACE FUNCTION public.increment_request_volunteers() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  UPDATE public.requests SET volunteers_count = volunteers_count + 1 WHERE id = NEW.request_id;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS increment_request_volunteers_after_insert ON public.volunteers;
+CREATE TRIGGER increment_request_volunteers_after_insert AFTER INSERT ON public.volunteers
+  FOR EACH ROW EXECUTE FUNCTION public.increment_request_volunteers();
+
+-- Người gửi hồ sơ không tự gắn xác minh hay nội dung công khai. REVOKE theo cột vô tác dụng khi đã có
+-- quyền INSERT cả bảng, nên dùng trigger: chỉ admin mới đặt được các cột này lúc tạo.
+CREATE OR REPLACE FUNCTION public.requests_strip_public_fields() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$
+BEGIN
+  IF NOT coalesce(public.is_admin(), false) THEN
+    NEW.public_summary := NULL; NEW.public_area := NULL; NEW.public_images := '{}';
+    NEW.verified_by := NULL; NEW.verified_at := NULL;
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS requests_strip_public_fields ON public.requests;
+CREATE TRIGGER requests_strip_public_fields BEFORE INSERT ON public.requests
+  FOR EACH ROW EXECUTE FUNCTION public.requests_strip_public_fields();
 
 CREATE OR REPLACE VIEW public.requests_public AS
   SELECT id, title, urgency, category, public_summary, public_area, public_images, status, volunteers_count, verified_at, created_at
