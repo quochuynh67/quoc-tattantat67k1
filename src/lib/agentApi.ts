@@ -1,5 +1,5 @@
 export type { AgentConfig } from "./promptBuilder";
-import { buildChatAgentPrompt, buildWishPrompt, buildNewspaperPrompt, buildKidsExercisePrompt } from "./promptBuilder";
+import { buildChatAgentPrompt, buildProcedurePrompt, buildWishPrompt, buildNewspaperPrompt, buildKidsExercisePrompt } from "./promptBuilder";
 import type { AgentConfig } from "./promptBuilder";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseClient";
 // Re-exported for any existing consumers: import { AgentConfig } from "./agentApi"
@@ -10,6 +10,7 @@ export const DEFAULT_AGENTS: Record<string, AgentConfig> = {
   food: { name: "Cô Út Bếp Núc", greeting: "Ê cưng ơi! Hỏi Cô Út món ăn gì ngon ở Phú Tân nha, Cô biết hết á~", color: "#a85800", emoji: "🍜" },
   beautyHealth: { name: "Chị Út Spa", greeting: "Hi cưng! Cần tư vấn làm đẹp hay sức khỏe thì cứ hỏi Chị Út nha~", color: "#c2185b", emoji: "💆" },
   agriculture: { name: "Chú Út Nông Dân", greeting: "Chào bà con! Có gì về nông nghiệp, mùa vụ Phú Tân thì hỏi Chú Út nha~", color: "#5d4037", emoji: "🌾" },
+  thuTuc: { name: "Út Một Cửa", greeting: "Chào bà con! Hỏi Út về giấy tờ, thủ tục ở xã nha. Út chỉ trả lời theo hướng dẫn đã được cán bộ xác nhận.", color: "#0d47a1", emoji: "🏛️" },
   health: { name: "Bác Út Y Tế", greeting: "Xin chào cưng! Có gì liên quan sức khỏe, dịch bệnh thì hỏi Bác Út nha~", color: "#b71c1c", emoji: "🏥" },
 };
 
@@ -72,9 +73,10 @@ function recentMessages(messages: Message[]): Message[] {
   return kept;
 }
 
-function buildGeminiContents(messages: Message[], section: string, agent: AgentConfig): GeminiContent[] {
+function buildGeminiContents(messages: Message[], section: string, agent: AgentConfig, knowledge?: string): GeminiContent[] {
+  const system = knowledge === undefined ? buildChatAgentPrompt(section, agent) : buildProcedurePrompt(agent, knowledge);
   return [
-    { role: "user", parts: [{ text: buildChatAgentPrompt(section, agent) }] },
+    { role: "user", parts: [{ text: system }] },
     ...recentMessages(messages).map((m) => ({
       role: m.role === "user" ? "user" : "model",
       parts: [{ text: m.content }],
@@ -110,7 +112,17 @@ async function streamGeminiAgent(
   modelIdx: number = 0
 ): Promise<void> {
   const model = GEMINI_MODELS[modelIdx] || GEMINI_MODELS[GEMINI_MODELS.length - 1];
-  const contents = buildGeminiContents(messages, section, agent);
+  // Trợ lý thủ tục (#13): RAG đơn giản — chỉ đưa vào prompt các thủ tục đã được cán bộ xác nhận khớp câu hỏi
+  let knowledge: string | undefined;
+  if (section === "thuTuc") {
+    const [{ loadPublicProcedures }, { knowledgeFor, isPublic }] = await Promise.all([
+      import("../features/thuTuc/procedureApi.js"), import("../features/thuTuc/procedureLogic.js"),
+    ]);
+    const list = (await loadPublicProcedures().catch(() => [])).filter(isPublic);
+    const question = [...messages].reverse().find((m) => m.role === "user")?.content || "";
+    knowledge = knowledgeFor(list, question);
+  }
+  const contents = buildGeminiContents(messages, section, agent, knowledge);
 
   let res: Response;
   try {
@@ -170,8 +182,22 @@ export async function streamAgent(
   }
   _blockedUntil = now + RATE_LIMIT_MS;
 
+  // Trợ lý thủ tục: câu trả lời luôn kết bằng lời nhắc xác nhận tại UBND (không phụ thuộc model có nghe lời)
+  if (section === "thuTuc") {
+    const { withDisclaimer } = await import("../features/thuTuc/procedureLogic.js");
+    let full = "";
+    const inner = onChunk;
+    onChunk = (t) => { full += t; inner(t); };
+    const finish = () => { const tail = withDisclaimer(full).slice(full.trimEnd().length); if (full && tail) inner(tail); };
+    const run = async (idx: number) => { full = ""; await streamGeminiAgent(messages, section, agent, onChunk, idx); finish(); };
+    return runWithFallback(run);
+  }
+  return runWithFallback((idx) => streamGeminiAgent(messages, section, agent, onChunk, idx));
+}
+
+async function runWithFallback(run: (modelIdx: number) => Promise<void>): Promise<void> {
   try {
-    await streamGeminiAgent(messages, section, agent, onChunk, _currentGeminiModelIdx);
+    await run(_currentGeminiModelIdx);
   } catch (err) {
     if (err instanceof AiLimitError) throw err;
     _geminiFailureCount++;
@@ -186,7 +212,7 @@ export async function streamAgent(
     if (_currentGeminiModelIdx < GEMINI_MODELS.length - 1) {
       try {
         console.log(`[Gemini] Retrying with fallback model: ${GEMINI_MODELS[_currentGeminiModelIdx + 1]}`);
-        await streamGeminiAgent(messages, section, agent, onChunk, _currentGeminiModelIdx + 1);
+        await run(_currentGeminiModelIdx + 1);
         return;
       } catch (fallbackErr) {
         console.error("[Gemini] Fallback model also failed:", fallbackErr);

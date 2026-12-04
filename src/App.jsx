@@ -43,6 +43,7 @@ const DuLich        = lazy(() => import("./pages/DuLich"));
 const PlaceDetail   = lazy(() => import("./pages/PlaceDetail"));
 const PhanAnh       = lazy(() => import("./pages/PhanAnh"));
 const DanhBa        = lazy(() => import("./pages/DanhBa"));
+const ThuTuc        = lazy(() => import("./pages/ThuTuc"));
 const Search        = lazy(() => import("./pages/Search"));
 
 // Admin — separate chunk, rarely visited
@@ -59,6 +60,7 @@ const AdminPlaces = lazy(() => import("./pages/admin/Places"));
 const AdminToday = lazy(() => import("./pages/admin/TodayAdmin"));
 const AdminCitizenReports = lazy(() => import("./pages/admin/CitizenReports"));
 const AdminDirectory = lazy(() => import("./pages/admin/DirectoryAdmin"));
+const AdminProcedures = lazy(() => import("./pages/admin/ProceduresAdmin"));
 
 // Trading module
 const TradingLayout = lazy(() => import("./pages/trading/TradingLayout"));
@@ -177,6 +179,8 @@ const AppLayout = () => {
             <Route path="/en/travel/:slug" element={<PlaceDetail lang="en" />} />
             <Route path="/phan-anh" element={<PhanAnh />} />
             <Route path="/danh-ba" element={<DanhBa />} />
+            <Route path="/thu-tuc" element={<ThuTuc />} />
+            <Route path="/thu-tuc/:slug" element={<ThuTuc />} />
             <Route path="/tim-kiem" element={<Search />} />
             {/* Link cũ ở chân trang trỏ /search (từng ra 404): chuyển sang trang tìm kiếm thật */}
             <Route path="/search" element={<Navigate to={`/tim-kiem${location.search}`} replace />} />
@@ -194,6 +198,7 @@ const AppLayout = () => {
               <Route path="phu-tan-hom-nay" element={<AdminToday />} />
               <Route path="phan-anh" element={<AdminCitizenReports />} />
               <Route path="danh-ba" element={<AdminDirectory />} />
+              <Route path="thu-tuc" element={<AdminProcedures />} />
             </Route>
             <Route path="/trading-login" element={<TradingLogin />} />
             <Route path="/trading" element={<ProtectedTradingRoute><TradingLayout /></ProtectedTradingRoute>}>

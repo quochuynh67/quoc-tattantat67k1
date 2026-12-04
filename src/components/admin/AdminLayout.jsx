@@ -14,6 +14,7 @@ import PlaceIcon from "@mui/icons-material/Place";
 import WbSunnyIcon from "@mui/icons-material/WbSunny";
 import ReportProblemIcon from "@mui/icons-material/ReportProblem";
 import ContactPhoneIcon from "@mui/icons-material/ContactPhone";
+import AccountBalanceIcon from "@mui/icons-material/AccountBalance";
 import VersionBadge from "../layout/VersionBadge";
 import { useAdminAuth } from "../../contexts/AdminAuthContext";
 
@@ -54,6 +55,10 @@ const AdminLayout = () => {
         <ListItemButton component={NavLink} to="/admin/danh-ba" selected={location.pathname.startsWith('/admin/danh-ba')}>
           <ListItemIcon><ContactPhoneIcon /></ListItemIcon>
           <ListItemText primary="Danh bạ xã" />
+        </ListItemButton>
+        <ListItemButton component={NavLink} to="/admin/thu-tuc" selected={location.pathname.startsWith('/admin/thu-tuc')}>
+          <ListItemIcon><AccountBalanceIcon /></ListItemIcon>
+          <ListItemText primary="Thủ tục hành chính" />
         </ListItemButton>
         <ListItemButton component={NavLink} to="/admin/sections" selected={location.pathname.startsWith('/admin/sections')}>
           <ListItemIcon><ArticleIcon /></ListItemIcon>
