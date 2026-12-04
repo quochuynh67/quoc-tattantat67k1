@@ -1,7 +1,7 @@
 // Tra cứu tiến độ theo mã PA-XXXXXXXX.
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Chip, CircularProgress, Paper, Stack, Step, StepContent, StepLabel, Stepper, TextField, Typography } from "@mui/material";
-import { CATEGORY_BY_KEY, STATUS_BY_KEY, PROGRESS_STEPS, normalizeCode, isValidCode, friendlyReportError, formatDuration } from "../reportLogic.js";
+import { CATEGORY_BY_KEY, STATUS_BY_KEY, PROGRESS_STEPS, normalizeCode, isValidCode, friendlyReportError, formatDuration, codeFormatMessage, lookupOutcome, NOT_FOUND_MESSAGE } from "../reportLogic.js";
 import { lookupReport, signPhotoUrls } from "../reportApi";
 import { myCodes } from "./myCodes";
 
@@ -37,17 +37,19 @@ export default function ReportLookup({ initialCode = "", onCodeChange }) {
 
   const search = useCallback(async (raw) => {
     const code = normalizeCode(raw);
-    if (!isValidCode(code)) { setState({ loading: false, error: "Mã tra cứu có dạng PA-XXXXXXXX (8 ký tự sau PA-).", report: null, searched: "" }); return; }
+    if (!isValidCode(code)) { setState({ loading: false, error: codeFormatMessage(raw), report: null, searched: "" }); return; }
     setInput(code);
     onCodeChangeRef.current?.(code);
     const mine = ++seq.current; // bỏ kết quả của lần tra cứu cũ về muộn
     setState((s) => ({ ...s, loading: true, error: "" }));
     setResultUrls([]);
     try {
-      const report = await lookupReport(code);
+      const { report } = lookupOutcome(await lookupReport(code));
       if (mine !== seq.current) return;
       setState({ loading: false, error: "", report, searched: code });
-      const urls = report?.result_photos?.length ? await signPhotoUrls(report.result_photos) : {};
+      if (!report?.result_photos.length) return; // không có mã (#41) hoặc không có ảnh kết quả
+      // Ảnh kết quả là phần thêm: ký URL lỗi thì vẫn hiện tiến độ
+      const urls = await signPhotoUrls(report.result_photos).catch(() => ({}));
       if (mine !== seq.current) return;
       setResultUrls(report.result_photos.map((p) => urls[p]).filter(Boolean));
     } catch (err) {
@@ -70,7 +72,7 @@ export default function ReportLookup({ initialCode = "", onCodeChange }) {
       <Typography variant="h6" sx={{ mb: 1.5 }}>Tra cứu phản ánh</Typography>
       <Stack component="form" direction="row" spacing={1} onSubmit={(e) => { e.preventDefault(); search(input); }}>
         <TextField size="small" fullWidth label="Mã tra cứu" placeholder="PA-XXXXXXXX" value={input}
-          onChange={(e) => setInput(e.target.value)} inputProps={{ style: { textTransform: "uppercase", fontFamily: "monospace" }, maxLength: 16 }} />
+          onChange={(e) => setInput(e.target.value)} slotProps={{ htmlInput: { style: { textTransform: "uppercase", fontFamily: "monospace" }, maxLength: 16, autoCapitalize: "characters", autoComplete: "off", spellCheck: false } }} />
         <Button type="submit" variant="contained" disabled={state.loading}>Tra cứu</Button>
       </Stack>
       {saved.length > 0 && (
@@ -83,7 +85,7 @@ export default function ReportLookup({ initialCode = "", onCodeChange }) {
       {state.loading && <Box sx={{ textAlign: "center", py: 3 }}><CircularProgress size={28} /></Box>}
       {state.error && <Alert severity="warning" sx={{ mt: 2 }}>{state.error}</Alert>}
       {!state.loading && state.searched && !r && !state.error && (
-        <Alert severity="info" sx={{ mt: 2 }}>Không tìm thấy phản ánh {state.searched}. Bà con kiểm tra lại mã nha.</Alert>
+        <Alert severity="info" sx={{ mt: 2 }}><b>{state.searched}</b>: {NOT_FOUND_MESSAGE}</Alert>
       )}
 
       {r && !state.loading && (

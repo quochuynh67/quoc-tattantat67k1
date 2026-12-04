@@ -292,14 +292,14 @@ export default function GuestSubmit() {
           placeholder="0901 234 567"
           value={phone}
           onChange={(e) => { setPhone(e.target.value.replace(/[^\d+]/g, "")); setPhoneError(""); }}
-          inputProps={{ inputMode: "tel", maxLength: 15 }}
           onBlur={() => setPhoneError(validatePhone(phone))}
           error={!!phoneError}
           helperText={phoneError || "Dùng để liên hệ và định danh bạn là người đăng bài."}
           fullWidth
           variant="outlined"
-          InputProps={{
-            startAdornment: <InputAdornment position="start"><PhoneIcon fontSize="small" /></InputAdornment>,
+          slotProps={{
+            htmlInput: { inputMode: "tel", maxLength: 15 },
+            input: { startAdornment: <InputAdornment position="start"><PhoneIcon fontSize="small" /></InputAdornment> },
           }}
         />
         <Box sx={{ mt: 2 }}>
@@ -409,7 +409,7 @@ export default function GuestSubmit() {
                   <TextField
                     label="Vĩ độ (Latitude)"
                     type="number"
-                    inputProps={{ step: 0.000001 }}
+                    slotProps={{ htmlInput: { step: 0.000001 } }}
                     placeholder="Ví dụ: 10.4597"
                     value={postForm.latitude}
                     onChange={(e) => setPostForm({ ...postForm, latitude: e.target.value })}
@@ -420,7 +420,7 @@ export default function GuestSubmit() {
                   <TextField
                     label="Kinh độ (Longitude)"
                     type="number"
-                    inputProps={{ step: 0.000001 }}
+                    slotProps={{ htmlInput: { step: 0.000001 } }}
                     placeholder="Ví dụ: 105.1267"
                     value={postForm.longitude}
                     onChange={(e) => setPostForm({ ...postForm, longitude: e.target.value })}
@@ -575,7 +575,7 @@ export default function GuestSubmit() {
                           <Typography variant="caption" color="primary.main">Đang upload HLS... {uploadProgress}%</Typography>
                         )}
                         {vlogForm.video_url && (
-                          <TextField value={vlogForm.video_url} disabled size="small" variant="filled" fullWidth label="Target HLS URL" inputProps={{ style: { fontSize: "0.75rem", fontFamily: "monospace" } }} />
+                          <TextField value={vlogForm.video_url} disabled size="small" variant="filled" fullWidth label="Target HLS URL" slotProps={{ htmlInput: { style: { fontSize: "0.75rem", fontFamily: "monospace" } } }} />
                         )}
                       </Box>
                     )}
@@ -690,8 +690,8 @@ export default function GuestSubmit() {
                                   multiline rows={2} fullWidth size="small" variant="outlined"
                                 />
                                 <Box sx={{ display: "flex", gap: 2 }}>
-                                  <TextField label="Kinh độ (Lat)" type="number" inputProps={{ step: 0.000001 }} value={loc.latitude || ""} onChange={(e) => updateLocation(index, "latitude", e.target.value)} fullWidth size="small" variant="outlined" />
-                                  <TextField label="Vĩ độ (Long)" type="number" inputProps={{ step: 0.000001 }} value={loc.longitude || ""} onChange={(e) => updateLocation(index, "longitude", e.target.value)} fullWidth size="small" variant="outlined" />
+                                  <TextField label="Kinh độ (Lat)" type="number" slotProps={{ htmlInput: { step: 0.000001 } }} value={loc.latitude || ""} onChange={(e) => updateLocation(index, "latitude", e.target.value)} fullWidth size="small" variant="outlined" />
+                                  <TextField label="Vĩ độ (Long)" type="number" slotProps={{ htmlInput: { step: 0.000001 } }} value={loc.longitude || ""} onChange={(e) => updateLocation(index, "longitude", e.target.value)} fullWidth size="small" variant="outlined" />
                                 </Box>
                               </Box>
                             </Grid>
@@ -711,7 +711,7 @@ export default function GuestSubmit() {
                                 <TextField
                                   placeholder="Dán Link URL ảnh" value={loc.image_url || ""}
                                   onChange={(e) => updateLocation(index, "image_url", e.target.value)}
-                                  fullWidth size="small" inputProps={{ style: { fontSize: "0.72rem", padding: "6px" } }} variant="outlined"
+                                  fullWidth size="small" slotProps={{ htmlInput: { style: { fontSize: "0.72rem", padding: "6px" } } }} variant="outlined"
                                 />
                               </Box>
                             </Grid>

@@ -109,7 +109,7 @@ function MemoryCard({ memory, index, onUpdate, onDelete }) {
           value={memory.img}
           onChange={(e) => onUpdate(index, "img", e.target.value)}
           sx={{ mt: 1 }}
-          inputProps={{ style: { fontSize: 11 } }}
+          slotProps={{ htmlInput: { style: { fontSize: 11 } } }}
         />
       </Box>
 
@@ -189,7 +189,7 @@ function MilestoneCard({ milestone, index, onUpdate, onDelete, onMoveUp, onMoveD
         <TextField
           size="small" fullWidth placeholder="Hoặc dán URL..."
           value={milestone.img || ""} onChange={(e) => onUpdate(index, "img", e.target.value)}
-          sx={{ mt: 0.5 }} inputProps={{ style: { fontSize: 10 } }}
+          sx={{ mt: 0.5 }} slotProps={{ htmlInput: { style: { fontSize: 10 } } }}
         />
       </Box>
 

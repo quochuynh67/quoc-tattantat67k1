@@ -861,7 +861,7 @@ export default function AdminPosts() {
                   rows={12}
                   fullWidth
                   variant="outlined"
-                  inputProps={{ style: { fontFamily: "monospace", fontSize: "0.85rem" } }}
+                  slotProps={{ htmlInput: { style: { fontFamily: "monospace", fontSize: "0.85rem" } } }}
                 />
               </Box>
             </Grid>
@@ -922,7 +922,7 @@ export default function AdminPosts() {
                     <TextField
                       label="Vĩ độ (Latitude)"
                       type="number"
-                      inputProps={{ step: 0.000001 }}
+                      slotProps={{ htmlInput: { step: 0.000001 } }}
                       placeholder="Ví dụ: 10.4597"
                       value={form.latitude}
                       onChange={(e) => setForm({ ...form, latitude: e.target.value })}
@@ -933,7 +933,7 @@ export default function AdminPosts() {
                     <TextField
                       label="Kinh độ (Longitude)"
                       type="number"
-                      inputProps={{ step: 0.000001 }}
+                      slotProps={{ htmlInput: { step: 0.000001 } }}
                       placeholder="Ví dụ: 105.1267"
                       value={form.longitude}
                       onChange={(e) => setForm({ ...form, longitude: e.target.value })}
@@ -954,7 +954,7 @@ export default function AdminPosts() {
                     <TextField
                       label="Đánh giá (Rating)"
                       type="number"
-                      inputProps={{ step: 0.1, min: 0, max: 5 }}
+                      slotProps={{ htmlInput: { step: 0.1, min: 0, max: 5 } }}
                       value={form.rating}
                       onChange={(e) => setForm({ ...form, rating: e.target.value })}
                       fullWidth
@@ -982,7 +982,7 @@ export default function AdminPosts() {
                 <TextField
                   label="Ngày đăng"
                   type="date"
-                  InputLabelProps={{ shrink: true }}
+                  slotProps={{ inputLabel: { shrink: true } }}
                   value={form.published_date}
                   onChange={(e) => setForm({ ...form, published_date: e.target.value })}
                   fullWidth

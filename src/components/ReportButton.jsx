@@ -35,7 +35,7 @@ export function ReportDialog({ open, onClose, contentType, contentId }) {
         <TextField select label="Lý do" value={reason} onChange={(e) => setReason(e.target.value)}>
           {Object.entries(REPORT_REASONS).map(([key, label]) => <MenuItem key={key} value={key}>{label}</MenuItem>)}
         </TextField>
-        <TextField label="Chi tiết (không bắt buộc)" value={details} onChange={(e) => setDetails(e.target.value)} multiline minRows={3} inputProps={{ maxLength: 1000 }} />
+        <TextField label="Chi tiết (không bắt buộc)" value={details} onChange={(e) => setDetails(e.target.value)} multiline minRows={3} slotProps={{ htmlInput: { maxLength: 1000 } }} />
         <Turnstile onToken={setToken} resetKey={resetKey} />
         {status && <Alert severity={status.severity}>{status.text}</Alert>}
       </DialogContent>

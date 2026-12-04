@@ -115,10 +115,10 @@ function ReportDialog({ report, staff, staffById, isAdmin, onClose, onChanged, o
             </TextField>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField fullWidth size="small" label="Ấp / khóm" value={edit.hamlet} onChange={(e) => setEdit({ ...edit, hamlet: e.target.value })} inputProps={{ maxLength: 80 }} />
+            <TextField fullWidth size="small" label="Ấp / khóm" value={edit.hamlet} onChange={(e) => setEdit({ ...edit, hamlet: e.target.value })} slotProps={{ htmlInput: { maxLength: 80 } }} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField fullWidth size="small" label="Địa điểm" value={edit.location_text} onChange={(e) => setEdit({ ...edit, location_text: e.target.value })} inputProps={{ maxLength: 200 }} />
+            <TextField fullWidth size="small" label="Địa điểm" value={edit.location_text} onChange={(e) => setEdit({ ...edit, location_text: e.target.value })} slotProps={{ htmlInput: { maxLength: 200 } }} />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
             <TextField select fullWidth size="small" label="Người xử lý" value={edit.assigned_to} onChange={(e) => setEdit({ ...edit, assigned_to: e.target.value })}
@@ -130,7 +130,7 @@ function ReportDialog({ report, staff, staffById, isAdmin, onClose, onChanged, o
           </Grid>
           <Grid size={12}>
             <TextField fullWidth size="small" multiline minRows={2} label="Ghi chú nội bộ (người dân không thấy)" value={edit.internal_note}
-              onChange={(e) => setEdit({ ...edit, internal_note: e.target.value })} inputProps={{ maxLength: 2000 }} />
+              onChange={(e) => setEdit({ ...edit, internal_note: e.target.value })} slotProps={{ htmlInput: { maxLength: 2000 } }} />
           </Grid>
           <Grid size={12}>
             <FormControlLabel control={<Switch checked={edit.is_public} disabled={report.latitude == null || report.status === "rejected"}
@@ -146,7 +146,7 @@ function ReportDialog({ report, staff, staffById, isAdmin, onClose, onChanged, o
             {STATUSES.map((s) => <MenuItem key={s.key} value={s.key}>{s.label}</MenuItem>)}
           </TextField>
           <TextField size="small" fullWidth multiline label={closing ? (next.status === "done" ? "Kết quả xử lý *" : "Lý do không xử lý *") : "Ghi chú (tùy chọn)"}
-            value={next.note} onChange={(e) => setNext({ ...next, note: e.target.value })} inputProps={{ maxLength: 2000 }} />
+            value={next.note} onChange={(e) => setNext({ ...next, note: e.target.value })} slotProps={{ htmlInput: { maxLength: 2000 } }} />
         </Stack>
         <Stack direction="row" spacing={2} alignItems="center" sx={{ mt: 1, flexWrap: "wrap" }}>
           <FormControlLabel control={<Switch checked={next.notePublic} onChange={(e) => setNext({ ...next, notePublic: e.target.checked })} />} label="Người dân thấy ghi chú này" />

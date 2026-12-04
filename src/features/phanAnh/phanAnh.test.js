@@ -98,3 +98,33 @@ test("thông báo lỗi dễ hiểu", () => {
   assert.match(friendlyReportError({ code: "RATE_LIMIT" }), /quá nhiều lần/);
   assert.match(friendlyReportError({ message: "result note required" }), /kết quả xử lý/);
 });
+
+// ── #41: tra cứu mã không tồn tại / sai định dạng ─────────────────────────
+import { lookupOutcome, codeFormatMessage, NOT_FOUND_MESSAGE } from "./reportLogic.js";
+
+test("#41 mã không tồn tại: RPC trả null/rỗng → notFound, không ném lỗi", () => {
+  for (const v of [null, undefined, {}, [], "", 0]) assert.deepEqual(lookupOutcome(v), { kind: "notFound", report: null });
+  assert.match(NOT_FOUND_MESSAGE, /Không tìm thấy phản ánh với mã này/);
+});
+
+test("#41 bản ghi thiếu mảng: bù rỗng để giao diện không vỡ", () => {
+  const { kind, report } = lookupOutcome({ code: "PA-23456789", status: "new", events: null });
+  assert.equal(kind, "found");
+  assert.deepEqual(report.events, []);
+  assert.deepEqual(report.result_photos, []);
+  assert.equal(report.result_photos.length, 0);
+});
+
+test("#41 sai định dạng: lời nhắc cụ thể", () => {
+  assert.match(codeFormatMessage("PA-00000000"), /không dùng số 0/);
+  assert.match(codeFormatMessage("PA-ZZZZ"), /8 ký tự.*4 ký tự/);
+  assert.match(codeFormatMessage(""), /PA-XXXXXXXX/);
+  assert.equal(isValidCode(normalizeCode("pa 2345 6789")), true);
+});
+
+test("#41 lỗi lập trình không lộ nguyên văn cho người dân", () => {
+  let err;
+  try { null.result_photos; } catch (e) { err = e; }
+  assert.equal(friendlyReportError(err), "Chưa thực hiện được, vui lòng thử lại sau.");
+  assert.doesNotMatch(friendlyReportError(err), /Cannot read/);
+});

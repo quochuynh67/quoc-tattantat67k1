@@ -94,7 +94,7 @@ export default function ReportForm({ onTrack }) {
       <TextField label="Mô tả sự việc *" value={form.description} onChange={set("description")} multiline minRows={3} fullWidth
         sx={{ mt: 2 }} error={!!errors.description}
         helperText={errors.description || `${form.description.length}/${DESCRIPTION_MAX} · Ghi rõ sự việc, từ khi nào, mức độ ảnh hưởng`}
-        inputProps={{ maxLength: DESCRIPTION_MAX }} />
+        slotProps={{ htmlInput: { maxLength: DESCRIPTION_MAX } }} />
 
       <Typography variant="subtitle2" sx={{ mt: 2, mb: 1 }}>Ảnh hiện trường (tối đa {MAX_PHOTOS}, mỗi ảnh ≤ 5 MB)</Typography>
       <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
@@ -120,13 +120,13 @@ export default function ReportForm({ onTrack }) {
       <LocationPicker value={form.position} onChange={(position) => setForm((f) => ({ ...f, position }))} error={errors.position} />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={2} sx={{ mt: 2 }}>
         <TextField label="Địa điểm, mốc gần nhất" value={form.locationText} onChange={set("locationText")} fullWidth
-          error={!!errors.locationText} helperText={errors.locationText || "Ví dụ: trước cổng chợ, gần cầu…"} inputProps={{ maxLength: 200 }} />
-        <TextField label="Ấp / khóm" value={form.hamlet} onChange={set("hamlet")} fullWidth inputProps={{ maxLength: 80 }}
+          error={!!errors.locationText} helperText={errors.locationText || "Ví dụ: trước cổng chợ, gần cầu…"} slotProps={{ htmlInput: { maxLength: 200 } }} />
+        <TextField label="Ấp / khóm" value={form.hamlet} onChange={set("hamlet")} fullWidth slotProps={{ htmlInput: { maxLength: 80 } }}
           helperText="Giúp chuyển đúng cán bộ phụ trách" />
       </Stack>
 
       <TextField label="Số điện thoại (tùy chọn)" value={form.phone} onChange={set("phone")} fullWidth sx={{ mt: 2 }}
-        inputProps={{ inputMode: "tel", maxLength: 16 }} error={!!errors.phone}
+        slotProps={{ htmlInput: { inputMode: "tel", maxLength: 16 } }} error={!!errors.phone}
         helperText={errors.phone || "Chỉ cán bộ xử lý thấy, để liên hệ khi cần. Không hiện công khai."} />
 
       <Box sx={{ mt: 2 }}><Turnstile onToken={setToken} resetKey={captchaKey} /></Box>

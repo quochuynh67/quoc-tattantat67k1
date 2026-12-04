@@ -52,6 +52,33 @@ export function normalizeCode(input) {
 }
 export const isValidCode = (code) => CODE_RE.test(code);
 
+export const NOT_FOUND_MESSAGE = "Không tìm thấy phản ánh với mã này. Bà con kiểm tra lại mã trong tin nhắn/ảnh chụp lúc gửi nha.";
+
+/** Lời nhắc khi mã sai định dạng (#41): chỉ ra lỗi hay gặp thay vì chỉ nói "sai". */
+export function codeFormatMessage(raw) {
+  const body = normalizeCode(raw).slice(3);
+  if (!body) return "Bà con nhập mã tra cứu dạng PA-XXXXXXXX nha.";
+  if (/[01OI]/.test(body)) return "Mã tra cứu không dùng số 0, số 1, chữ O và chữ I (dễ nhầm). Bà con xem lại mã nha.";
+  if (body.length !== 8) return `Mã tra cứu có 8 ký tự sau "PA-" (bà con đang nhập ${body.length} ký tự).`;
+  return "Mã tra cứu có dạng PA-XXXXXXXX, chỉ gồm chữ in hoa và số.";
+}
+
+/**
+ * Kết quả tra cứu (#41). RPC get_citizen_report trả null khi không có mã → "notFound" (không phải lỗi).
+ * Bản ghi thiếu mảng (events, result_photos) được bù rỗng để giao diện không vỡ.
+ */
+export function lookupOutcome(report) {
+  if (!report || typeof report !== "object" || Array.isArray(report) || !report.code) return { kind: "notFound", report: null };
+  return {
+    kind: "found",
+    report: {
+      ...report,
+      events: Array.isArray(report.events) ? report.events : [],
+      result_photos: Array.isArray(report.result_photos) ? report.result_photos : [],
+    },
+  };
+}
+
 /** SĐT Việt Nam → "0xxxxxxxxx"; rỗng → null; sai → undefined. */
 export function normalizePhone(input) {
   const raw = String(input || "").trim();
@@ -196,5 +223,7 @@ export function friendlyReportError(err) {
   if (/permission denied|42501|row-level security/i.test(msg)) return "Bạn không có quyền thực hiện thao tác này.";
   if (/mime|file size|exceeded the maximum|Payload too large/i.test(msg)) return "Ảnh không hợp lệ hoặc lớn hơn 5 MB.";
   if (/Failed to fetch|NETWORK|network/i.test(msg + code)) return "Mất kết nối mạng, vui lòng thử lại.";
+  // Lỗi lập trình (TypeError…) không bao giờ hiện nguyên văn cho người dân (#41)
+  if (err instanceof TypeError || err instanceof ReferenceError || err instanceof RangeError) return "Chưa thực hiện được, vui lòng thử lại sau.";
   return msg && msg.length < 160 ? msg : "Chưa thực hiện được, vui lòng thử lại sau.";
 }

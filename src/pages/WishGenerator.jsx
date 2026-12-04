@@ -179,12 +179,14 @@ function PhoneGate({ onConfirm }) {
           onKeyDown={(e) => e.key === "Enter" && handleSubmit()}
           error={!!error}
           helperText={error}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <PhoneIcon sx={{ fontSize: 20, color: "var(--color-primary)" }} />
-              </InputAdornment>
-            ),
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <PhoneIcon sx={{ fontSize: 20, color: "var(--color-primary)" }} />
+                </InputAdornment>
+              ),
+            },
           }}
           sx={{
             mb: 2.5,

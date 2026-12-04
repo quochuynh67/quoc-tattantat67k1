@@ -843,7 +843,7 @@ export default function AdminVlogs() {
                       label="Slug (mã định danh) *" fullWidth value={catForm.slug}
                       onChange={(e) => setCatForm({ ...catForm, slug: e.target.value.toLowerCase().replace(/\s+/g, "-") })}
                       placeholder="chill, real-estate..."
-                      inputProps={{ style: { fontFamily: "monospace" } }}
+                      slotProps={{ htmlInput: { style: { fontFamily: "monospace" } } }}
                       helperText="Chữ thường, không dấu, dùng dấu gạch ngang"
                     />
                   </Grid>
@@ -853,7 +853,7 @@ export default function AdminVlogs() {
                     label="Màu sắc" type="color" value={catForm.color}
                     onChange={(e) => setCatForm({ ...catForm, color: e.target.value })}
                     sx={{ width: 120 }} size="small"
-                    inputProps={{ style: { height: 40, cursor: "pointer" } }}
+                    slotProps={{ htmlInput: { style: { height: 40, cursor: "pointer" } } }}
                   />
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     <Chip label={catForm.name || "Xem trước"} sx={{ bgcolor: catForm.color, color: "#fff", fontWeight: 700 }} />
@@ -1209,7 +1209,7 @@ export default function AdminVlogs() {
                           variant="filled"
                           fullWidth
                           label="Target HLS Playback URL"
-                          inputProps={{ style: { fontSize: "0.75rem", fontFamily: "monospace" } }}
+                          slotProps={{ htmlInput: { style: { fontSize: "0.75rem", fontFamily: "monospace" } } }}
                         />
                       )}
                     </Box>
@@ -1363,7 +1363,7 @@ export default function AdminVlogs() {
                                 <TextField
                                   label="Kinh độ (Lat)"
                                   type="number"
-                                  inputProps={{ step: 0.000001 }}
+                                  slotProps={{ htmlInput: { step: 0.000001 } }}
                                   value={loc.latitude || ""}
                                   onChange={(e) => updateLocationField(index, "latitude", e.target.value)}
                                   fullWidth
@@ -1373,7 +1373,7 @@ export default function AdminVlogs() {
                                 <TextField
                                   label="Vĩ độ (Long)"
                                   type="number"
-                                  inputProps={{ step: 0.000001 }}
+                                  slotProps={{ htmlInput: { step: 0.000001 } }}
                                   value={loc.longitude || ""}
                                   onChange={(e) => updateLocationField(index, "longitude", e.target.value)}
                                   fullWidth
@@ -1423,7 +1423,7 @@ export default function AdminVlogs() {
                                 onChange={(e) => updateLocationField(index, "image_url", e.target.value)}
                                 fullWidth
                                 size="small"
-                                inputProps={{ style: { fontSize: "0.72rem", padding: "6px" } }}
+                                slotProps={{ htmlInput: { style: { fontSize: "0.72rem", padding: "6px" } } }}
                                 variant="outlined"
                               />
                             </Box>
