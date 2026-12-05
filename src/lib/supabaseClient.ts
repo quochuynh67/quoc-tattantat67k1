@@ -1,6 +1,7 @@
 // src/lib/supabaseClient.ts – singleton Supabase client
 import { createClient } from "@supabase/supabase-js";
 import { hlsPlaylistPaths, rewriteHlsPlaylist } from './hlsPlaylist.js';
+import { normalizePhone } from '../utils/phone.js';
 // Chỉ cần lúc tải ảnh lên: nạp động để không nằm trong JS ban đầu của mọi trang
 const imageToWebp = async (file: File): Promise<File> => (await import("../utils/imageToWebp.js")).imageToWebp(file);
 
@@ -867,12 +868,7 @@ export const uploadHlsFolder = async (files, onProgress) => {
 
 export const WISH_DAILY_LIMIT = 2;
 
-export function normalizePhone(phone: string): string {
-  const d = phone.replace(/[\s\-\.\(\)]/g, "");
-  if (d.startsWith("+84")) return "0" + d.slice(3);
-  if (/^84\d{9}$/.test(d)) return "0" + d.slice(2);
-  return d;
-}
+export { normalizePhone };
 
 export async function getWishPhoneCount(phone: string): Promise<number> {
   const { data, error } = await supabase.rpc("get_wish_usage", { p_phone: normalizePhone(phone) });

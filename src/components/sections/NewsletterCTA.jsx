@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Container, Typography, TextField, Button, Box, Paper, Alert } from "@mui/material";
 import Turnstile from "../Turnstile";
-import { getNewsletterConfig, subscribeNewsletter } from "../../lib/phuTanApi";
+import { loadPhuTanApi } from "../../lib/lazySupabase";
 
 const NewsletterCTA = () => {
   const [config, setConfig] = useState(null);
@@ -13,9 +13,12 @@ const NewsletterCTA = () => {
 
   useEffect(() => {
     let isMounted = true;
-    getNewsletterConfig().then((data) => {
-      if (isMounted) setConfig(data);
-    });
+    loadPhuTanApi()
+      .then((api) => api.getNewsletterConfig())
+      .then((data) => {
+        if (isMounted) setConfig(data);
+      })
+      .catch(() => {}); // no config = block stays hidden
     return () => {
       isMounted = false;
     };
@@ -25,7 +28,9 @@ const NewsletterCTA = () => {
     event.preventDefault();
     if (!email.trim()) return;
 
-    const { error } = await subscribeNewsletter(email.trim(), token);
+    const { error } = await loadPhuTanApi()
+      .then((api) => api.subscribeNewsletter(email.trim(), token))
+      .catch(() => ({ error: { code: "LOAD_FAILED" } }));
     setResetKey((k) => k + 1);
     if (error) {
       setStatus(error.code === "23505" ? "Email này đã được đăng ký." : (error.code === "RATE_LIMIT" || error.code === "CAPTCHA_FAILED") ? error.message : "Chưa thể đăng ký, vui lòng thử lại sau.");

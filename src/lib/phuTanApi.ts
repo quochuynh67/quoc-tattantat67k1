@@ -2,6 +2,7 @@ import { submitPublicForm } from "./publicForms";
 // Chỉ cần lúc tải ảnh lên: nạp động để không nằm trong JS ban đầu của mọi trang
 const imageToWebp = async (file: File): Promise<File> => (await import("../utils/imageToWebp.js")).imageToWebp(file);
 import supabase, { isSupabaseConfigured } from "./supabaseClient";
+import { HERO_LS_KEY, getHeroSync } from "./heroCache";
 
 const _sectionCache = new Map<string, { data: any[]; ts: number }>();
 const CACHE_TTL = 5 * 60 * 1000;
@@ -56,20 +57,7 @@ const fromContentItem = (row: any) => ({
 });
 
 
-const HERO_LS_KEY = "phutan_hero_v1";
-const HERO_LS_TTL = 30 * 60 * 1000; // 30 min
-
-export function getHeroSync(): any | null {
-  try {
-    const raw = localStorage.getItem(HERO_LS_KEY);
-    if (!raw) return null;
-    const { data, ts } = JSON.parse(raw);
-    if (Date.now() - ts > HERO_LS_TTL) return null;
-    return data;
-  } catch {
-    return null;
-  }
-}
+export { getHeroSync };
 
 export async function getHero() {
   if (!isSupabaseConfigured) return null;

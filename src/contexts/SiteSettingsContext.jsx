@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { getFeatureFlags } from "../lib/phuTanApi";
-import { getSections } from "../lib/supabaseClient";
+import { loadPhuTanApi, loadSupabaseModule } from "../lib/lazySupabase";
 
 const FALLBACK_SLUGS = ["news", "places", "food", "beautyHealth", "agriculture", "health"];
 
@@ -25,14 +24,17 @@ export const SiteSettingsProvider = ({ children }) => {
   });
 
   useEffect(() => {
+    // Until both answers arrive the flags stay "unknown" (AI chat off, sections null = loading)
+    let cancelled = false;
     Promise.all([
-      getFeatureFlags(),
-      getSections(),
+      loadPhuTanApi().then((api) => api.getFeatureFlags()),
+      loadSupabaseModule().then((db) => db.getSections()),
     ]).then(([f, sections]) => {
       const ordered = sections && sections.length > 0
         ? sections
         : FALLBACK_SLUGS.map((slug, i) => ({ slug, title: slug, sort_order: i }));
 
+      if (cancelled) return;
       setFlags({
         canChatWithAi: f.can_chat_with_ai,
         canExplore: f.can_explore,
@@ -41,6 +43,7 @@ export const SiteSettingsProvider = ({ children }) => {
         orderedSections: ordered,
       });
     }).catch(() => {
+      if (cancelled) return;
       const fallback = FALLBACK_SLUGS.map((slug, i) => ({ slug, title: slug, sort_order: i }));
       setFlags((prev) => ({
         ...prev,
@@ -48,6 +51,7 @@ export const SiteSettingsProvider = ({ children }) => {
         orderedSections: fallback,
       }));
     });
+    return () => { cancelled = true; };
   }, []);
 
   return (

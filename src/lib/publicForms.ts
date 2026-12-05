@@ -2,7 +2,8 @@ import { supabase } from "./supabaseClient";
 
 // Có site key: gửi qua Edge Function submit-form (kiểm captcha ở server).
 // Chưa có: INSERT thẳng, vẫn bị trigger giới hạn tần suất (public_forms_guard_migration.sql).
-export const TURNSTILE_SITE_KEY: string = import.meta.env.VITE_TURNSTILE_SITE_KEY || "";
+import { TURNSTILE_SITE_KEY } from "./turnstileKey";
+export { TURNSTILE_SITE_KEY };
 
 const TABLES = {
   guest_post: "content_items_guest",

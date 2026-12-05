@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { supabase } from "../lib/supabaseClient";
+// supabase-js is imported on demand (#20); `loading` stays true until the session is restored,
+// so protected routes never redirect or show privileged content before auth is known.
+import { getSupabase, withRetry } from "../lib/lazySupabase";
 
 const AdminAuthContext = createContext();
 
@@ -10,29 +12,32 @@ export const AdminAuthProvider = ({ children }) => {
   // Role lấy từ DB; gắn với userId để không dùng nhầm role của phiên trước
   const [profile, setProfile] = useState({ userId: null, role: null });
 
-  // Check if user is already logged in
+  // Restore the session, then follow auth changes: one subscription, removed on unmount
   useEffect(() => {
-    const checkSession = async () => {
+    let cancelled = false;
+    let subscription = null;
+
+    (async () => {
       try {
+        const supabase = await withRetry(getSupabase);
+        if (cancelled) return;
         const { data: { session } } = await supabase.auth.getSession();
+        if (cancelled) return;
         setUser(session?.user ?? null);
+        ({ data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+          setUser(nextSession?.user ?? null);
+        }));
       } catch (err) {
         console.error("Session check error:", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
+    })();
+
+    return () => {
+      cancelled = true;
+      subscription?.unsubscribe();
     };
-
-    checkSession();
-
-    // Listen for auth state changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription?.unsubscribe();
   }, []);
 
   const userId = user?.id ?? null;
@@ -47,6 +52,7 @@ export const AdminAuthProvider = ({ children }) => {
     const loadRole = async () => {
       let role = null; // lỗi hoặc không có dòng = không có quyền
       try {
+        const supabase = await getSupabase();
         const { data, error: roleError } = await supabase
           .from("profiles")
           .select("role")
@@ -74,6 +80,7 @@ export const AdminAuthProvider = ({ children }) => {
     setError(null);
     setLoading(true);
     try {
+      const supabase = await getSupabase();
       const { data, error: signInError } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -98,6 +105,7 @@ export const AdminAuthProvider = ({ children }) => {
     setError(null);
     setLoading(true);
     try {
+      const supabase = await getSupabase();
       await supabase.auth.signOut();
       setUser(null);
       return true;

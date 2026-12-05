@@ -1,6 +1,7 @@
 // Supabase cho "Phú Tân hôm nay". RLS (supabase/phu_tan_today_migration.sql):
 // khách chỉ đọc bản đã đăng còn hiệu lực; chỉ admin ghi.
-import { supabase } from "../../lib/supabaseClient";
+// supabase-js is loaded on first call, not at startup (#20)
+import { getSupabase } from "../../lib/lazySupabase";
 import { addDaysIso, todayVn } from "./todayLogic.js";
 
 const PRICE_COLS = "id, commodity, name, unit, price, price_max, market, price_date, source, is_sample";
@@ -14,42 +15,42 @@ const must = ({ data, error }) => {
 
 /** Giá 30 ngày gần nhất (đủ cho bảng giá hôm nay + biểu đồ lịch sử). */
 export const listPrices = async (days = 30) =>
-  must(await supabase.from("commodity_prices").select(PRICE_COLS)
+  must(await (await getSupabase()).from("commodity_prices").select(PRICE_COLS)
     .gte("price_date", addDaysIso(todayVn(), -(days - 1)))
     .order("price_date", { ascending: false }).limit(2000));
 
 export const savePrice = async ({ id, ...row }) =>
   id
-    ? must(await supabase.from("commodity_prices").update(row).eq("id", id).select(PRICE_COLS).single())
-    : must(await supabase.from("commodity_prices").upsert(row, { onConflict: "commodity,market,price_date" }).select(PRICE_COLS).single());
+    ? must(await (await getSupabase()).from("commodity_prices").update(row).eq("id", id).select(PRICE_COLS).single())
+    : must(await (await getSupabase()).from("commodity_prices").upsert(row, { onConflict: "commodity,market,price_date" }).select(PRICE_COLS).single());
 
-export const deletePrice = async (id) => must(await supabase.from("commodity_prices").delete().eq("id", id));
+export const deletePrice = async (id) => must(await (await getSupabase()).from("commodity_prices").delete().eq("id", id));
 
 /** Khách: RLS chỉ trả bản đăng còn hiệu lực. Admin: thấy cả nháp/hết hạn → lọc lại ở giao diện. */
 export const listNotices = async () =>
-  must(await supabase.from("gov_notices").select(NOTICE_COLS)
+  must(await (await getSupabase()).from("gov_notices").select(NOTICE_COLS)
     .order("pinned", { ascending: false }).order("valid_from", { ascending: false }).limit(100));
 
 export const saveNotice = async ({ id, ...row }) =>
   id
-    ? must(await supabase.from("gov_notices").update(row).eq("id", id).select(NOTICE_COLS).single())
-    : must(await supabase.from("gov_notices").insert(row).select(NOTICE_COLS).single());
+    ? must(await (await getSupabase()).from("gov_notices").update(row).eq("id", id).select(NOTICE_COLS).single())
+    : must(await (await getSupabase()).from("gov_notices").insert(row).select(NOTICE_COLS).single());
 
-export const deleteNotice = async (id) => must(await supabase.from("gov_notices").delete().eq("id", id));
+export const deleteNotice = async (id) => must(await (await getSupabase()).from("gov_notices").delete().eq("id", id));
 
 /** Sự kiện từ hôm qua trở đi (sự kiện cả ngày hôm nay vẫn hiện). */
 export const listEvents = async ({ includePast = false } = {}) => {
-  let q = supabase.from("local_events").select(EVENT_COLS).order("starts_at", { ascending: true }).limit(200);
+  let q = (await getSupabase()).from("local_events").select(EVENT_COLS).order("starts_at", { ascending: true }).limit(200);
   if (!includePast) q = q.gte("starts_at", `${addDaysIso(todayVn(), -30)}T00:00:00+07:00`);
   return must(await q);
 };
 
 export const saveEvent = async ({ id, ...row }) =>
   id
-    ? must(await supabase.from("local_events").update(row).eq("id", id).select(EVENT_COLS).single())
-    : must(await supabase.from("local_events").insert(row).select(EVENT_COLS).single());
+    ? must(await (await getSupabase()).from("local_events").update(row).eq("id", id).select(EVENT_COLS).single())
+    : must(await (await getSupabase()).from("local_events").insert(row).select(EVENT_COLS).single());
 
-export const deleteEvent = async (id) => must(await supabase.from("local_events").delete().eq("id", id));
+export const deleteEvent = async (id) => must(await (await getSupabase()).from("local_events").delete().eq("id", id));
 
 /** Lỗi Supabase → câu dễ hiểu. */
 export function friendlyError(err) {
